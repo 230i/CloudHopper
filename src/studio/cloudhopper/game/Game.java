@@ -1163,7 +1163,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.label(key,mx-125,y,20,INK);a.pill(mx+104,y,213,33,17,0x18136264);
             a.label(value,mx+91,y,19,TEAL);a.arrow(mx+187,y,0,.75f,TEAL);
         }
-        a.label("Cloud Hopper   ·   v0.6.32",mx,my+199,16,0xff5a7976);
+        a.label("Cloud Hopper   ·   v0.6.33",mx,my+199,16,0xff5a7976);
     }
     void drawPets(){
         panel(642,331);a.close(mx+278,my-125);a.label(t("选择旅伴","選擇旅伴","Choose a friend"),mx,my-112,29,INK);

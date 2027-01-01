@@ -1,6 +1,6 @@
 # 云跃 · 游戏截图
 
-[返回项目首页](../../README.md) · [下载 v0.6.32](https://github.com/230i/CloudHopper/releases/tag/v0.6.32)
+[返回项目首页](../../README.md) · [下载 v0.6.33](https://github.com/230i/CloudHopper/releases/tag/v0.6.33)
 
 点击任意截图可查看 2160 × 1080 原图。
 

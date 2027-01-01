@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+python3 qa/check_icon.py
 : "${ANDROID_HOME:?set ANDROID_HOME to your Android SDK}"
 BT="${BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}"
 JAR="$ANDROID_HOME/platforms/android-35/android.jar"
@@ -23,7 +24,7 @@ fi
 "$BT/d8" --release --min-api 29 --lib "$JAR" --output "$T/dex" $(find "$T/classes" -name '*.class')
 (cd "$T/dex"; zip -0q ../app.apk classes.dex)
 "$BT/zipalign" -P 16 -f 4 "$T/app.apk" "$T/align.apk"
-APK="$O/CloudHopper-0.6.32.apk"
+APK="$O/CloudHopper-0.6.33.apk"
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEYPASS --key-pass env:KEYPASS --v4-signing-enabled false --out "$APK" "$T/align.apk"
 "$BT/apksigner" verify --verbose --print-certs "$APK"
 "$BT/zipalign" -c -P 16 4 "$APK"
