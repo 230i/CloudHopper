@@ -19,7 +19,7 @@ public class Playback extends Instrumentation {
     Activity host;
     Game g;
     long origin;
-    int[] ticks={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5396,5427};
+    int[] ticks={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5226,5242};
     int idx,now;
     public void onCreate(Bundle b){super.onCreate(b);start();}
     private void report(String msg){
@@ -115,7 +115,7 @@ public class Playback extends Instrumentation {
             }
             report("PASS 48 distinct clips loaded, 4 previews");
             runOnMainSync(()->{g.state=Game.ANIMALS;g.tap(g.petSlot(2),g.my+12);});
-            if(g.prefs.getInt("pet",-1)!=2||!Calls.FILES[g.playingClip].equals("cat1"))throw new AssertionError("cat saved and heard");
+            if(g.prefs.getInt("pet",-1)!=2||(g.playingClip!=Calls.index(2,0)&&g.playingClip!=Calls.alternate(2,0)))throw new AssertionError("cat saved and heard");
             runOnMainSync(()->{g.tap(g.side+28,g.top+28);});
             if(g.state!=Game.ANIMALS)throw new AssertionError("friends menu");
             snapshot(0,"friends");
@@ -125,7 +125,7 @@ public class Playback extends Instrumentation {
             if(g.mask!=27||g.prefs.getInt("calls.2",-1)!=27)throw new AssertionError("save cloud off");
             snapshot(0,"mixer");
             runOnMainSync(()->g.tap(g.mx-230,g.my-96+2*53));
-            if(g.voiceStream==0||g.playingClip!=Calls.index(2,2)||g.mask!=27)throw new AssertionError("preview disabled action");
+            if(g.voiceStream==0||(g.playingClip!=Calls.index(2,2)&&g.playingClip!=Calls.alternate(2,2))||g.mask!=27)throw new AssertionError("preview disabled action");
             runOnMainSync(()->{g.back();g.tap(g.petSlot(1),g.my+12);});
             if(g.mask!=31||g.animal!=1)throw new AssertionError("muted another pet");
             runOnMainSync(()->{g.tap(g.side+28,g.top+28);g.tap(g.petSlot(2),g.my+12);});
@@ -159,21 +159,21 @@ public class Playback extends Instrumentation {
             snapshot(3160,"double");
             expect(3,"streak");
             if(!g.f.doubled()||g.f.extra<=0)throw new AssertionError("double points");
-            snapshot(5510,"sea");
-            if(!g.f.crossing||g.f.clouds!=1)throw new AssertionError("sea");
-            snapshot(6308,"island");
+            snapshot(5700,"sea");
+            if(!g.f.crossing||g.f.clouds!=2)throw new AssertionError("sea");
+            snapshot(6546,"island");
             if(!g.journal.advanced||g.journal.rank<1||g.f.factor!=100||g.prefs.getInt("roost",-1)!=g.journal.rank)throw new AssertionError("no roost");
-            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6113)throw new AssertionError("arrival");
+            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6178)throw new AssertionError("arrival");
             runOnMainSync(()->{g.pause();});
-            snapshot(6308,"stats");
+            snapshot(6546,"stats");
             runOnMainSync(()->g.tap(g.mx,g.my+29));
             if(g.state!=Game.MISSIONS||g.journalParent!=Game.PAUSE)throw new AssertionError("pause goals");
             runOnMainSync(()->g.tap(g.mx-9,g.my-167));
             if(g.prefs.getInt("seal2",0)!=1||g.prefs.getInt("seal5",0)!=1)throw new AssertionError("seals lost");
-            snapshot(6308,"updated");
+            snapshot(6546,"updated");
             runOnMainSync(()->{g.back();g.finish();g.home();g.tap(g.side+96,g.top+28);g.tap(g.mx,g.my+168);});
             if(!g.recordsPage||g.state!=Game.BOOK||g.prefs.getInt("classic.touches",0)<1)throw new AssertionError("records");
-            snapshot(6308,"records");
+            snapshot(6546,"records");
             runOnMainSync(()->{g.back();g.back();g.start(false,false);});
             if(g.f.factor!=Journal.factor(g.journal.rank)||g.f.score()!=0)throw new AssertionError("next multiplier");
             report("PASS roost saved, pause, next factor");

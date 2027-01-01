@@ -2,7 +2,7 @@ package studio.cloudhopper.game;
 
 import static studio.cloudhopper.game.Art.*;
 
-/** A woven cradle on a cloud. All ten upgrades accumulate. The coordinate
+/** A woven cradle on a cloud. All twenty upgrades accumulate. The coordinate
  * frame is 200 by 148, centred at the supplied point, including the flags. */
 final class Roost {
     private static final int TWIG=0xff793e2a, STEM=0xff286550, SUN=0xffffe992;
@@ -20,7 +20,15 @@ final class Roost {
         // Raise the early silhouettes so the empty space above the
         // branches doesn't shift the optical centre away from the menu title.
         if(pet==-1)a.c.translate(0,rank==0?-17:rank<=2?-11:rank<7?-6:0);
+        if(rank>=15)halo(a,rank,t,pet==-1);
         cloud(a,fine);
+        if(rank>=13)for(int side=-1;side<=1;side+=2){
+            a.c.save();a.c.scale(side,1);
+            plume(a,77,23,1,0xff39bdb1,0xffbcf7dc);
+            if(rank>=14)plume(a,77,33,.81f,0xffed7864,0xffffd890);
+            if(rank>=20)plume(a,72,43,.68f,0xffeda634,0xffffed9b);
+            a.c.restore();
+        }
         if(rank>=7)flag(a,-1,breeze);
         if(rank>=8)flag(a,1,-breeze);
         if(rank>=1)sprig(a,-1,rank>=3,fine,breeze);
@@ -37,7 +45,7 @@ final class Roost {
             a.sticker(0xffb3ca57,STEM,2);
             a.move(-42,-6);a.q(-33,-11,-26,-5);a.q(-19,-16,-9,-13);a.q(-25,-5,-22,0);a.wash(0xffeff294);
         }
-        if(rank>=9&&pet==-1)gem(a,rank==10,breeze);
+        if(rank>=9&&pet==-1)gem(a,rank>=10,breeze);
         if(pose!=null&&pose.inside){
             a.sleeping=pose.sleep>.45f;
             float z=Departure.SCALE;
@@ -50,6 +58,21 @@ final class Roost {
             }
         }
         basket(a,fine);
+        if(rank>=11)for(int side=-1;side<=1;side+=2){
+            a.c.save();a.c.scale(side,1);
+            a.move(8,24);a.q(45,51,69,6);a.edge(TWIG,6);a.edge(0xffffcd57,3.6f);
+            if(rank>=12)for(int j=0;j<4;j++){
+                float u=24+10*j,v=34-1.41f*j*j;
+                a.dot(u,v,4.8f,TWIG);a.dot(u,v,3.3f,0xfffff8d5);
+            }
+            if(rank>=16){
+                a.line(44,30,44,44,2.3f,TWIG);
+                a.move(44,34);a.l(51,43);a.l(44,53+breeze);a.l(37,43);
+                a.sticker(0xff129eae,TWIG,2.3f);a.line(41,42,44,38,2,0xffc4fff9);
+            }
+            if(rank>=17)bloom(a,79,3,.69f,0xffef7c77,fine);
+            a.c.restore();
+        }
         if(rank>=5)ribbon(a,rank>=6,fine);
         if(rank>=3)bloom(a,-59,-9,1.03f,0xffef6742,fine);
         if(rank>=4){
@@ -61,6 +84,51 @@ final class Roost {
             a.star(26,-27,6-breeze,0xffe99125);
         }
         a.c.restore();
+    }
+
+    private static void plume(Art a,float x,float y,float size,int dye,int light){
+        a.c.save();a.c.translate(x,y);a.c.scale(size,size);
+        a.move(-14,1);a.q(5,-5,24,-21);a.q(23,10,-14,9);
+        a.sticker(dye,TWIG,2.5f);
+        a.move(-8,4);a.q(5,3,18,-10);a.edge(light,2.7f);
+        a.c.restore();
+    }
+
+    private static void halo(Art a,int rank,float t,boolean icon){
+        // Keep the ribbon and rays behind both the animal and the woven rim.
+        if(rank>=18){
+            a.move(-64,-1);a.b(-63,-99,63,-99,64,-1);
+            a.edge(TWIG,14);a.edge(0xffff9372,10);a.edge(SUN,6);
+            a.move(-59,-2);a.b(-58,-91,58,-91,59,-2);a.edge(0xff4ac7bc,4);
+        }
+        for(int s=-1;s<=1;s+=2){
+            a.c.save();a.c.scale(s,1);
+            a.move(54,3);a.q(84,-42,28,-63);a.edge(TWIG,4);a.edge(GOLD,2);
+            for(int j=0;j<4;j++){
+                a.c.save();a.c.translate(60-j*j*2.9f,-17-j*13);
+                a.c.rotate(-17*j);
+                a.move(0,1);a.q(0,-12,14,-16);a.q(15,-2,0,1);
+                a.sticker(0xffe7b039,TWIG,1.8f);a.c.restore();
+            }
+            if(rank>=19)for(int j=0;j<3;j++){
+                float y=(j==0?-28:j==1?-65:-58);
+                a.star(j==0?91:j==1?40:21,y,5.2f+1.6f*sn(t*2.45+j*2+s),SUN);
+            }
+            a.c.restore();
+        }
+        if(rank>=20){
+            a.c.save();a.c.translate(0,icon?-34:-36);
+            a.c.rotate(4*sn(.9*t));
+            for(int i=0;i<16;i++){
+                if(i<=4||i>=12){
+                    a.move(-8,-27);a.l(0,i%2==0?-49:-41);a.l(8,-27);
+                    a.sticker(i%2==0?0xfff1a63b:SUN,TWIG,1.9f);
+                }
+                a.c.rotate(22.5f);
+            }
+            a.dot(0,0,32,TWIG);a.dot(0,0,30,0xffffbf39);a.dot(0,0,25,SUN);
+            a.c.restore();
+        }
     }
 
     private static void cloud(Art a,boolean fine){

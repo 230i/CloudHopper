@@ -15,7 +15,7 @@ public class UpdateTest {
         f.reset(13,false);j.begin(f);f.time=1;f.stars=15;
         check(j.update(f)&&!j.update(f)&&j.best[0]==15,"dedup");
         Journal saved=new Journal();saved.load(j.rank,j.best[0],j.best[1],j.best[2]);
-        f.reset(22,false);saved.begin(f);f.time=3;f.steered=true;f.clean=3;f.travel=11000;
+        f.reset(22,false);saved.begin(f);f.time=3;f.steered=true;f.activeSlides=f.clean=3;f.travel=11000;
         check(saved.update(f)&&saved.rank==1&&f.factor==100&&saved.update(f)&&saved.best[2]==1&&!saved.update(f),"new island progress and idempotence");
         f.reset(21,false);saved.begin(f);f.travel=1000;f.points=500;f.extra=100;
         check(f.factor==110&&f.score()==770,"next score");
@@ -24,7 +24,7 @@ public class UpdateTest {
         check(j.update(f)&&j.rank==9&&j.best[2]==20,"cumulative leak");
         f.longest=21;check(j.update(f)&&j.rank==10&&f.factor==190,"21 s");
         f.reset(27,false);j.begin(f);f.time=1;
-        check(f.factor==200&&!j.update(f),"cap");
+        check(f.factor==200&&!j.update(f),"level 10");
         System.out.println("PASS classic only, personal best, restore, 21 s unbroken, next-run score, cap");
         Set<String> clips=new HashSet<>();
         for(int pet=0;pet<4;pet++)for(int i=0;i<5;i++){
@@ -74,6 +74,6 @@ public class UpdateTest {
         check(n>250&&delta<.01&&motion<.026&&fade<.019&&mist<.15,"transition");
         for(int a:actions)check(a>0,"missing action");
         for(int[] row:Journal.ROUTES)for(int k=0;k<6;k+=2)check(records[row[k]]>=row[k+1],"target unreachable");
-        System.out.println("PASS daylight, bank, landfall and all 30 goals");
+        System.out.println("PASS daylight, bank, landfall and all 60 goals");
     }
 }

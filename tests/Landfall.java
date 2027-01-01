@@ -29,7 +29,7 @@ public final class Landfall {
        switch(mode){
         case 0:down=false;break;
         case 1:down=true;break;
-        case 2:down=a>.35&&a<.48;break;
+        case 2:down=i-start>=85&&i-start<109;break;
         case 3:down=dist<1150 && dist>1050;break;
         case 4:down=dist<620 && dist>536;break;
         case 5:down=dist<350 && dist>280;break;

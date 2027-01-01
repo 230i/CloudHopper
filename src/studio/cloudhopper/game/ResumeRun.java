@@ -11,7 +11,7 @@ final class ResumeRun {
     static void clear(SharedPreferences prefs){
         if(prefs.contains(KEY))prefs.edit().remove(KEY).apply();
     }
-    static void transfer(Game g,Checkpoint c)throws IOException{
+    static void transfer(Game g,Checkpoint c,boolean modern)throws IOException{
         int date=c.value(g.mapDay);
         boolean free=c.value(g.freeChoice),race=c.value(g.raceChoice);
         if(c.in!=null){
@@ -32,7 +32,15 @@ final class ResumeRun {
         c.array(g.tx);c.array(g.ty);c.array(g.played);
         g.lastCloud=c.value(g.lastCloud);g.lastPickup=c.value(g.lastPickup);
         g.noticeIn=c.value(g.noticeIn);g.noticeOut=c.value(g.noticeOut);
-        g.noticeStart=c.value(g.noticeStart);c.array(g.notices);
+        g.noticeStart=c.value(g.noticeStart);if(modern)c.array(g.notices);
+        else{
+            int[] old=new int[Special.COUNT+1+30];
+            if(c.in==null)System.arraycopy(g.notices,0,old,0,old.length);
+            c.array(old);
+            if(g.noticeIn>old.length)throw new IOException();
+            if(c.in!=null)System.arraycopy(old,0,g.notices,0,old.length);
+            if(c.in!=null&&g.journal.rank==10)java.util.Arrays.fill(g.journal.best,0);
+        }
         if(g.f.free!=free||g.f.race!=race||g.f.over||g.f.first<0||g.f.gates<0||g.f.x<0||
            g.trailHead<0||g.trailHead>=g.tx.length||g.trailCount<0||g.trailCount>g.tx.length||
            g.journal.rank<0||g.journal.rank>Journal.COUNT||g.noticeIn>g.notices.length||
@@ -70,7 +78,7 @@ final class ResumeRun {
         }
         for(int i=0;i<Special.COUNT;i++)
             g.special.restore(i,Math.max(g.special.best[i],Safe.number(g.prefs,"seal"+i,0)));
-        if(g.f.classic()&&Safe.number(g.prefs,"dailyStamp",0)==g.mapDay)g.challenge.begin(g.mapDay,true);
+        if(g.f.classic()&&(Safe.number(g.prefs,"dailyStamp",0)==g.mapDay||Safe.number(g.prefs,"daily."+g.mapDay,0)==1))g.challenge.begin(g.mapDay,true);
     }
     private static void extra(Game g,Checkpoint c)throws IOException{
         g.pHead=c.value(g.pHead);if(g.pHead<0||g.pHead>=g.px.length)throw new IOException();g.oldTime=c.value(g.oldTime);g.oldIcon=c.value(g.oldIcon);
@@ -86,6 +94,15 @@ final class ResumeRun {
             g.oldText="+"+g.oldSum;
         }
     }
+    static void current(Game g,Checkpoint c)throws IOException{
+        g.f.motionState(c);
+        if(g.f.race)for(Pilot p:g.rivals)p.runner.motionState(c);
+        g.oldCardHint=c.value(g.oldCardHint);g.tuckBlend=c.value(g.tuckBlend);g.recoil=c.value(g.recoil);
+        g.awardMask=c.value(g.awardMask);g.oldMask=c.value(g.oldMask);
+        c.array(g.previousClip);
+        if(g.f.activeSlides<0||g.f.activeSlides>g.f.clean||g.f.rollTicks<0||g.f.rollTicks>240||
+            g.f.diveAge<0||g.f.diveAge>.21||g.remaining< -1e-8||g.remaining>Flight.STEP+.000001)throw new IOException();
+    }
     static final class Buffer extends ByteArrayOutputStream{
         Buffer(){super(40960);}
         long sum(){CRC32 crc=new CRC32();crc.update(buf,0,count);return crc.getValue();}
@@ -95,8 +112,8 @@ final class ResumeRun {
         try{
             Buffer bytes=new Buffer();
             DataOutputStream out=new DataOutputStream(bytes);
-            out.writeInt(-639);out.writeBoolean(g.f.terrain.legacy);
-            Checkpoint c=new Checkpoint(null,out);transfer(g,c);details(g,c);extra(g,c);
+            out.writeInt(-640);out.writeBoolean(g.f.terrain.legacy);out.writeBoolean(g.f.terrain.oldWidths);
+            Checkpoint c=new Checkpoint(null,out);transfer(g,c,true);details(g,c);extra(g,c);current(g,c);
             out.writeLong(bytes.sum());
             g.prefs.edit().putString(KEY,bytes.encode()).apply();
         }catch(IOException invalid){clear(g.prefs);}
@@ -112,22 +129,33 @@ final class ResumeRun {
             DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes));
             if(crc.getValue()!=new DataInputStream(new ByteArrayInputStream(bytes,bytes.length-8,8)).readLong())throw new IOException();
             Checkpoint c=new Checkpoint(in,null);
-            in.mark(8);boolean current=in.readInt()==-639;
+            in.mark(8);int version=in.readInt();boolean modern=version==-640,current=modern||version==-639;
             if(!current)in.reset();
-            g.restoringLegacy=!current||in.readBoolean();
+            g.restoringLegacy=!current||in.readBoolean();g.priorWidths=!modern||in.readBoolean();
             g.restoring=true;
             try{
-                transfer(g,c);
+                transfer(g,c,modern);
                 if(in.available()>8)details(g,c);
                 else if(g.f.race)g.setDistance(Flight.FINISH);
-                if(current)extra(g,c);
-                else if(g.f.classic()){
+                if(modern){extra(g,c);current(g,c);}
+                else{
+                    // Preserve already earned progress without promoting an idle run.
+                    g.f.activeSlides=g.f.clean;
+                    if(current){
+                        extra(g,c);
+                        g.awardMask=(1<<g.awardKind)|(g.extraIcon==0?0:1<<g.extraIcon);
+                        g.oldMask=(1<<g.oldIcon)|(g.oldExtra==0?0:1<<g.oldExtra);
+                    }
+                    else if(g.f.classic()){
                     // Pre-639 runs had no per-island slide baseline.
                     g.challenge.prevSlides=g.f.clean;
                     g.challenge.startSlides=g.f.gates==0&&!g.f.crossing?0:g.f.clean;
                     g.challenge.slide=g.f.clean>g.challenge.startSlides;
                 }
-            }finally{g.restoring=g.restoringLegacy=false;}
+                    g.oldCardHint=!current&&g.f.classic()&&(g.f.gates>0||g.f.crossing);
+                }
+                g.lastBackup=g.f.time;
+            }finally{g.restoring=g.restoringLegacy=g.priorWidths=false;}
             permanent(g);
             if(in.available()!=8)throw new IOException();
             g.lens.setFixed(g.fixedLens,g.f);g.scene.reset(g.f,g.lens);

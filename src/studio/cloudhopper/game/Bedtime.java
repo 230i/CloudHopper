@@ -50,8 +50,9 @@ final class Bedtime {
             a.c.restore();
         }
         if(r>0){
-            a.c.save();a.c.translate(0,-(1-r)*(g.my/k+128));
-            results(g);a.c.restore();
+            a.c.save();a.c.translate(0,-(1-r)*35);
+            if(r<1)a.c.saveLayerAlpha(-244,-211,244,115,(int)(255*r));
+            results(g);if(r<1)a.c.restore();a.c.restore();
         }
         if(b>0){
             a.c.save();a.c.translate(0,(1-b)*(g.my/k-115));
@@ -71,13 +72,24 @@ final class Bedtime {
             g.t("最远 ","最遠 ","Best ")+g.best+" m";
         int extra=g.medalCount()-g.medals;
         if(extra>0)best+=g.t("   徽章 +","   徽章 +","   Badges +")+extra;
-        String rank=g.lastRank>0?g.t("本机 #","本機 #","Local #")+g.lastRank:g.t("排行榜","排行榜","Top 20");
+        String rank=g.lastRank>0?g.t("本机 #","本機 #","Local #")+g.lastRank:g.t("未进前 20","未進前 20","Outside top 20");
         a.label(best+"    ·    "+rank+"  ›",0,-82,15,g.personalBest?honey:soft);
         if(g.personalBest){
             float r=6+1.4f*sn(g.rest.age*4);
             a.star(-139,-123,r,honey);a.star(139,-123,r,honey);
         }
-        a.line(-165,-61,165,-61,1,0x425899cb);
+        // A window onto the actual score table. Keep #1 and #20 and
+        // sparse first-run tables centred without duplicating any entry.
+        int count=min(g.board.size,3);
+        int first=max(0,min(g.board.size-count,(g.lastRank>0?g.lastRank:g.board.size)-2));
+        for(int j=0;j<count;j++){
+            int row=first+j;
+            boolean active=row+1==g.lastRank;
+            float x=120*(j-(count-1)*.5f);
+            a.pill(x,-52,115,29,14,active?0xffffd786:0x8820385b);
+            a.label("#"+(row+1)+"  "+g.board.rows[row].score,x,-52,15,active?0xff263e54:soft);
+        }
+        a.c.save();a.c.translate(0,24);
         for(int i=0;i<3;i++){
             float x=(i-1)*115;
             a.label(i==0?g.t("顺坡滑行","順坡滑行","Smooth"):i==1?g.t("最长连击","最長連擊","Best chain"):g.t("触云次数","觸雲次數","Touches"),x,-40,15,soft);
@@ -86,8 +98,9 @@ final class Bedtime {
         a.stamp(-158,15,.57f,false);a.label(""+f.stars,-127,15,16,PAPER);
         a.stamp(-72,15,.44f,true);a.label(""+f.letters,-42,15,16,PAPER);
         a.label("×2  "+g.tenths(f.doubleTime)+"   +"+f.scaled(f.extra),84,15,15,honey);
-        a.label(g.t("最长双倍  ","最長雙倍  ","Best streak  ")+g.tenths(f.longest)+"    ·    "+g.t("触云  ","觸雲  ","Cloud jumps  ")+f.clouds+"/"+f.eligibleArcs,0,42,15,soft);
-        a.pill(0,79,238,35,18,0xff274969);
-        a.label((g.special.earned!=0?g.t("新星章","新星章","New seal"):g.journal.advanced?g.t("已升级","已升級","Level up"):g.t("任务","任務","Goals"))+"   "+g.factor(g.journal.rank)+"    ›",0,79,18,honey);
+        a.label(g.t("最长双倍  ","最長雙倍  ","Best streak  ")+g.tenths(f.longest)+"    ·    "+g.t("触云  ","觸雲  ","Cloud jumps  ")+f.clouds+"/"+f.eligibleArcs,0,39,15,soft);
+        a.c.restore();
+        a.pill(0,92,238,35,18,0xff274969);
+        a.label((g.special.earned!=0?g.t("新星章","新星章","New seal"):g.journal.advanced?g.t("已升级","已升級","Level up"):g.t("任务","任務","Goals"))+"   "+g.factor(g.journal.rank)+"    ›",0,92,18,honey);
     }
 }

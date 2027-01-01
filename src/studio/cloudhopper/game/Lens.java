@@ -3,7 +3,7 @@ import static java.lang.Math.*;
 
 /** Framing only. World physics and touch events never use camera coordinates. */
 final class Lens {
-    static final double FIXED=.62, NEAR=.770, FAR=.543;
+    static final double FIXED=.606, NEAR=.770, FAR=.520;
     static final double TOP=58, BOTTOM=472;
     // Ground at y=130 is invariant under zoom, for the default floating lens.
     private static final double ANCHOR=130, SCREEN=393;
@@ -41,10 +41,10 @@ final class Lens {
         double up=f.onGround?0:max(0,-f.vy);
         double t=min(.95,up/Flight.G);
         double height=-f.cy+up*t-.5*Flight.G*t*t;
-        double reach=smooth((height-32)/535);
+        double reach=smooth((height-32)/507);
         double cruise=smooth((f.vx-480)/610);
         double desired=NEAR-(NEAR-FAR)*max(reach,.27*cruise);
-        if(!f.onGround && f.vy<0 && desired<scale-.025)hold=f.chain>0||f.crossing?1.06:.81;
+        if(!f.onGround && f.vy<0 && desired<scale-.025)hold=f.chain>0||f.crossing?1.32:.94;
         else hold=max(0,hold-dt);
         // Let several connected jumps share a wider view without parking
         // it there for the entire run. Retreat smoothly before the peak,
@@ -52,9 +52,9 @@ final class Lens {
         double direction=desired-limit;
         double relaxation=direction<0?8.1:1.55;
         if(direction<0||hold<=0)limit+=direction*relaxation*dt;
-        double safe=max(.008,min(f.chain>0?.028:.043,.72*f.vx*scale*scale/1240));
+        double safe=max(.008,min(f.chain>0?.021:.038,.72*f.vx*scale*scale/1240));
         if(abs(panRate)>58)safe*=.42;
-        double target=Flight.bound((limit-scale)*3.06,-.159,safe);
+        double target=Flight.bound((limit-scale)*3.06,-.152,safe);
         double rate=(target-scaleRate)*(target<scaleRate?10.2:7.5);
         scaleRate+=Flight.bound(rate,-.74,.60)*dt;
         scaleRate=min(safe,scaleRate);
@@ -90,7 +90,7 @@ final class Lens {
         double peak=-f.cy+up*t-.5*Flight.G*t*t-.115*max(0,f.vy);
         double goal=positive(66+peak*scale-rest());
         double k=5.1+1.15*Flight.bound(f.vy/1100,0,1);
-        double cap=fixed?325:268;
+        double cap=fixed?325:244;
         double acceleration=(goal-pan)*k*k-2*k*panRate;
         panRate=Flight.bound(panRate+Flight.bound(acceleration,-2860,2860)*dt,-cap,cap);
         pan+=panRate*dt;

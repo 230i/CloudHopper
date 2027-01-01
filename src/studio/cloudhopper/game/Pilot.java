@@ -24,6 +24,7 @@ final class Pilot {
         runner.reset(day,false,true);wait=0;form=(int)Math.floorMod(day*37+skill*2,5L);dive=committed=false;
         noise.setSeed(day*13+skill);
     }
+    boolean precise; // Set only by the comparison harness. No runtime assistance.
     void step(){
         Flight f=runner;
         if(f.over)return;
@@ -39,7 +40,7 @@ final class Pilot {
                 if((skill>0||style>=3||noise.nextInt(3)==0)&&f.air>.23 && f.vy>-246){
                     double at=f.forecast(true);
                     boolean early=noise.nextInt(skill==0?2+style:5-style/2)==0;
-                    if(f.terrain.slope(at)>.31||early)dive=committed=true;
+                    if(f.terrain.slope(at)>.31||(early&&!precise))dive=committed=true;
                 }
             }else dive=true;
         }

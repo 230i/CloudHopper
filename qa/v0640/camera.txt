@@ -1,0 +1,7 @@
+PASS Fixed ticks=4737600 samples60=1184366 scale=0.606..0.606 abs_zoom_per_min=0.0000 zoom_peak=0.0000 y130_abs_per_min=1452.30 y130_p95=126 y130_peak=325.00 reverse=0 clamps=0
+PASS Natural ticks=4737600 samples60=1184366 scale=0.520..0.770 abs_zoom_per_min=1.9148 zoom_peak=0.1520 y130_abs_per_min=719.02 y130_p95=73 y130_peak=244.00 reverse=0 clamps=0
+PASS 30 Hz model, 900 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 60 Hz model, 1800 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 90 Hz model, 2700 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 120 Hz model, 3600 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 144 Hz model, 4320 displayed frames, 7200 ticks, phase clamp <= 0.000 ms

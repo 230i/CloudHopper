@@ -2,42 +2,46 @@
 
 Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
 
-[下载 v0.6.39 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.39/CloudHopper-0.6.39.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.39) · [源码 ZIP](https://github.com/230i/CloudHopper/archive/refs/tags/v0.6.39.zip) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+[下载 v0.6.40 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.40/CloudHopper-0.6.40.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.40) · [源码 ZIP](https://github.com/230i/CloudHopper/archive/refs/tags/v0.6.40.zip) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
-[![小雀在云巢里熟睡](docs/screenshots/home.jpg)](docs/screenshots/README.md)
+> [!WARNING]
+> **首次启动 v0.6.40 会清空 v0.6.39 及更早版本的本地数据**，包括成绩、云巢、任务、星章、暂停存档和设置。需要留存旧得分榜的玩家，请先在旧版导出前 20 名。导出文件不含其他进度。自本版起，后续更新请直接覆盖安装，卸载会删除本地进度。
+
+[![花猫在云巢里熟睡](docs/screenshots/home.jpg)](docs/screenshots/README.md)
 
 ## 游戏截图
 
-| **连续顺坡与双倍计分** | **飞向下一座岛** |
+| **连续顺坡，开启双倍计分** | **高空触云** |
 | :---: | :---: |
-| [![连续顺坡与双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![飞向下一座岛](docs/screenshots/islands.jpg)](docs/screenshots/islands.jpg) |
-| **过海触云** | **叠加奖励** |
-| [![过海触云](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) | [![叠加奖励](docs/screenshots/pair.jpg)](docs/screenshots/pair.jpg) |
-| **自由飞行** | **夜航竞速** |
-| [![自由飞行](docs/screenshots/free.jpg)](docs/screenshots/free.jpg) | [![夜航竞速](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
-| **云巢任务** | **特殊星章** |
-| [![云巢任务](docs/screenshots/goals.jpg)](docs/screenshots/goals.jpg) | [![特殊星章](docs/screenshots/special.jpg)](docs/screenshots/special.jpg) |
-| **暮色降临** | **入眠与结算** |
-| [![暮色降临](docs/screenshots/sunset.jpg)](docs/screenshots/sunset.jpg) | [![入眠与结算](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
-| **经典模式本机前20名** | **单局详情** |
-| [![经典模式本机前20名](docs/screenshots/board.jpg)](docs/screenshots/board.jpg) | [![单局详情](docs/screenshots/detail.jpg)](docs/screenshots/detail.jpg) |
+| [![连续顺坡，开启双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![高空触云](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
+| **岛尾长下坡与起飞坡** | **沿海岸进入下一座岛** |
+| [![岛尾长下坡与起飞坡](docs/screenshots/ramp.jpg)](docs/screenshots/ramp.jpg) | [![沿海岸进入下一座岛](docs/screenshots/inlet.jpg)](docs/screenshots/inlet.jpg) |
+| **自由飞行** | **夜航竞速起步** |
+| [![自由飞行](docs/screenshots/free.jpg)](docs/screenshots/free.jpg) | [![夜航竞速起步](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
+| **日落前的最后一段飞行** | **入睡后显示本局名次** |
+| [![日落前的最后一段飞行](docs/screenshots/sunset.jpg)](docs/screenshots/sunset.jpg) | [![入睡后显示本局名次](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
+| **云巢任务进度** | **特殊星章** |
+| [![云巢任务进度](docs/screenshots/goals.jpg)](docs/screenshots/goals.jpg) | [![特殊星章](docs/screenshots/special.jpg)](docs/screenshots/special.jpg) |
+| **折叠屏尺寸下的结算** | **第 20 级云巢「日冕天宫」** |
+| [![折叠屏尺寸下的结算](docs/screenshots/fold.jpg)](docs/screenshots/fold.jpg) | [![第 20 级云巢「日冕天宫」](docs/screenshots/palace.jpg)](docs/screenshots/palace.jpg) |
 
-[查看全部 22 张截图](docs/screenshots/README.md) · v0.6.39 · Android 14 自动回放与界面测试 · 2160 × 1080
+[查看全部 28 张截图](docs/screenshots/README.md) · v0.6.40 · Android 14 自动回放与界面测试，含折叠屏和窄窗口布局。
 
 ## 怎么玩
 
 - **出发**　直接点主页的旅伴，或选经典模式后点一下画面。按住可接着俯冲，等候和唤醒期间不消耗日照。点左上角爪印更换旅伴。
 - **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。弯箭头表示顺坡起飞，云朵表示触云，风轮和信封表示相应道具。离开前按住长下坡，在谷底附近松手。
-- **经典排行榜**　点首页左上角奖杯，或日落结算后的分数和名次。榜单保留得分最高的 20 局，每页 5 条。同分时距离更远者在前，仍相同则先完成者在前。点开一条成绩可查看单局详情。可在首页进入榜单导出或合并成绩。备份文件只含榜单。
+- **经典排行榜**　日落时直接显示本局得分和相邻名次。点分数或主页奖杯查看本机榜。得分、距离、最长双倍、触云和连击分别保留前 20 名。只有得分榜支持文件导入与导出。
+- **练习**　自由模式起跳后，暂停可重练刚才的一跳。练习点只保留在本次运行中。
 - **自由飞行和夜航**　自由飞行不限时，落点标记的青绿、橙、红分别表示适合顺坡、需要调整、容易重落。夜航出发前可选 4.8 或 9.6 公里，分开记录当日最快时间。
-- **云巢**　完成任务后立即累计下一组进度，新的基础倍率从下一局生效。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
+- **云巢**　20 组共 60 项成长目标。完成一组后，下一组立即开始计数，新的基础倍率从下一局生效。满级为 ×3.0。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
 - **旅伴**　四种动物各有五种动作叫声，可在爪印 → 当前旅伴叫声里试听和单独开关。每种动作有两种剪辑，另有唤醒和入眠的轻声。进入俯冲时，欢叫会淡出。
 
 ## 兼容性测试
 
-[专项回放结果](qa/v0639/README.md) · [测试范围与复现说明](qa/compat/README.md) · Android API 29–37 · 5 种窗口尺寸，框架模拟测试
+[专项回放结果](qa/v0640/README.md) · [测试范围与复现说明](qa/compat/README.md)
 
 ## 桌面图标
 
@@ -69,7 +73,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-产物位于 `build/CloudHopper-0.6.39.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+产物位于 `build/CloudHopper-0.6.40.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
 
 ## 项目结构
 

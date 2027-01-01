@@ -1,19 +1,59 @@
-# 云跃 v0.6.39 · 飞行图集
+# 云跃 · v0.6.40 游戏截图
 
-[返回项目首页](../../README.md) · 点击图片查看 2160 × 1080 原图
+[返回项目主页](../../README.md) · [版本说明](../../RELEASE.md) · [测试记录](../../qa/v0640/README.md)
 
-以下画面由 v0.6.39 在 Android 14 测试环境中渲染。成绩来自自动操控的测试局。
+点击任意图片查看原图。以下 28 张画面来自 v0.6.40 在 Android 14 测试环境（Robolectric）中的自动回放和界面测试。经典模式的成绩由游戏实时计分，满级云巢取自游戏内的成长预览。
 
-| 从云巢出发 | 一路飞到日落 |
+横屏画面为 2048 × 930。折叠屏结算、折叠屏本机榜和满级云巢预览为 1768 × 1650，窄窗口结算为 904 × 988。窗口尺寸均由测试环境模拟。
+
+## 从云巢出发
+
+| **花猫在云巢里熟睡** | **选择旅伴** |
 | :---: | :---: |
-| [![云巢主页](home.jpg)](home.jpg) | [![选择旅伴](friends.jpg)](friends.jpg) |
-| [![等候唤醒](ready.jpg)](ready.jpg) | [![离巢起跳](hop.jpg)](hop.jpg) |
-| [![滑向第一道坡](go.jpg)](go.jpg) | [![顺坡加速](slide.jpg)](slide.jpg) |
-| [![连续顺坡与双倍计分](combo.jpg)](combo.jpg) | [![飞向下一座岛](islands.jpg)](islands.jpg) |
-| [![过海触云](clouds.jpg)](clouds.jpg) | [![叠加奖励](pair.jpg)](pair.jpg) |
-| [![自由飞行](free.jpg)](free.jpg) | [![夜航竞速](race.jpg)](race.jpg) |
-| [![夜航选程](long.jpg)](long.jpg) | [![任务完成提示](notice.jpg)](notice.jpg) |
-| [![云巢任务](goals.jpg)](goals.jpg) | [![特殊星章](special.jpg)](special.jpg) |
-| [![云巢成长](nest.jpg)](nest.jpg) | [![暮色降临](sunset.jpg)](sunset.jpg) |
-| [![日落前的滑行](timer.jpg)](timer.jpg) | [![入眠与结算](sleep.jpg)](sleep.jpg) |
-| [![经典模式本机前20名](board.jpg)](board.jpg) | [![单局详情](detail.jpg)](detail.jpg) |
+| [![花猫在云巢里熟睡](home.jpg)](home.jpg) | [![选择旅伴](friends.jpg)](friends.jpg) |
+| **经典模式等待出发** | **从巢沿滑出** |
+| [![经典模式等待出发](ready.jpg)](ready.jpg) | [![从巢沿滑出](hop.jpg)](hop.jpg) |
+| **落在第一段山坡上** | **沿下坡加速** |
+| [![落在第一段山坡上](go.jpg)](go.jpg) | [![沿下坡加速](slide.jpg)](slide.jpg) |
+
+## 连续滑行与跨岛飞行
+
+| **连续顺坡，开启双倍计分** | **同一次起飞获得多项奖励** |
+| :---: | :---: |
+| [![连续顺坡，开启双倍计分](combo.jpg)](combo.jpg) | [![同一次起飞获得多项奖励](pair.jpg)](pair.jpg) |
+| **岛尾长下坡与起飞坡** | **沿海岸进入下一座岛** |
+| [![岛尾长下坡与起飞坡](ramp.jpg)](ramp.jpg) | [![沿海岸进入下一座岛](inlet.jpg)](inlet.jpg) |
+| **暮色中过海** | **高空触云** |
+| [![暮色中过海](islands.jpg)](islands.jpg) | [![高空触云](clouds.jpg)](clouds.jpg) |
+
+## 暮色与结算
+
+| **日落前的最后一段飞行** | **月色下的双倍尾迹** |
+| :---: | :---: |
+| [![日落前的最后一段飞行](sunset.jpg)](sunset.jpg) | [![月色下的双倍尾迹](timer.jpg)](timer.jpg) |
+| **入睡后显示本局名次** | **本机得分榜** |
+| [![入睡后显示本局名次](sleep.jpg)](sleep.jpg) | [![本机得分榜](board.jpg)](board.jpg) |
+| **经典模式单局详情** | **折叠屏尺寸下的本机榜** |
+| [![经典模式单局详情](detail.jpg)](detail.jpg) | [![折叠屏尺寸下的本机榜](scores.jpg)](scores.jpg) |
+
+## 云巢成长与任务
+
+| **云巢任务进度** | **任务完成提示** |
+| :---: | :---: |
+| [![云巢任务进度](goals.jpg)](goals.jpg) | [![任务完成提示](notice.jpg)](notice.jpg) |
+| **特殊星章** | **第 6 级云巢** |
+| [![特殊星章](special.jpg)](special.jpg) | [![第 6 级云巢](nest.jpg)](nest.jpg) |
+
+## 自由飞行与夜航
+
+| **自由飞行** | **夜航竞速起步** |
+| :---: | :---: |
+| [![自由飞行](free.jpg)](free.jpg) | [![夜航竞速起步](race.jpg)](race.jpg) |
+
+## 不同窗口下的菜单与结算
+
+| **选择 9.6 公里夜航** | **第 20 级云巢「日冕天宫」** |
+| :---: | :---: |
+| [![选择 9.6 公里夜航](long.jpg)](long.jpg) | [![第 20 级云巢「日冕天宫」](palace.jpg)](palace.jpg) |
+| **折叠屏尺寸下的结算** | **窄窗口下的结算** |
+| [![折叠屏尺寸下的结算](fold.jpg)](fold.jpg) | [![窄窗口下的结算](narrow.jpg)](narrow.jpg) |

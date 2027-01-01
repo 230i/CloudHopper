@@ -1,0 +1,80 @@
+29
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 29 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 97.202
+OK (2 tests)
+
+30
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 30 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 66.084
+OK (2 tests)
+
+31
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 31 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 70.534
+OK (2 tests)
+
+32
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 32 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 151.292
+OK (2 tests)
+
+33
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 33 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 137.257
+OK (2 tests)
+
+34
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 34 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 155.13
+OK (2 tests)
+
+35
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 35 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 154.274
+OK (2 tests)
+
+36
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 36 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 41.296
+OK (2 tests)
+
+37
+PASS reset old data once, retain 640 progress on next launch
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip
+PASS API 37 launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences
+Time: 141.617
+OK (2 tests)

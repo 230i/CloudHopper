@@ -24,7 +24,7 @@ public final class CloudTest {
         Flight f=new Flight();f.reset(735,false);Meter m=new Meter(f);
         boolean key=false;int cursor=0,firstWake=0,last=0;
         Lens l=new Lens();l.reset();
-        for(int i=0;i<6308;i++){
+        for(int i=0;i<6546;i++){
             if(cursor<ComboTest.events.length&&i==ComboTest.events[cursor]){key=!key;cursor++;}
             f.step(key);l.step(f);
             if(m.hits>last){
@@ -35,7 +35,7 @@ public final class CloudTest {
             if(i==499)check(m.wakes==0&&m.hits==0,"low first flight");
             if(i==1417)check(m.wakes==0&&m.hits==0,"too easy");
         }
-        check(m.hits==1&&m.wakes==1&&m.doubled==0&&firstWake==1419,"bank sequence");
+        check(m.hits==2&&m.wakes==1&&m.doubled==1&&firstWake==1420,"bank sequence");
         check(f.island()==2&&f.doubled(),"sea lost double");
         f.reset(735,false);
         check(f.clouds==0&&f.cloudRuns==0&&!f.celebrate&&f.cloudAward==0,"reset");

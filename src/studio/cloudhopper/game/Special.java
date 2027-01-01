@@ -38,7 +38,7 @@ final class Special {
         }
         mailHere+=f.letters-letters;
         slidesHere+=f.clean-clean;
-        jet|=f.boosts>boosts;letter|=f.letters>letters;cloud|=f.clouds>clouds;
+        jet|=f.boosts>boosts;letter|=f.letters>letters;cloud|=!f.crossing&&f.clouds>clouds;
         run[10]=max(run[10],mailHere);
         if(jet&&letter&&cloud)run[11]=1;
         run[12]=max(run[12],slidesHere);
@@ -56,7 +56,7 @@ final class Special {
         run[15]=f.island();run[16]=(int)(f.longest+1e-6);run[17]=f.entries;
         boolean dirty=false;
         for(int i=0;i<COUNT;i++){
-            if(!f.steered||((i==0||i==14)&&f.clean==0))continue;
+            if(f.activeSlides==0||!f.steered||((i==0||i==14)&&f.clean==0))continue;
             if(run[i]>best[i]&&best[i]<GOALS[i]){
                 restore(i,run[i]);dirty=true;earned|=mask&(1<<i);
             }

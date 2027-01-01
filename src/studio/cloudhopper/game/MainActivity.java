@@ -54,7 +54,7 @@ public final class MainActivity extends Activity {
         },"ScoreFile").start();
     }
     private void scoresIntoGame(Leaderboard scores){
-        game.board.merge(scores,game.prefs);
+        for(Leaderboard table:game.rankings)table.merge(scores,game.prefs);
         game.maxScore=game.board.size==0?0:game.board.rows[0].score;
         game.boardPage=0;game.boardDetail=-1;game.invalidate();
     }

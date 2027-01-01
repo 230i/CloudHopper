@@ -44,7 +44,7 @@ public final class TimingTest {
     check(!f.onGround,"unexpected contact");
     double v=f.vy;f.step(true);before[k]=(f.vy-v)/Flight.STEP+.028*v;
    }
-   check(before[0]<Flight.DIVE&&before[1]>Flight.DIVE,"late and early dive pressures");
+   check(before[0]<Flight.DIVE&&before[1]>before[0]&&before[1]<Flight.DIVE&&before[0]>Flight.G*2,"late and early dive pressures");
   }
   check(independent>0,"cloud must not depend on takeoff");
   System.out.println("Clouds without earlier call on arc: "+independent);

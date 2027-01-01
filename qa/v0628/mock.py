@@ -16,6 +16,7 @@ import java.util.*;
 import static java.lang.Math.*;
 class TestGame implements Flight.Listener {
     static int GOLD,PAPER;
+    long drawStart;int drawFrames;
     static float sn(double n){return (float)Math.sin(n);}
     static class ResumeRun{static void save(TestGame g){}static void clear(SharedPreferences p){}}
     static final class Art{boolean rich=true;int dayOffset;}
@@ -93,7 +94,7 @@ class MockTest {
             g.tap(g.mx+190,g.my-96+53*action);
             if(g.mask!=(31^(1<<action))||g.prefs.getInt("calls."+pet,-1)!=g.mask)throw new AssertionError("mute");
             g.tap(g.mx-195,g.my-96+53*action);
-            if(g.playingClip!=Calls.index(pet,action)||g.voiceStream==0||g.pool.last!=Calls.index(pet,action)+1)throw new AssertionError("route");
+            if((g.playingClip!=Calls.index(pet,action)&&g.playingClip!=Calls.alternate(pet,action))||g.voiceStream==0||g.pool.last!=g.playingClip+1)throw new AssertionError("route");
             g.tap(g.mx+190,g.my-96+53*action);
             if(g.mask!=31)throw new AssertionError("restore");
         }

@@ -20,7 +20,7 @@ final class CallTiming {
         if(kind==Calls.STREAK)return gap>=.65;
         if(kind==Calls.CLOUD)return gap>=.70;
         if(kind==Calls.IMPACT){
-            return gap>=1.22&&!f.crossing&&f.lastAir>.62&&
+            return gap>=1.22&&f.lastAir>.62&&
                    (f.incomingChain>=3||f.impactLoss>=650);
         }
         if(gap<(f.cleanRelease?2.08:2.60))return false;

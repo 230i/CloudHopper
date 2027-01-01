@@ -87,10 +87,11 @@ final class Art {
         int[] pix=new int[128*128];
         Random r=new Random(11525);
         for(int k=0;k<pix.length;k++){
-            float a=(float)r.nextGaussian();
+            float a=(r.nextFloat()+r.nextFloat()+r.nextFloat()-1.5f)*2;
             int alpha=(int)min(34,abs(a)*11);
             pix[k]=(alpha<<24)|(a>0?0xfffac7:0x1d514c);
         }
+        dawn.prepareToDraw();friends.prepareToDraw();starcoin.prepareToDraw();
         Bitmap tooth=Bitmap.createBitmap(pix,128,128,Bitmap.Config.ARGB_8888);
         grain=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
         feather=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
@@ -187,18 +188,18 @@ final class Art {
         fill(Color.WHITE);c.drawBitmap(friends,cell,rect,p);
         // Add separate actions without deforming the body atlas.
         if(i==2&&!sleeping){
-            c.save();c.translate(-14,1);c.rotate(-6+sn(t*4.6f)*6+wing*.54f-squeeze*96);
+            c.save();c.translate(-14,1);c.rotate(-6+sn(t*4.6f)*5+wing*.65f-squeeze*123+(dive?-7:0));
             move(0,0);q(-6,1,-10,-3);q(-15,-8,-12,-11);
             edge(0xff864025,5.3f);edge(0xffffac48,3.8f);
             line(-12.3f,-10,-12.6f,-8.5f,3.7f,0xfffff2da);c.restore();
         }
         if(i==3&&!sleeping&&wing>36){
-            float span=min(1,(wing-36)/35);
+            float span=min(1,(wing-36)/35);c.save();c.scale(span,span);
             move(-6,11);q(-16,3-6*span,-22,9-11*span);q(-16,13,-12,16);
-            sticker(0xffedb678,0xff8f5535,.86f);
+            sticker(0xffedb678,0xff8f5535,.86f);c.restore();
         }
         float ex=(eyeX[i]-ax[i])*k,ey=(eyeY[i]-ay[i])*k;
-        if(sleeping||(t+i*.64f)%4.3f>4.18f||singing||squeeze>.145f){
+        if(sleeping||(t+i*.64f)%4.3f>4.18f||singing||squeeze>.092f){
             float width=(i==0?55:i==1?46:49)*k;
             blink(ex,ey,width,(i==0?57:52)*k,i);
             float smile=singing?-4:2.7f;
@@ -407,9 +408,14 @@ final class Art {
     private final double[] sampleY=new double[4096];
     private Flight.Ridge lastRidge;
     private int generation;
+    // The world wraps behind x=0. Give the launch hill a real back slope
+    // instead of drawing the last sea channel from the end of the course.
+    static double groundHeight(Flight.Ridge r,double x){
+        return x<0 ? 77*(1-Math.cos(x*Math.PI/319)) : r.height(x);
+    }
     private float terrainY(Flight.Ridge r,int x){
         int slot=x&4095;
-        if(sampleX[slot]!=x){sampleX[slot]=x;sampleY[slot]=r.height(x);}
+        if(sampleX[slot]!=x){sampleX[slot]=x;sampleY[slot]=groundHeight(r,x);}
         return (float)sampleY[slot];
     }
     void meadow(Flight.Ridge ridge, float left, float right, float floor, float scale) {
@@ -455,7 +461,7 @@ final class Art {
         }
         if(rich){
             for(int i=(int)floor(left/54);i<=right/54;i++){
-                float x=i*54f+8*sn(i*7.5),y=(float)ridge.height(x)+36+98*abs(sn(i*6.865));
+                float x=i*54f+8*sn(i*7.5),y=(float)groundHeight(ridge,x)+36+98*abs(sn(i*6.865));
                 int color=i%2==0?alpha(upper,.22f):0x31fffaac;
                 if(style==1){
                     dot(x,y,2.6f,color);dot(x+9,y+9,1.7f,color);
@@ -477,7 +483,7 @@ final class Art {
         pen(mix(upper,PAPER,.81f),3.5f);c.drawPath(ridgeline,p);
         int stride=rich?139:198;
         for(int i=(int)floor(left/stride);i<right/stride+1;i++){
-            float x=i*stride+12*cs(i*21.56), y=(float)ridge.height(x);
+            float x=i*stride+12*cs(i*21.56), y=(float)groundHeight(ridge,x);
             if(abs(x-34)<40||y>211)continue;
             float size=(.48f+.36f*abs(sn(i*19.25)));
             c.save();c.translate(x,y);c.scale(size,size);
@@ -523,17 +529,32 @@ final class Art {
         line(-19,12,17,12,2.2f,0xb3fff3c6);
         c.restore();
     }
-    void water(float left,float right,float rim,float coast,float floor){
-        // The capes use their own fixed-width half-cosines. Stop the surf
-        // just short of the sloping rock so it covers the submerged terrain.
-        float lo=max(rim+129,left-19),hi=min(coast-139,right+19);
-        if(hi<=lo||floor<206)return;
-        c.save();c.clipRect(lo,191,hi,floor+2);
+    void water(Flight.Ridge ridge,float left,float right,float rim,float coast,float floor){
+        // Mask the surf with a submerged continuation of each headland.
+        // The moving foam meets the cosine at the actual height of the tide.
+        float lo=max(rim+12,left-26),hi=min(coast-12,right+26);
+        if(hi<=lo||floor<203)return;
+        c.save();
+        float depth=max(0,floor-295);
+        float out=ridge.outlet(),in=ridge.inlet();
+        move(rim+out*.56f,161);
+        for(int j=0;j<=16;j++){
+            float u=.56f+.44f*j/16;
+            l(rim+out*u,-32+163.5f*(1-cs(PI*u)));
+        }
+        q(rim+out+27,295,rim+out+37+min(98,depth*.36f),floor+49);
+        l(coast-in-35-min(98,depth*.36f),floor+49);
+        q(coast-in-26,295,coast-in,295);
+        for(int j=1;j<=16;j++){
+            float u=1-.44f*j/16;
+            l(coast-in*u,147.5f*(1-cs(PI*u)));
+        }
+        path.close();c.clipPath(path);
         int surface=mix(0xff56bfbd,0xff36477e,nightMix);
         for(int i=0;i<4;i++){
             float y=208+24*i+8*i*i;
             move(lo,floor+4);
-            for(float x=lo;x<hi+13;x+=12){
+            for(float x=12*(float)floor(lo/12);x<hi+13;x+=12){
                 l(x,y+(i+1)*1.6f*sn(.04*x+t*1.8+i)+i*2*cs(.009*x-t));
             }
             l(hi+15,floor+4);path.close();
@@ -651,7 +672,7 @@ final class Art {
         move(0,-29);q(10,-20,19,-23);q(29,-19,33,0);l(0,0);wash(0x6834627a);
         c.restore();
     }
-    void award(float x,float y,int kind,int companion,String text,float v,float pop,boolean hot){
+    void award(float x,float y,int kind,int sources,String text,float v,float pop,boolean hot){
         c.save();c.translate(x,y);c.scale(pop,pop);
         int ink=alpha(0xff583245,.84f*v),milk=alpha(0xfffff8db,v);
         int lemon=alpha(hot?0xffffcf4a:0xff92eadf,v);
@@ -663,9 +684,15 @@ final class Art {
         fill(hot?alpha(0xffffe07a,v):milk);c.drawText(text,0,8.5f,p);
         p.setTextSkewX(0);
         c.translate(0,-26);
-        if(companion!=0){c.translate(-19,0);awardIcon(companion,ink,milk,lemon);c.translate(38,0);}
-        awardIcon(kind,ink,milk,lemon);
-        star(23,-7,4,lemon);if(companion==0)star(-24,5,3,milk);c.restore();
+        int count=Integer.bitCount(sources);
+        if(count==0){sources=1<<kind;count=1;}
+        if(count>2)c.scale(.78f,.78f);
+        c.translate(-19*(count-1),0);
+        while(sources!=0){
+            int icon=Integer.numberOfTrailingZeros(sources);sources&=sources-1;
+            awardIcon(icon,ink,milk,lemon);if(sources!=0)c.translate(38,0);
+        }
+        star(23,-7,4,lemon);if(count==1)star(-24,5,3,milk);c.restore();
     }
     void awardIcon(int kind,int ink,int milk,int lemon){
         c.save();
@@ -691,11 +718,11 @@ final class Art {
         c.save();c.translate(x,y);c.scale(scale,scale);
         float phase=1-remaining/1.17f;
         for(int i=0;i<7;i++){
-            float heat=Daylight.ease(duration/12);
+            float heat=Daylight.ease(duration/9);
             double a=t*2.6+i*2*PI/7;
-            if(duration>3&&i%2==0){
+            if(duration>1.55&&i%2==0){
                 float r=39+heat*6;
-                star(r*cs(-a),r*sn(-a),2.4f+1.6f*heat,alpha(0xffaceffa,Daylight.ease((duration-3)/2)));
+                star(r*cs(-a),r*sn(-a),2.4f+1.6f*heat,alpha(0xffaceffa,Daylight.ease((duration-1.55)/1.2)));
             }
             float r=35+sn(a*3+t*3)*3;
             star(r*cs(a),r*sn(a),3+2*sn(i+5*t),i%2==0?0xffffe277:0xfffff1c1);

@@ -41,9 +41,9 @@ public class CompatibilityTest {
         for(int mode=0;mode<3;mode++){
             g.start(mode==1,mode==2);g.wake(1000);g.down=true;
             for(int i=0;i<8;i++)g.simulate(g.lastSim+120);
-            double t=g.f.time;
+            double t=g.f.time+g.inputCount*Flight.STEP;
             g.simulate(g.lastSim+500);
-            assertEquals(t,g.f.time,0);assertEquals(Game.PAUSE,g.state);
+            assertEquals(t,g.f.time,1e-9);assertEquals(Game.PAUSE,g.state);
             g.pause();
             slide(0,0,-90);slide(2,35,0);slide(1,97,143);
             assertEquals(Game.PAUSE,g.state);
@@ -84,7 +84,7 @@ public class CompatibilityTest {
         try{
             java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
             java.io.DataOutputStream out=new java.io.DataOutputStream(bytes);
-            ResumeRun.transfer(g,new Checkpoint(null,out));
+            ResumeRun.transfer(g,new Checkpoint(null,out),false);
             java.util.zip.CRC32 check=new java.util.zip.CRC32();check.update(bytes.toByteArray());
             out.writeLong(check.getValue());
             prefs.edit().putString("paused.637",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP)).commit();
@@ -107,10 +107,26 @@ public class CompatibilityTest {
         assertEquals(1,Game.divisor(119.88f,120));assertEquals(2,Game.divisor(60,30));
         System.out.println("PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing");
     }
+    @Test public void profileGeneration(){
+        Context ctx=org.robolectric.RuntimeEnvironment.getApplication();
+        SharedPreferences prefs=ctx.getSharedPreferences("cloud.hopper.preferences",0);
+        prefs.edit().clear().putInt("roost",10).putInt("pet",2).putInt("best",8555)
+             .putString("paused.637","old").putInt("seal0",3).putInt("topClassic.size",18).commit();
+        org.robolectric.android.controller.ActivityController<android.app.Activity> temp=Robolectric.buildActivity(android.app.Activity.class).setup();
+        android.app.Activity host=temp.get();
+        Game first=new Game(host);
+        assertEquals(0,first.journal.rank);assertEquals(0,first.board.size);assertEquals(0,first.best);
+        assertFalse(prefs.contains("paused.637"));assertFalse(prefs.contains("seal0"));first.dispose();
+        prefs.edit().putInt("roost",19).putInt("pet",2).putInt("best",1234).commit();
+        Game next=new Game(host);
+        assertEquals(19,next.journal.rank);assertEquals(2,next.animal);assertEquals(1234,next.best);
+        next.dispose();temp.pause().stop().destroy();
+        System.out.println("PASS reset old data once, retain 640 progress on next launch");
+    }
     @Test public void launchPlayResumeAndExit(){
         Context app=org.robolectric.RuntimeEnvironment.getApplication();
         SharedPreferences prefs=app.getSharedPreferences("cloud.hopper.preferences",0);
-        prefs.edit().clear().putInt("fps",900).putInt("quality",-2).putString("locale","bad")
+        prefs.edit().clear().putBoolean("profileSince640",true).putInt("fps",900).putInt("quality",-2).putString("locale","bad")
             .putString("seal1","bad").putString("effect","oops").putString("classic.touches","x").putInt("seal0",3).putInt("seal5",1).putInt("pet",2).putInt("roost",2).commit();
         org.robolectric.android.controller.ActivityController<MainActivity> life=
             Robolectric.buildActivity(MainActivity.class).setup();
@@ -119,7 +135,7 @@ public class CompatibilityTest {
         host.onWindowFocusChanged(true);
         assertTrue(g.active);assertEquals(0,g.limit);assertEquals(0,g.quality);assertEquals(0,g.language);
         assertEquals(2,g.animal);assertEquals(2,g.journal.rank);assertEquals(33,g.special.mask);
-        int[][] sizes={{800,480,0,0},{1280,720,0,0},{1280,960,84,0},{1600,720,104,20},{1024,1024,0,0}};
+        int[][] sizes={{2048,930,0,0},{1920,904,105,24},{1768,1650,28,27},{904,988,0,0},{800,480,0,0},{1280,720,0,0},{1280,960,84,0},{1600,720,104,20},{1024,1024,0,0}};
         for(int[] s:sizes){
             g.layout(0,0,s[0],s[1]);g.cutL=s[2];g.cutT=s[3];g.layoutGame();
             assertTrue(g.unit*770<=s[0]-2*s[2]+.01);
@@ -127,6 +143,18 @@ public class CompatibilityTest {
             Bitmap image=Bitmap.createBitmap(s[0],s[1],Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(image);
             g.home();render(canvas);
+            assertEquals(s[0]*.5f,(g.mx+Nightfall.X*g.resultScale())*g.unit,.002f);
+            assertEquals(s[1]*.5f,g.my*g.unit,.002f);
+            assertTrue(g.my-234>=s[3]/g.unit);
+            assertTrue(g.mx-325>=g.side);
+            g.under=Game.HOME;
+            for(int layer:new int[]{Game.BOOK,Game.ANIMALS,Game.MIX,Game.OPTIONS}){
+                g.change(layer);render(canvas);
+            }
+            g.home();g.openJournal();g.bookTab=2;g.previewRank=20;render(canvas);
+            assertTrue(g.mx-215-19>=g.side);g.tap(g.mx-215,g.my+84);assertEquals(10,g.previewRank);
+            g.tap(g.mx-215,g.my+84);assertEquals(5,g.previewRank);
+            g.back();g.home();
             g.tap(g.side+279,g.top+28);assertEquals(Game.BOARD,g.state);render(canvas);
             g.back();assertEquals(Game.HOME,g.state);int entries=g.board.size;
             assertTrue((image.getPixel(s[0]/2,s[1]/2)>>>24)>0);
@@ -159,14 +187,36 @@ public class CompatibilityTest {
             }
             g.home();image.recycle();
         }
+        g.start(true,false);g.change(Game.RUN);
+        for(int j=0;j<70;j++){g.down=j<17;g.simulate(g.lastSim+32);}
+        g.pause();assertTrue(g.canRetry());int coins=g.savedStars;
+        double before=g.f.time;
+        g.tap(g.mx,g.my+29);assertEquals(Game.RUN,g.state);
+        assertTrue(g.f.time<before);assertFalse(g.f.onGround);
+        double replay=g.f.x;
+        g.simulate(g.lastSim+57);g.pause();assertEquals(coins,g.savedStars);
+        g.retryHill();assertEquals(replay,g.f.x,0);g.home();
+        g.start(false,true);g.change(Game.RUN);g.simulate(g.lastSim+450);
+        assertEquals(Game.PAUSE,g.state);assertEquals(0,g.f.time,0);
         regression(host,prefs);
-        assertEquals(5,g.board.size);
+        assertEquals(sizes.length,g.board.size);
         for(int i=0;i<25;i++){
             g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=10000+i*100;
             g.f.travel=3000;g.f.over=true;g.finish();g.saveRun();
             assertEquals(1,g.lastRank);
         }
         assertEquals(20,g.board.size);assertEquals(4,g.board.pages());
+        for(int i=0;i<5;i++){
+            Leaderboard loaded=new Leaderboard(i);loaded.load(prefs);
+            assertEquals(20,loaded.size);
+            for(int j=1;j<20;j++)assertTrue(loaded.value(loaded.rows[j-1])>=loaded.value(loaded.rows[j]));
+        }
+        g.home();g.openBoard();
+        for(int i=0;i<5;i++){
+            g.tap(g.mx-210+100*i,g.my-170);assertEquals(i,g.shown().metric);
+            g.tap(g.mx,g.my-84);assertEquals(0,g.boardDetail);g.back();
+        }
+        g.back();
         g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=12400;
         g.f.travel=3000;g.f.over=true;g.finish();assertEquals(2,g.lastRank);
         g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=12390;
@@ -191,11 +241,11 @@ public class CompatibilityTest {
             int leader=g.board.rows[0].score;
             g.start(false,false,20270101);g.change(Game.RUN);g.f.time=50;g.f.points=leader+1000;
             g.pause();g.finish();assertEquals(leader,g.maxScore);assertEquals(20,g.board.size);
-            for(int gap:new int[]{200,249,250,251,300}){
+            for(int gap:new int[]{200,249,250,251,299,300,301,350,400,449}){
                 g.start(false,true,20270101);g.change(Game.RUN);g.simulate(g.lastSim+gap);
                 assertEquals(24,Math.round(g.f.time*240));assertEquals(Game.RUN,g.state);
-                for(int j=0;j<4;j++)g.simulate(g.lastSim+16);
-                assertEquals((long)Math.floor((gap+64)*.24+1e-7),Math.round(g.f.time*240));
+                for(int j=0;j<6;j++)g.simulate(g.lastSim+16);
+                assertEquals((long)Math.floor((gap+96)*.24+1e-7),Math.round(g.f.time*240));
             }
             g.start(false,true,20270101);g.change(Game.RUN);g.f.time=44;g.f.over=true;g.finish();
             g.start(false,true,20270102);g.change(Game.RUN);g.pause();g.home();
@@ -205,7 +255,7 @@ public class CompatibilityTest {
             assertTrue(g.rest.ready());assertEquals(Game.SLEEP,g.state);
             g.home();
         }catch(java.io.IOException fail){throw new AssertionError(fail);}
-        System.out.println("PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip");
+        System.out.println("PASS award layers, cursor, backups, unfinished scores, 10 stalls, night dates, rest skip");
         Art lite=new Art(host,true);
         assertTrue(lite.dawn.getWidth()<1000 && lite.night.getWidth()<1000);
         assertEquals(g.a.friends.getWidth(),lite.friends.getWidth());
@@ -214,6 +264,6 @@ public class CompatibilityTest {
         life.restart().start().resume();host.onWindowFocusChanged(true);assertTrue(g.active);
         life.pause().stop().destroy();
         g.focus(true);g.dispose();assertFalse(g.active);assertNull(g.pool);assertNull(g.musicPlayer);
-        System.out.println("PASS API "+Build.VERSION.SDK_INT+" launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences");
+        System.out.println("PASS API "+Build.VERSION.SDK_INT+" launches, 9 viewports, gestures, modes, sleep, lifecycle and preferences");
     }
 }

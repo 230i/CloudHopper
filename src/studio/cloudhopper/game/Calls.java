@@ -77,10 +77,21 @@ final class Calls {
         if(k==CLOUD)alternate=shortAnswer||f.crossing||f.time-f.lastChirp<1.2;
         else if(k==IMPACT)alternate=lightTap||f.incomingChain==0;
         else if(k==HIGH)alternate=f.launchUp<755||f.time-f.lastAnswer<3;
-        else if(k==STREAK)alternate=pet==2||f.rush<=0&&count%3!=0;
+        else if(k==STREAK)alternate=f.rush<=0&&f.launchUp<720&&count%3!=2;
         else alternate=!f.cleanRelease||count%3==1;
         if(f.jumps==0&&k==LIFT)alternate=false;
         return alternate?alternate(pet,k):index(pet,k);
+    }
+    // Prefer the variant suited to the motion. Rotate equivalent phrases
+    // when the previous accepted event would otherwise repeat verbatim.
+    static int phrase(Flight f,int pet,int k,int count,int last){
+        int target=choose(f,pet,k,count);
+        if(last!=target)return target;
+        if(k==CLOUD&&-f.vy<162||k==IMPACT&&f.impactLoss<580)return target;
+        return target==index(pet,k)?alternate(pet,k):index(pet,k);
+    }
+    static int preview(int pet,int k,int number){
+        return (number&1)==0?index(pet,k):alternate(pet,k);
     }
     static boolean interrupted(Flight f,int k,boolean press){
         if(k==IMPACT)return false;

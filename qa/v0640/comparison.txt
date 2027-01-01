@@ -1,0 +1,2 @@
+precise=0 n=368 starts=2226 ends=2170 short=656 (30.23%) fourthMiss=939 hard=1528 median=3.833 hot=16.00% coast=1981 kept=241/256 22s=32 bumps=9264 slides=17267 clouds=4290 time=76451.8
+precise=1 n=368 starts=2375 ends=2183 short=46 (2.11%) fourthMiss=477 hard=905 median=9.825 hot=54.42% coast=2506 kept=1339/1399 22s=259 bumps=3613 slides=25194 clouds=7248 time=83585.0

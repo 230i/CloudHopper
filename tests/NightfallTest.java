@@ -16,7 +16,8 @@ public final class NightfallTest {
                 float here=n.y(0,gap);
                 check(here>=prev && here<=gap && n.sky()>=sky && n.actions()>=buttons);
                 if(n.age>=n.land)check(here==gap);
-                else check(n.card()==0);
+                else if(n.age<Nightfall.SHOW+n.delay())check(n.card()==0);
+                if(gap>=395&&!upgrade&&n.age>.39&&n.age<n.land)check(n.card()>0);
                 if(!n.ready())check(n.hit(-53,151)==0);
                 if(n.actions()>0)check(n.card()==1);
                 check(n.foldedWing()>=1.7 && n.foldedWing()<=6.3 && n.volume()>.10 && n.volume()<.33);

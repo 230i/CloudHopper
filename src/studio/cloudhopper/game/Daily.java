@@ -26,15 +26,15 @@ final class Daily {
         if(type==0){
             // Entries survive both a broken chain and a rough shore landing.
             if(f.entries>0||f.doubled())failed=true;
-            else if(f.gates>=1){if(f.clean>0)progress=goal;else failed=true;}
+            else if(f.gates>=1){if(f.activeSlides>0)progress=goal;else failed=true;}
         }else{
             // The next coast can yield a coin before the landing tick increments gates.
             // Move the baseline on departure and include any pickup ON this step.
             int current=f.gates+(f.crossing?1:0);
             if(current!=section){section=current;baseline=previous;startSlides=prevSlides;}
-            previous=type==1?f.clean:f.stars;
-            prevSlides=f.clean;
-            slide=f.clean>startSlides;
+            previous=type==1?f.activeSlides:f.stars;
+            prevSlides=f.activeSlides;
+            slide=f.activeSlides>startSlides;
             int local=Math.min(goal,previous-baseline);
             progress=type==2?local:Math.max(progress,local);
         }

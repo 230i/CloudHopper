@@ -18,7 +18,7 @@ public final class DailyTest {
         for(int day:new int[]{DAY0,DAY1,DAY2}){
             d.begin(day,false);
             for(boolean race:new boolean[]{true,false}){
-                f.reset(735,!race,race);f.entries=1;f.clean=7;f.stars=22;f.over=true;
+                f.reset(735,!race,race);f.entries=1;f.activeSlides=7;f.stars=22;f.over=true;
                 d.step(f);
                 check(!d.won&&!d.failed&&d.progress==0,"mode isolation");
             }
@@ -28,7 +28,7 @@ public final class DailyTest {
         }
         f.reset(735,false);d.begin(DAY0,false);
         f.crossing=true;d.step(f);check(!d.won&&!d.failed,"premature arrival");
-        f.crossing=false;f.gates=1;f.clean=1;d.step(f);
+        f.crossing=false;f.gates=1;f.activeSlides=1;d.step(f);
         f.entries=1;f.over=true;d.step(f);
         check(d.won&&!d.failed&&d.progress==1,"won before later double");
         d.begin(DAY0,false);f.reset(735,false);
@@ -37,20 +37,20 @@ public final class DailyTest {
         d.begin(DAY0,false);f.reset(735,false);f.over=true;d.step(f);
         check(d.failed&&!d.won,"sunset before arrival");
         d.begin(DAY1,false);f.reset(735,false);
-        f.clean=4;d.step(f);d.step(f);
+        f.activeSlides=4;d.step(f);d.step(f);
         check(d.progress==4&&!d.won,"pause and resume");
-        f.crossing=true;d.step(f);f.crossing=false;f.gates++;f.clean++;d.step(f);
+        f.crossing=true;d.step(f);f.crossing=false;f.gates++;f.activeSlides++;d.step(f);
         check(d.progress==4&&!d.won,"independent islands");
-        f.clean=9;f.over=true;d.step(f);
+        f.activeSlides=9;f.over=true;d.step(f);
         check(d.won&&!d.failed&&d.goal==5,"last slide before sunset");
         d.begin(DAY2,false);f.reset(735,false);
-        f.clean=1;f.stars=11;d.step(f);
+        f.activeSlides=1;f.stars=11;d.step(f);
         f.crossing=true;f.stars++;d.step(f);d.step(f);
         check(!d.won&&d.progress==1,"coastal coins belong to next island");
         f.crossing=false;f.gates++;f.stars++;d.step(f);
-        f.stars=23;d.step(f);check(!d.won&&!d.slide,"no carry across islands");f.clean++;f.over=true;d.step(f);
+        f.stars=23;d.step(f);check(!d.won&&!d.slide,"no carry across islands");f.activeSlides++;f.over=true;d.step(f);
         check(d.won&&d.progress==12&&!d.failed,"early and final pickups both count");
-        d.begin(DAY2,false);f.reset(735,false);f.stars=16;d.step(f);check(!d.won,"idle win");f.clean=1;d.step(f);
+        d.begin(DAY2,false);f.reset(735,false);f.stars=16;d.step(f);check(!d.won,"idle win");f.activeSlides=1;d.step(f);
         check(d.won&&d.progress==12,"capped progress");
 
         // Verify attainability in full runs without injecting any points or counters.

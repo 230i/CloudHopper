@@ -8,7 +8,23 @@ import static studio.cloudhopper.game.Art.*;
 /** Local, completed Classic runs. Old per-field bests may come from different runs. */
 final class Leaderboard {
     static final int LIMIT=20;
-    private static final String PREFIX="topClassic.";
+    private final String PREFIX;
+    final int metric;
+    Leaderboard(){this(0);}
+    Leaderboard(int key){metric=key;PREFIX=key==0?"topClassic.":"classicRank"+key+".";}
+    int value(Run r){
+        switch(metric){
+            case 1:return r.metres;
+            case 2:return r.streak;
+            case 3:return r.clouds;
+            case 4:return r.chain;
+            default:return r.score;
+        }
+    }
+    boolean ahead(Run a,Run b){
+        int x=value(a),y=value(b);
+        return x>y||x==y&&a.ahead(b);
+    }
     static final class Run {
         final int score,metres,island,pet,date;
         int slides=-1,clouds=-1,streak=-1,factor=-1,coins=-1,chain=-1;
@@ -24,7 +40,8 @@ final class Leaderboard {
         if(run.score<=0||run.metres<0||run.island<1||run.pet<0||run.pet>=4||
                 run.date<19000101||run.date>99991231)return 0;
         int i=0;
-        while(i<size&&!run.ahead(rows[i]))i++;
+        if(value(run)<0)return 0;
+        while(i<size&&!ahead(run,rows[i]))i++;
         if(i==LIMIT)return 0;
         if(size<LIMIT)size++;
         System.arraycopy(rows,i,rows,i+1,size-1-i);
@@ -99,7 +116,7 @@ final class Leaderboard {
             Run r=new Run(in.readInt(),in.readInt(),in.readInt(),in.readInt(),in.readInt());
             r.slides=in.readInt();r.clouds=in.readInt();r.streak=in.readInt();
             r.factor=in.readInt();r.coins=in.readInt();r.chain=in.readInt();
-            if(result.add(r)!=i+1||r.factor!=-1&&(r.factor<100||r.factor>200)||
+            if(result.add(r)!=i+1||r.factor!=-1&&(r.factor<100||r.factor>Journal.factor(Journal.COUNT))||
                r.slides< -1||r.clouds< -1||r.streak< -1||r.coins< -1||r.chain< -1)throw new IOException();
             try{DayRoute.first(r.date);}catch(RuntimeException bad){throw new IOException();}
         }
@@ -134,7 +151,7 @@ final class Leaderboard {
     void draw(Game g){
         Art a=g.a;float x=g.mx,y=g.my;
         g.panel(642,435);a.close(x+278,y-174);
-        trophy(a,x-170,y-170);
+        if(g.boardDetail>=0)trophy(a,x-187,y-170);
         if(g.boardDetail>=0&&g.boardDetail<size){
             int n=g.boardDetail;Run r=rows[n];
             a.label("#"+(n+1)+"     "+r.date/10000+" / "+r.date/100%100+" / "+r.date%100,x,y-172,23,INK);
@@ -153,12 +170,18 @@ final class Leaderboard {
             }
             a.label(g.t("轻点返回","輕點返回","Tap to return"),x,y+169,18,TEAL);return;
         }
-        a.label(g.t("经典 · 本机前 20 名","經典 · 本機前 20 名","Classic · Local top 20"),x,y-170,27,INK);
+        String[] tabs={g.t("得分","得分","Score"),g.t("距离","距離","Distance"),g.t("双倍时长","雙倍時長","Best ×2"),
+                g.t("触云","觸雲","Clouds"),g.t("连击","連擊","Chain")};
+        for(int i=0;i<tabs.length;i++){
+            float u=x-210+100*i;
+            a.pill(u,y-170,95,39,19,i==metric?TEAL:0x14136469);
+            a.label(tabs[i],u,y-170,17,metric==i?PAPER:INK);
+        }
         a.label(g.t("名次","名次","Rank"),x-247,y-122,16,TEAL);
         a.label(g.t("旅伴","旅伴","Pet"),x-169,y-122,16,TEAL);
-        a.label(g.t("得分","得分","Score"),x-66,y-122,16,TEAL);
+        a.label(tabs[metric],x-66,y-122,16,TEAL);
         a.label(g.t("岛屿","島嶼","Island"),x+42,y-122,16,TEAL);
-        a.label(g.t("距离","距離","Distance"),x+142,y-122,16,TEAL);
+        a.label(metric==1?tabs[0]:tabs[1],x+142,y-122,16,TEAL);
         a.label(g.t("日期","日期","Date"),x+245,y-122,16,TEAL);
         if(size==0){
             a.star(x,y-21,24,GOLD);
@@ -169,21 +192,21 @@ final class Leaderboard {
             int n=g.boardPage*5+row;
             if(n>=size)break;
             Run r=rows[n];float v=y-84+48*row;
-            boolean active=g.boardParent==Game.SLEEP&&g.lastRank==n+1;
+            boolean active=g.boardParent==Game.SLEEP&&g.positions[metric]==n+1;
             a.pill(x,v,576,43,14,active?0xffffdc94:n==0?0xffffebbe:0x11136469);
             if(n<3)a.dot(x-247,v,16,n==0?GOLD:n==1?0xffc2d8de:0xffeab088);
             a.label(""+(n+1),x-247,v,20,INK);
             a.critter(x-166,v,.56f,r.pet,0,6,0,false);
-            a.label(""+r.score,x-66,v,22,active||n==0?0xffaa4123:INK);
-            a.label(""+r.island,x+42,v,19,INK);a.label(r.metres+" m",x+142,v,17,TEAL);
+            a.label(metric==2?Game.seconds(r.streak):""+value(r),x-66,v,metric==2?17:21,active||n==0?0xffaa4123:INK);
+            a.label(""+r.island,x+42,v,19,INK);a.label(metric==1?""+r.score:r.metres+" m",x+142,v,17,TEAL);
             a.label(r.date/100%100+"/"+r.date%100,x+245,v,16,TEAL);
             if(active)a.star(x-204,v,8,RED);
         }
-        if(g.boardParent==Game.HOME){
+        if(metric==0&&g.boardParent==Game.HOME){
             a.pill(x-216,y+166,96,42,19,0x19136469);
             a.pill(x+216,y+166,96,42,19,0x19136469);
-            a.label(g.t("导出","匯出","Export"),x-216,y+166,17,TEAL);
-            a.label(g.t("导入","匯入","Import"),x+216,y+166,17,TEAL);
+            a.label(g.t("导出得分","匯出得分","Export"),x-216,y+166,17,TEAL);
+            a.label(g.t("导入得分","匯入得分","Import"),x+216,y+166,17,TEAL);
         }
         if(size>5){
             a.chip(x-100,y+166,78,42,2);a.chip(x+100,y+166,78,42,2);

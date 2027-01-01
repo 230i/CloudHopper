@@ -7,7 +7,7 @@ import static studio.cloudhopper.game.FlightTest.check;
 public final class Series {
     public static void main(String[] args) throws Exception {
         Map<String,List<int[]>> groups=new LinkedHashMap<>();
-        try(BufferedReader br=new BufferedReader(new FileReader("qa/v0638/pairs.csv"))){
+        try(BufferedReader br=new BufferedReader(new FileReader("qa/v0640/pairs.csv"))){
             br.readLine();
             for(String line;(line=br.readLine())!=null;){
                 String[] row=line.split(",");

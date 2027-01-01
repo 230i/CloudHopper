@@ -1,0 +1,47 @@
+CoastlineTest
+PASS 2048 shore pairs, run-in / regular descent 2.90 to 4.17, monotone nest slide
+CoinTest
+PASS 80232 coins (16657 steep), min edge clearance 27.10, min spacing 30.71, 2047 rolling pickups
+FlightTest
+First landing t=3.0917 x=2077.02 peak clearance=388.48 clean=0
+ 24 Hz same input: x=23050.622551 y=99.589606 jumps=15
+ 30 Hz same input: x=23050.622551 y=99.589606 jumps=15
+ 60 Hz same input: x=23050.622551 y=99.589606 jumps=15
+ 90 Hz same input: x=23050.622551 y=99.589606 jumps=15
+120 Hz same input: x=23050.622551 y=99.589606 jumps=15
+144 Hz same input: x=23050.622551 y=99.589606 jumps=15
+PASS 3812162 simulation steps, 140 runs
+ComboTest
+Double on at 12.967s, score=2010, previous score=1920
+tick=3160 island=1 atSea=false chain=3 score=2048 bonus=19 clock=75.359
+tick=5160 island=1 atSea=false chain=7 score=5066 bonus=1528 clock=74.659
+tick=5900 island=1 atSea=true chain=7 score=5620 bonus=1805 clock=74.501
+tick=6130 island=1 atSea=true chain=7 score=5786 bonus=1888 clock=74.501
+tick=6546 island=2 atSea=false chain=7 score=6178 bonus=2084 clock=78.000
+PASS combo sequence
+IslandTest
+PASS crossings=338 withDouble=37 activations=392 broken=385 maxIsle=8 extent_m=1.4..66.6 sea_s=2.69..5.82 linked=98 missed=7
+UpdateTest
+PASS classic only, personal best, restore, 21 s unbroken, next-run score, cap
+PASS 20 action-specific animal clips
+actions before audio cooldown [1399, 2389, 759, 610, 2378]
+96 days and 1 endurance replay, independent maxima [20167, 258, 76, 25, 15, 8, 25, 30, 15] journal progression 20
+arrivals=515 max step in visual seconds at contact 0.00000000. 60Hz deltas island 0.01155 night 0.00558 mist 0.11522 veil 0.16498
+PASS daylight, bank, landfall and all 60 goals
+TimingTest
+Clouds without earlier call on arc: 349
+PASS 750 replies, 0 zero-step launches
+PASS classic 96 replays: 752 / 7390 complete, 3740 call events, 96 cancelled first calls, late/early dive verified
+DepartureTest
+PASS roost to slope, position, size and tangent at 24–240 Hz
+PASS finch1 [142, 371, 170, 155, 294]
+PASS gentoo1 [142, 371, 170, 155, 294]
+PASS cat1 [142, 371, 170, 155, 294]
+PASS glider1 [142, 371, 170, 155, 294]
+PASS 4 species, 96 days, 5 roles, no overlap: [568, 1484, 680, 620, 1176]
+NightfallTest
+PASS nightfall at 24/30/60/90/120/144 fps. 60Hz peak night weight step at rate 2.14 = 0.0020577312
+FlowTest
+PASS 96 complete runs: 1094 clouds, 308 at sea, 7942 eligible flights, 96 next cards, 48 phrases
+BalanceTest
+PASS 31 held vs timed routes and both night distances
