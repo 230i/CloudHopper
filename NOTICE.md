@@ -1,6 +1,6 @@
 # 文件许可和来源
 
-代码许可证覆盖项目的原创程序代码、测试和构建脚本。素材、录音、字体和项目标识按本页说明处理。
+GNU GPL v3.0（GPL-3.0-only）覆盖项目的原创程序代码、测试和构建脚本。素材、录音、字体和项目标识按本页说明处理。
 
 - Nunito 与 Caveat 字体各自适用 SIL Open Font License 1.1。保留 [Nunito](assets/nunito-OFL.txt) 和 [Caveat](assets/caveat-OFL.txt) 的声明。
 - 动物叫声为游戏剪辑版。详见[录音来源](assets/animal-recordings.txt)及[剪辑记录](qa/v0627/calls.csv)。雀、企鹅与飞鼠的原始田野录音依来源记录标为 CC0。猫叫适用 [DailySounds 许可](https://dailysounds.org/license)，可用于游戏和应用。请勿将原始录音单独分享、转售或打包为音效库。
