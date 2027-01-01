@@ -1,0 +1,34 @@
+name: Publish Cloud Hopper v0.6.35
+on:
+  push:
+    branches: ['release/v0.6.35']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == '230i/CloudHopper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish the matching source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: 230i/CloudHopper
+          SOURCE: fd9e1f36c8262f3364aa559c83dc3229bad1d9d5
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/git/blobs/ce09259912d63deffceca5566305bb83df68f695" -H 'Accept: application/vnd.github.raw+json' > CloudHopper-0.6.35.apk
+          echo 'b799f4b7c90c92aa1037fe729c6c3523dce36a31abe112269c0b7402453a9a60  CloudHopper-0.6.35.apk' | sha256sum --check -
+          gh api "repos/$GH_REPO/contents/RELEASE.md?ref=$SOURCE" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          sed -i '1,2d;s|(NOTICE.md)|(https://github.com/230i/CloudHopper/blob/v0.6.35/NOTICE.md)|g' notes.md
+          printf '\n[游戏截图](https://github.com/230i/CloudHopper/tree/v0.6.35/docs/screenshots) · [对应源码](https://github.com/230i/CloudHopper/tree/v0.6.35)\n' >> notes.md
+          gh release create v0.6.35 CloudHopper-0.6.35.apk --target "$SOURCE" --title '云跃 Cloud Hopper v0.6.35' --notes-file notes.md --latest
+          for i in 1 2 3 4 5; do
+            if [ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.6.35 ]; then break; fi
+            sleep 3
+          done
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.6.35
+          test "$(gh api "repos/$GH_REPO/commits/v0.6.35" --jq .sha)" = "$SOURCE"
+          gh release download v0.6.35 --pattern 'CloudHopper-0.6.35.apk' --dir verify
+          cmp CloudHopper-0.6.35.apk verify/CloudHopper-0.6.35.apk
+          echo "Verified v0.6.35 Latest, source tag and identical APK download"
