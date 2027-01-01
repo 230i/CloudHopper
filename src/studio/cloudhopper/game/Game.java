@@ -883,7 +883,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         if(state==READY){
             float cy=my-116;
             if(f.classic())missionPill(mx,my-172,true);
-            a.pill(mx,cy,lang==3?192:148,42,21,0xdffef8e4);
+            a.chip(mx,cy,lang==3?192:148,42,0);
             float bx=mx-(lang==3?73:49);
             a.ring(bx,cy,9+2*sn(anim*4),1.6f,TEAL);a.dot(bx,cy,4,RED);
             if(f.race)a.label(t("夜航  4.8 km","夜航  4.8 km","Night  4.8 km"),mx,cy-42,19,PAPER);
@@ -969,8 +969,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     String factor(int rank){return "×"+(10+rank)/10+"."+(10+rank)%10;}
     void missionPill(float x,float y,boolean large){
         String task=t("任务","任務","Goals");
-        a.pill(x,y+3,large?202:101,large?39:45,21,0x4016404d);
-        a.pill(x,y,large?202:101,large?39:45,21,0xfffff7df);
+        a.chip(x,y,large?202:101,large?39:45,0);
         if(large){
             a.label(task+"  ·  "+factor(journal.rank)+"   ›",x,y,19,TEAL);
         }else{
@@ -1101,11 +1100,12 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         a.label(t("过海时轻点可提前落地，顺坡接上可以保留双倍","過海時輕點可提前落地，順坡接上可以保留雙倍","Tap at sea to land sooner. A smooth arrival keeps ×2."),mx,my+131,16,TEAL);
         a.label(t("今日夜航  ","今日夜航  ","Night best  ")+(daily==day()&&recordMs!=0?seconds(recordMs):"—"),mx-171,my+171,16,TEAL);
         a.label(t("最高分  ","最高分  ","Best  ")+maxScore,mx+177,my+171,16,TEAL);
-        a.pill(mx,my+171,174,39,18,0xffd1eadf);
+        a.chip(mx,my+171,174,39,2);
         a.label(t("经典纪录   ›","經典紀錄   ›","Classic records  ›"),mx,my+171,19,TEAL);
     }
     void panel(float width,float height){
         a.c.drawColor(0x60103240);a.pill(mx,my+7,width,height,37,0x67153b46);
+        a.pill(mx,my,width+4,height+4,39,0xff956141);
         a.pill(mx,my,width,height,37,0xfffff7df);
         a.pen(0x50c49e59,1.6f);a.c.drawRoundRect(mx-width/2+8,my-height/2+8,mx+width/2-8,my+height/2-8,31,31,a.p);
     }
@@ -1163,18 +1163,18 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.label(key,mx-125,y,20,INK);a.pill(mx+104,y,213,33,17,0x18136264);
             a.label(value,mx+91,y,19,TEAL);a.arrow(mx+187,y,0,.75f,TEAL);
         }
-        a.label("Cloud Hopper   ·   v0.6.30",mx,my+199,16,0xff5a7976);
+        a.label("Cloud Hopper   ·   v0.6.32",mx,my+199,16,0xff5a7976);
     }
     void drawPets(){
         panel(642,331);a.close(mx+278,my-125);a.label(t("选择旅伴","選擇旅伴","Choose a friend"),mx,my-112,29,INK);
         for(int i=0;i<4;i++){
             float x=petSlot(i),y=my+12;
-            a.pill(x,y,132,164,26,i==animal?0xffffdfa4:0x14136761);
-            a.critter(x+6,y-13+sn(i+anim*3)*3,1.25f,i,-4,7+sn(i+anim*4)*7,0,false);
+            a.petCard(x,y,i==animal);
+            a.critter(x+6,y-13+sn(i+anim*3)*3,1.42f,i,-4,7+sn(i+anim*4)*7,0,false);
             String name=i==0?t("小雀","小雀","Finch"):i==1?t("企鹅","企鵝","Penguin"):i==2?t("花猫","花貓","Calico"):t("飞鼠","飛鼠","Squirrel");
             a.label(name,x,y+54,20,INK);
         }
-        a.pill(mx,my+124,226,42,19,0xffd1eadf);
+        a.chip(mx,my+124,226,42,2);
         a.label(t("当前旅伴叫声  ›","當前旅伴叫聲  ›","Current calls  ›"),mx,my+124,19,TEAL);
     }
     void drawMixer(){

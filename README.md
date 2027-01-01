@@ -2,7 +2,7 @@
 
 Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
 
-[下载 v0.6.30](https://github.com/230i/CloudHopper/releases/tag/v0.6.30) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+[下载 v0.6.32 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.32/CloudHopper-0.6.32.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.32) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
@@ -15,8 +15,10 @@ Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 
 | [![花猫从山谷起飞，进入双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![花猫飞上云端](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
 | **跨海飞往薄荷岛** | **夜航竞速** |
 | [![飞向第三座岛，帆船从下方经过](docs/screenshots/islands.jpg)](docs/screenshots/islands.jpg) | [![三位旅伴在月下冲向终点](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
+| **选择旅伴** | **日落归巢** |
+| [![小雀、企鹅、花猫和飞鼠](docs/screenshots/friends.jpg)](docs/screenshots/friends.jpg) | [![花猫在山坡入睡，显示本局成绩](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
 
-[查看全部 12 张高清截图](docs/screenshots/README.md) · v0.6.30 中文版 · Android 14 测试环境 · 2160 × 1080
+[查看全部 12 张高清截图](docs/screenshots/README.md) · v0.6.32 中文版 · Android 14 测试环境 · 2160 × 1080
 
 ## 怎么玩
 
@@ -51,7 +53,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-产物位于 `build/CloudHopper-0.6.30.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+产物位于 `build/CloudHopper-0.6.32.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
 
 ## 项目结构
 

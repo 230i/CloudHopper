@@ -13,30 +13,30 @@ final class Art {
     final Path path=new Path(), ridgeline=new Path();
     final RectF rect=new RectF();
     final Typeface hand,bold,cn;
-    final Bitmap dawn,night,coast,friends;
-    final BitmapShader grain;
+    final Bitmap dawn,night,friends,starcoin;
+    final BitmapShader grain,feather;
     float t,nightMix,season,sea,amber,stars,ground,cloudTone;
     private final Shader sunset=new LinearGradient(0,0,0,1,
-        new int[]{0xff584d8e,0xffb45a79,0xffff9957,0xffffd68e},new float[]{0,.36f,.68f,1},Shader.TileMode.CLAMP);
+        new int[]{0xff725899,0xffe47e82,0xffffa268,0xffffe3a5},new float[]{0,.36f,.68f,1},Shader.TileMode.CLAMP);
     private final Matrix heightMap=new Matrix();
     boolean dayRoute;
     float front;
     int zone,dayOffset;
-    private final int[] air={0xff88d1bb,0xffffb370,0xff4acbad,0xffc297dc,
-                             0xff75c2de,0xfff18666,0xff95acca,0xffdd85aa};
+    private final int[] air={0xff6dd7c6,0xffffaa67,0xff4adeca,0xffdd9fcd,
+                             0xff87cff5,0xffff8467,0xff9fabeb,0xffff99ba};
     private final Shader[] paintFront=new Shader[8];
     private final Matrix drift=new Matrix();
     // Pigments run from the sunlit shoulder into the shade below the turf.
     final int[][] colors={
-        {0xffefdb74,0xff8bbf5b,0xff479767,0xff16676c},
-        {0xffffca86,0xffe98962,0xffb84d5a,0xff683e60},
-        {0xffc4efd0,0xff54bfae,0xff288898,0xff234d75},
-        {0xffffce98,0xffc98aa3,0xff865a92,0xff4a427b},
-        {0xffddf9df,0xff77b8cc,0xff4280ab,0xff353f74},
-        {0xffffdc83,0xffdd7354,0xffb14347,0xff622954},
-        {0xffffe1aa,0xff939cdc,0xff5a76ba,0xff30466b},
-        {0xffffcbcd,0xffdd84aa,0xffa25796,0xff543771},
-        {0xff82e0d8,0xff4695a2,0xff325a86,0xff253659}
+        {0xffffdd79,0xffb4cc65,0xff62ad77,0xff337e77},
+        {0xffffdd91,0xfff9a369,0xffdd6962,0xff9b5061},
+        {0xfff8ec9e,0xff7ed3ab,0xff3cb2aa,0xff316e86},
+        {0xffffd9a5,0xffde9aaf,0xffaf74a8,0xff705382},
+        {0xfff7eebf,0xff8cd6cc,0xff5aa7c5,0xff475f96},
+        {0xffffdb78,0xfff69551,0xffd9604d,0xff904555},
+        {0xffffdc9f,0xffb7afda,0xff8498d0,0xff4c639c},
+        {0xffffddae,0xfff8a3a5,0xffd17599,0xff8c548b},
+        {0xffb6f7de,0xff5ab1b2,0xff416a98,0xff293966}
     };
     static int mix(int x,int y,float f){
         f=min(1,max(0,f));
@@ -66,20 +66,29 @@ final class Art {
         catch(Exception e){throw new IllegalStateException(e);}
         try(InputStream in=ctx.getAssets().open("night.png")){night=BitmapFactory.decodeStream(in);}
         catch(Exception e){throw new IllegalStateException(e);}
-        try(InputStream in=ctx.getAssets().open("coast.png")){coast=BitmapFactory.decodeStream(in);}
-        catch(Exception e){throw new IllegalStateException(e);}
         try(InputStream in=ctx.getAssets().open("friends.png")){
             friends=BitmapFactory.decodeStream(in);
             friends.setHasMipMap(true);
+        } catch(Exception e){throw new IllegalStateException(e);}
+        try(InputStream in=ctx.getAssets().open("starcoin.png")){
+            starcoin=BitmapFactory.decodeStream(in);
+            starcoin.setHasMipMap(true);
         } catch(Exception e){throw new IllegalStateException(e);}
         int[] pix=new int[256*256];
         Random r=new Random(11525);
         for(int k=0;k<pix.length;k++){
             float a=(float)r.nextGaussian();
-            int alpha=(int)min(52,abs(a)*18);
+            int alpha=(int)min(34,abs(a)*11);
             pix[k]=(alpha<<24)|(a>0?0xfffac7:0x1d514c);
         }
-        grain=new BitmapShader(Bitmap.createBitmap(pix,256,256,Bitmap.Config.ARGB_8888),Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
+        Bitmap tooth=Bitmap.createBitmap(pix,256,256,Bitmap.Config.ARGB_8888);
+        grain=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
+        feather=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
+        Matrix fibers=new Matrix();fibers.setScale(.33f,.19f);feather.setLocalMatrix(fibers);
+        for(int i=0;i<4;i++){
+            lids[i]=new RadialGradient(0,0,1,new int[]{fur[i],fur[i],alpha(fur[i],0)},
+                new float[]{0,.83f,1},Shader.TileMode.CLAMP);
+        }
         p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); p.setTextAlign(Paint.Align.CENTER);
     }
     static float sn(double s){return (float)Math.sin(s);}
@@ -132,18 +141,33 @@ final class Art {
     }
     // Four different silhouettes: sun finch, penguin, calico and flying squirrel.
     boolean singing,sleeping;float opening;
-    // Pivot at the body centre, excluding scarf and crest. The ground contact
-    // is 24 units from the pivot for every companion.
-    final Rect[] cells={new Rect(0,0,626,600),new Rect(627,0,1254,600),
-        new Rect(0,625,627,1254),new Rect(627,625,1254,1254)};
-    final int[] ax={372,984,372,995},ay={336,337,970,978},base={565,574,1204,1199};
-    final int[] eyeX={492,1125,506,1136},eyeY={250,273,874,889};
-    final int[] fur={0xffffda55,0xffffedda,0xffffeed4,0xffffebd1};
-    final int[] vane={0xffffbc33,0xff384473,0xfff39736,0xffb06538};
-    final int[] rim={0xffcd6a14,0xff1c2140,0xffa44918,0xff703322};
-    final int[] light={0xffffe575,0xff6774a0,0xffffbf5d,0xffd6925b};
-    void critter(float x,float y,float size,int animal,float deg,float wing,float squeeze,boolean dive){
-        int i=animal;
+    // All anchors measured on the 1254-square atlas. Keep the contact plane
+    // at y=24 regardless of ears, tail length or the active expression.
+    final Rect[] cells={new Rect(8,5,609,604),new Rect(627,57,1241,604),
+        new Rect(9,637,617,1238),new Rect(625,644,1242,1236)};
+    final int[] ax={353,969,369,993},ay={346,342,979,987},base={580,583,1215,1210};
+    final int[] eyeX={463,1101,493,1112},eyeY={228,256,868,876};
+    final int[] lipX={545,1177,564,1184},lipY={263,286,916,917};
+    final int[] fur={0xffffd933,0xffffecd7,0xffffe6c8,0xffffe6cb};
+    final Shader[] lids=new Shader[4];
+    final Matrix lidMap=new Matrix();
+    private void blink(float x,float y,float w,float h,int i){
+        // Blend into the paper around the eye without covering the brow.
+        lidMap.setScale(w,h);lidMap.postTranslate(x,y);
+        lids[i].setLocalMatrix(lidMap);fill(Color.WHITE);p.setShader(lids[i]);
+        c.drawOval(x-w,y-h,x+w,y+h,p);p.setShader(null);
+    }
+    private void brushedWing(int i){
+        path.close();wash(vane[i]);
+        if(rich){
+            fill(0xafffffff);p.setShader(feather);c.drawPath(path,p);p.setShader(null);
+        }
+        edge(rim[i],.95f);
+    }
+    final int[] vane={0xffffbf29,0xff334477,0xffffa13d,0xffbb6a36};
+    final int[] rim={0xffab4609,0xff231f39,0xff923412,0xff692d17};
+    final int[] light={0xffffed7c,0xff7189b9,0xffffcd73,0xffea9d58};
+    void critter(float x,float y,float size,int i,float deg,float wing,float squeeze,boolean dive){
         c.save();c.translate(x,y);c.rotate(deg);
         c.scale(size*(1+.40f*squeeze),size*(1-squeeze));
         Rect cell=cells[i];
@@ -152,33 +176,63 @@ final class Art {
         fill(Color.WHITE);c.drawBitmap(friends,cell,rect,p);
         float ex=(eyeX[i]-ax[i])*k,ey=(eyeY[i]-ay[i])*k;
         if(sleeping||(t+i*.64f)%4.3f>4.18f||singing||squeeze>.145f){
-            oval(ex,ey,sleeping?4.95f:i==0?4.4f:3.94f,sleeping?5.1f:4.75f,fur[i]);
-            float smile=singing?-4:2;
-            move(ex-3.3f,ey);q(ex,ey+smile,ex+3.2f,ey-.2f);edge(0xff502916,1.24f);
+            float width=(i==0?55:i==1?46:49)*k;
+            blink(ex,ey,width,(i==0?57:52)*k,i);
+            float smile=singing?-4:2.7f;
+            move(ex-3.15f,ey);q(ex,ey+smile,ex+3.25f,ey-.22f);edge(0xff49221c,1.34f);
         }
-        if(opening>.05f){
-            float px=i==0?20:i==1?21:22,py=i==0?-6:i==1?-3:-5;
-            c.save();c.translate(px,py);c.rotate(i==0?-21:i==1?-13:0);
-            float gap=2+opening*3;
-            move(-2.4f,0);q(-.5f,.6f,2,0);q(-.2f,gap*1.9f,-2.4f,0);
-            sticker(0xff963820,0xff713322,.48f);oval(-.3f,gap*.62f,1,gap*.22f,0xffff9470);c.restore();
+        float mx=(lipX[i]-ax[i])*k,my=(lipY[i]-ay[i])*k;
+        if(sleeping){
+            // Tuck the lower bill / close the little smile in the resting pose.
+            if(i<2){
+                c.save();c.translate(mx,my);c.rotate(-19);
+                move(-3.35f,-.18f);q(-3.1f,4.87f,.1f,4.42f);
+                q(2.15f,4.4f,2.57f,-.44f);q(-.8f,.72f,-3.35f,-.18f);
+                sticker(0xffffa124,0xff993809,.73f);
+                move(-2.56f,.56f);q(-2.1f,4.3f,.45f,3.8f);q(-.88f,3.06f,-1.14f,.62f);wash(0xffffc341);
+                move(-3,0);q(-1,.62f,3.2f,-.5f);edge(0xff8c370e,.95f);c.restore();
+            }else{
+                blink(mx,my+1.35f,2.64f,2.93f,i);
+                move(mx-1.8f,my);q(mx,my+1.1f,mx+1.9f,my-.3f);edge(0xff622918,.77f);
+            }
+        }else if(opening>.05f){
+            c.save();c.translate(mx,my);c.rotate(i<2?-20:0);
+            float gap=(i<2?3.4f:2.8f)+opening*1.4f;
+            float wide=i<2?2.4f:1.96f;
+            move(-wide,0);q(0,.7f,wide,-.33f);
+            b(wide*.91f,gap*1.35f,-wide*.84f,gap*1.37f,-wide,0);
+            sticker(0xff8d251a,0xff722410,.5f);
+            oval(0,gap*.69f,wide*.55f,gap*.20f,0xffff9271);c.restore();
         }
-        // A joint at the shoulder keeps the wing independent of body pitch.
-        c.save();c.translate(-7.2f,8.8f);
-        c.rotate((wing-8)*(i<2?.91f:.44f)-(dive?9:0));
+        // A separate articulated wing or forepaw, painted from the same light.
+        c.save();c.translate(-6.4f,8.55f);
+        c.rotate((wing-8)*(i<2?.94f:.48f)-(dive?9:0));
         if(i==0){
-            move(1,3);b(-4,7,-11,7,-13,4);q(-11,4,-9,3);
-            q(-16,4,-18,-1);q(-16,-.5f,-14,-1);q(-20,-2,-20,-6);
-            b(-13,-6,-2,-6,1,0);q(2,2,1,3);
-            sticker(vane[i],rim[i],.83f);
-            move(-18,-5);q(-8,-6,-3,-1);q(-11,1,-18,-5);wash(light[i]);
-            move(-13,0);q(-9,2,-5,1);q(-10,4,-13,0);wash(0xffffdb62);
+            move(1,2);b(-2,6,-9,6,-13,4);q(-12,3,-10,2.7f);
+            q(-17,3,-18,-1.7f);q(-16,-1.1f,-14,-1.2f);q(-20,-3,-20,-7);
+            b(-13,-7,-2,-6,1,0);q(2,1,1,2);
+            brushedWing(i);
+            move(-18.7f,-6.25f);q(-8,-6.7f,-3,-1.3f);q(-14,-2,-18.7f,-6.25f);wash(light[i]);
+            move(-16.3f,-.6f);q(-9,1.7f,-5,1);q(-11,4,-16.3f,-.6f);wash(0xffffdf62);
+            move(-10,4);q(-4,5,1,.65f);q(-2,6,-10,4);wash(0xfff48717);
+            line(-16,-5.47f,-13,-4.84f,.72f,PAPER);
+        }else if(i==1){
+            move(1,-3);b(-4,-7,-18,-6,-21,-3);
+            b(-18,2,-5,8,1,3);q(3,0,1,-3);
+            brushedWing(i);
+            move(-19,-3);q(-10,-6,-4,-3);q(-11,-3,-16,-1);wash(light[i]);
+            move(-13,1);q(-4,4,.6f,1);q(-1,7,-13,1);wash(0xff242b53);
         }else{
-            float tip=i==1?-21:-15;
-            move(1,-3);b(-3,-7,tip,-6,tip,-2);b(tip,3,-5,8,1,3);q(3,0,1,-3);
-            sticker(vane[i],rim[i],.85f);
-            move(tip+2,-2);q(-10,-6,-4,-3);q(-9,-3,tip+2,-1);wash(light[i]);
-            if(i>=2){oval(-12,-.5f,3.5f,3.3f,0xffffe2af);line(-14,0,-13,.2f,.6f,rim[i]);}
+            move(1,-2);b(-2,-5,-8,-6,-14,-4);b(-19,-3,-18,4,-13,4);
+            q(-4,6,1,3);q(3,0,1,-2);
+            brushedWing(i);
+            move(-14,-3);q(-8,-6,-3,-2);q(-10,-3,-12,1);wash(light[i]);
+            if(i==2){
+                move(-10,-4.3f);q(-7,-4.8f,-6,-4.2f);q(-7,-1,-9,.2f);wash(0xffcc5519);
+            }
+            oval(-13.6f,.1f,3.8f,3.6f,0xffffebc7);
+            line(-16.7f,.25f,-15.3f,.4f,.66f,rim[i]);
+            line(-16,2.3f,-14.8f,2.06f,.63f,rim[i]);
         }
         c.restore();c.restore();
     }
@@ -222,39 +276,69 @@ final class Art {
     }
     void sky(float w,float h,double dist,float lift,float dusk){
         skyRect(w,h,dist,lift);
-        if(nightMix<1){
-            if(sea<1){fill(Color.WHITE);c.drawBitmap(dawn,null,rect,p);}
-            if(sea>0){fill(alpha(Color.WHITE,sea));c.drawBitmap(coast,null,rect,p);}
-        }
+        if(nightMix<1){fill(Color.WHITE);c.drawBitmap(dawn,null,rect,p);}
         if(nightMix>0){fill(alpha(Color.WHITE,nightMix));c.drawBitmap(night,null,rect,p);}
         if(dayRoute && nightMix<1){
             Shader layer=paintFront[zone];
             drift.setScale(w*.48f,1);drift.postTranslate(front-w*.24f,0);layer.setLocalMatrix(drift);
-            fill(alpha(Color.WHITE,.33f*(1-nightMix)));
+            fill(alpha(Color.WHITE,.255f*(1-nightMix)));
             p.setShader(layer);c.drawRect(0,0,w,h,p);p.setShader(null);
-        }else if(!dayRoute&&nightMix<1)c.drawColor(alpha(paintAt(1),.11f*(1-nightMix)));
+        }else if(!dayRoute&&nightMix<1)c.drawColor(alpha(paintAt(1),.038f*(1-nightMix)));
         if(dusk>0 && nightMix<1){
             heightMap.setScale(1,h);sunset.setLocalMatrix(heightMap);
-            fill(alpha(Color.WHITE,dusk*.66f*(1-nightMix)));p.setShader(sunset);
+            fill(alpha(Color.WHITE,dusk*.74f*(1-nightMix)));p.setShader(sunset);
             c.drawRect(0,0,w,h,p);p.setShader(null);
         }
-        if(nightMix>0&&dayRoute)c.drawColor(alpha(0xff253966,.14f*nightMix));
-        starlight(w,h,dist);
-
-        for(int j=0;j<2;j++){
-            float cx=w*(j==0?.16f:.83f)-(float)((dist*.039+t*4)%(w+200));
-            if(cx< -110)cx+=w+200;
-            float cy=(j==0?.27f:.39f)*h+lift*.12f;
-            for(int i=0;i<5;i++){
-                float u=cx+i*18, v=cy+sn(i*1.7)*10,fl=sn(t*4+i*2)*3;
-                move(u-6,v+fl);q(u-3,v-2,u,v+2);q(u+3,v-2,u+6,v+fl);edge(alpha(mix(0xff516871,0xffb0dbec,nightMix),.45f),1.7f);
+        if(nightMix>0&&dayRoute)c.drawColor(alpha(0xff253465,.21f*nightMix));
+        // One sky stays anchored across a crossing; the low waterline
+        // replaces the foot of the hills as the cape drops out of view.
+        if(sea>.001f){
+            float y=h*.773f;
+            float sun=rect.left+rect.width()*.786f;
+            int tide=mix(mix(0xff8ad6cf,0xffeaa388,amber),0xff596598,nightMix);
+            fill(alpha(tide,sea));c.drawRect(0,y,w,h,p);
+            // Sheltered headlands and warm reflections sit below the sky disk.
+            int cape=mix(tide,0xff405584,.48f);
+            for(int j=0;j<2;j++){
+                c.save();c.translate(j==0?0:w,y);c.scale(j==0?1:-1,1);
+                float reach=w*(j==0?.24f:.113f);
+                move(0,0);l(0,-13);q(reach*.18f,-25,reach*.37f,-12);
+                q(reach*.48f,-16,reach*.67f,-7);q(reach*.7f,-9,reach,0);
+                wash(alpha(cape,.45f*sea));c.restore();
+            }
+            line(0,y,w,y,2,alpha(PAPER,.78f*sea));
+            for(int j=0;j<(rich?22:9);j++){
+                float v=y+4+j*h*.0097f;
+                float u=sun+sn(j*7.8+t*.46f)*(14+j*2.7f);
+                float len=14+11*cs(j*4.9+t)+j*.59f;
+                line(u-len,v,u+len,v,2+j%3,alpha(PAPER,sea*(.55f-.018f*j)));
+            }
+            if(rich){
+                fill(alpha(Color.WHITE,.67f*sea));p.setShader(grain);
+                c.drawRect(0,y,w,h,p);p.setShader(null);
+            }
+            if(rich)for(int i=0;i<31;i++){
+                float u=(float)((i*161.9-dist*.021)%(w+120));if(u<0)u+=w+120;
+                float v=y+6+h*.14f*(i*.618f%1);
+                line(u-60,v,u-28+18*sn(2*i+t),v,1.5f,alpha(PAPER,sea*(.19f+.09f*cs(i+t))));
             }
         }
-        float bx=w*.717f-(float)((dist*.087+t*2)%(w+180));
+        starlight(w,h,dist);
+
+        { // A single distant flock
+            float cx=w*.87f-(float)((dist*.039+t*4)%(w+200));
+            if(cx< -110)cx+=w+200;
+            float cy=.225f*h+lift*.12f;
+            for(int i=0;i<3;i++){
+                float u=cx+i*18, v=cy+sn(i*1.7)*10,fl=sn(t*4+i*2)*3;
+                move(u-6,v+fl);q(u-3,v-2,u,v+2);q(u+3,v-2,u+6,v+fl);edge(alpha(mix(0xff516871,0xffb0dbec,nightMix),.32f),1.55f);
+            }
+        }
+        float bx=w*.677f-(float)((dist*.087+t*2)%(w+180));
         if(bx< -75)bx+=w+180;
         if(nightMix<.96f){
             float k=1-Daylight.ease(nightMix);
-            if(k>.008f)balloon(bx,h*(.425f-.115f*sea)+sn(t*1.2f)*5+lift*.14f,(.56f-sea*.22f)*k);
+            if(k>.008f)balloon(bx,h*(.455f-.115f*sea)+sn(t*1.2f)*5+lift*.14f,(.395f-sea*.14f)*k);
         }
         if(nightMix>.01f)for(int i=-2;i<3;i++){
             float cx=bx+i*77,cy=h*.455f+sn(i*9.3+t*.7)*31;
@@ -262,18 +346,21 @@ final class Art {
             dot(cx,cy+3,3,alpha(PAPER,nightMix));
         }
         for(int j=0;j<2;j++){
-            float y0=h*(.765f+j*.056f+.354f*sea)+lift*.26f;
-            move(-10,h);float phase=(float)(dist*(j==0?.14:.29));
+            float y0=h*(.69f+j*.087f+.32f*sea)+lift*.26f;
+            float phase=(float)(dist*(j==0?.075:.154));
+            int ridge=mix(paintAt(j+1),mix(0xffffefcd,0xff8994d5,nightMix),j==0?.49f:.26f);
+            move(-10,h);
             for(int i=-12;i<=w+24;i+=12){
                 float u=i+phase;
-                float top=y0+sn(u*.008+j*2.6)*27+cs(u*.016-j)*18+sn(u*.033f)*4;
-                l(i,top);
+                l(i,y0+sn(u*.012+j*2.6)*23+cs(u*.018-j)*13);
             }
-            l(w+20,h);wash(j==0?alpha(mix(0xff91bcaa,paintAt(2),.38f+.5f*nightMix),.66f):alpha(paintAt(2),.83f));
-            if(rich){int tree=paintAt(2);for(int i=0;i<(w+90)/21;i++){
-                float x=i*21-(phase%21)-22, u=x+phase,ht=8+abs(cs(u*.062))*24;
-                float y=y0+sn(u*.008+j*2.6)*27+cs(u*.016-j)*18+sn(u*.033f)*4;
-                move(x-ht*.22f,y+4); l(x+2,y-ht); l(x+ht*.24f,y+5);wash(alpha(tree,j==0?.4f:.68f));}
+            l(w+20,h);wash(alpha(ridge,(j==0?.49f:.62f)*(1-sea)));
+            // Keep little pairs of round trees out of the flight path.
+            if(rich&&j==1&&sea<1)for(int i=-1;i<=w/176+1;i++){
+                float x=i*176-(phase%176),u=x+phase;
+                float y=y0+sn(u*.012+j*2.6)*23+cs(u*.018-j)*13;
+                int ink=alpha(ridge,.56f*(1-sea));
+                oval(x,y-8,7,14+cs(u*.051)*4,ink);oval(x+10,y-5,5,9,ink);
             }
         }
     }
@@ -281,7 +368,7 @@ final class Art {
         c.save();c.translate(x,y);c.scale(size,size);c.rotate(sn(t)*3);
         line(-10,24,-7,41,2,0xffa56747);line(10,24,7,41,2,0xffa56747);
         pill(0,43,16,12,3,0xffa6603a);line(-8,39,8,39,3,0xffe6a451);
-        move(-9,31);b(-14,18,-35,6,-35,-16);b(-35,-60,35,-60,35,-16);b(35,6,14,18,9,31);sticker(0xffdc7251,0xffb96045,1.8f);
+        move(-9,31);b(-14,18,-35,6,-35,-16);b(-35,-60,35,-60,35,-16);b(35,6,14,18,9,31);sticker(0xffe99a70,0xffcf876c,1.8f);
         move(-7,30);b(-11,4,-40,-36,-5,-48);q(-17,-29,-2,30);wash(0xfff9ebbf);
         move(7,30);b(11,4,40,-36,5,-48);q(17,-29,2,30);wash(0xfff9ebbf);
         move(-32,0);q(0,11,32,0);edge(0xe1ecae5d,4);line(-9,30,9,30,4,0xff975942);
@@ -304,24 +391,27 @@ final class Art {
         // Offset strokes follow each bend. Vary the edge of the pigment so that
         // a slope keeps its contour even when zoomed all the way out.
         int style=dayRoute?DayRoute.texture(dayOffset,(int)season):0;
-        for(int k=rich?7:5;k>=0;k--){
-            float u=k/(rich?7f:5f);
+        // Irregular, wide colour fields. Use the same contours at both
+        // detail settings so an automatic quality change cannot move a band.
+        for(int k=4;k>=0;k--){
+            float u=k*.25f;
+            float depth=k==0?14:k==1?37:k==2?82:k==3?101:175;
             move(from-3,-72);l(to+3,-72);
-            for(int i=to;i>=from-12;i-=rich?12:18){
-                float d=(float)ridge.height(i-u*(style==1?-30:style==2?16:45));
-                float edge=14+u*173+(4+u*19)*sn(.016*i+k*.64)+(u*10+2)*cs(.028*i-k*.31);
-                if(style==1)edge+=8*u*cs(i*.011+u*4);
-                if(style==2)edge=17+u*155+sn(.023*i+u*3)*(3+9*u);
-                if(style==3)edge+=11*u*sn(i*.035+u*8);
+            for(int i=to;i>=from-18;i-=rich?9:15){
+                float d=(float)ridge.height(i-u*(style==1?-23:style==2?10:34));
+                float edge=depth+(2+u*16)*sn(.013*i+style+u*2)+(1+u*8)*cs(.021*i-u);
+                if(style==1)edge+=7*u*cs(i*.011+u*4);
+                if(style==2)edge-=u*16;
+                if(style==3)edge+=10*u*sn(i*.023+u*2);
                 l(i,d+edge);
             }
             l(from-8,-72);
-            wash(u<.32f?mix(upper,leaf,u/.32f):u<.78f?mix(leaf,shade,(u-.32f)/.46f):mix(shade,dark,(u-.78f)/.35f));
+            wash(k==0?upper:k==1?mix(upper,leaf,.62f):k==2?leaf:k==3?mix(leaf,shade,.45f):shade);
         }
         if(rich){
-            for(int i=(int)floor(left/22);i<=right/22;i++){
-                float x=i*22f+8*sn(i*7.5),y=(float)ridge.height(x)+36+98*abs(sn(i*6.865));
-                int color=i%2==0?alpha(upper,.29f):0x45fffaac;
+            for(int i=(int)floor(left/36);i<=right/36;i++){
+                float x=i*36f+8*sn(i*7.5),y=(float)ridge.height(x)+36+98*abs(sn(i*6.865));
+                int color=i%2==0?alpha(upper,.22f):0x31fffaac;
                 if(style==1){
                     dot(x,y,2.6f,color);dot(x+9,y+9,1.7f,color);
                 }else if(style==2){
@@ -334,13 +424,13 @@ final class Art {
                 }
             }
         }
-        pen(alpha(upper,.39f),33);c.drawPath(ridgeline,p);
-        pen(upper,17);c.drawPath(ridgeline,p);
+        pen(alpha(mix(leaf,PAPER,.57f),.51f),42);c.drawPath(ridgeline,p);
+        pen(upper,19);c.drawPath(ridgeline,p);
         if(rich){fill(Color.WHITE);p.setShader(grain);c.drawRect(from,-40,to,floor,p);p.setShader(null);}
         c.restore();
-        pen(dark,6);c.drawPath(ridgeline,p);
-        pen(mix(upper,PAPER,.81f),4);c.drawPath(ridgeline,p);
-        int stride=rich?65:116;
+        pen(mix(dark,shade,.3f),5.3f);c.drawPath(ridgeline,p);
+        pen(mix(upper,PAPER,.81f),3.5f);c.drawPath(ridgeline,p);
+        int stride=rich?106:158;
         for(int i=(int)floor(left/stride);i<right/stride+1;i++){
             float x=i*stride+12*cs(i*21.56), y=(float)ridge.height(x);
             if(abs(x-34)<40||y>211)continue;
@@ -394,7 +484,7 @@ final class Art {
         float lo=max(rim+129,left-19),hi=min(coast-139,right+19);
         if(hi<=lo||floor<206)return;
         c.save();c.clipRect(lo,191,hi,floor+2);
-        int surface=mix(0xff4dbfbe,0xff254680,nightMix);
+        int surface=mix(0xff56bfbd,0xff36477e,nightMix);
         for(int i=0;i<4;i++){
             float y=208+24*i+8*i*i;
             move(lo,floor+4);
@@ -455,14 +545,13 @@ final class Art {
             pill(0,1,39,28,4,0xff134864);pill(0,0,36,25,3,0xff6dd7dc);
             move(-17,-11);l(0,3);l(17,-11);sticker(PAPER,TEAL,1.6f);dot(0,1,4,RED);
         }else{
-            float gleam=max(0,sn(t*4.2+x*.012));
-            dot(0,0,12.5f,0x33fff4a1);
-            dot(0,0,10.5f,0xff9c4517);dot(0,-.65f,9.4f,0xffffad12);
-            ring(0,-.4f,8.1f,1.45f,0xffffe580);
-            dot(0,-.45f,6.7f,0xffed800d);dot(.18f,.22f,6.1f,0xffffbc15);
-            star(0,.05f,5.8f,0xffca6715);star(0,-.9f,5.4f,0xfffff7b7);
-            move(-8,-4);q(-5,-10,2,-9);edge(0xfffff8c3,1.45f);
-            if(gleam>.4f)star(5,-6,4*gleam,0xfffffdeb);
+            // Fixed opaque radius ~10.5. The painted face remains legible
+            // through zoom changes; only a single glint travels over the rim.
+            float shine=max(0,(sn(t*3.1+x*.009)-.67f)*3);
+            dot(0,0,12.2f,0x4cfff4b9);
+            rect.set(-12.38f,-12.22f,12.38f,12.22f);
+            fill(Color.WHITE);c.drawBitmap(starcoin,null,rect,p);
+            if(rich&&shine>.06f)star(-6.8f+shine*2,-7,4.1f*shine,0xfffffff1);
         }
         c.restore();
     }
@@ -478,7 +567,7 @@ final class Art {
         label(Integer.toString(count),x+21,y-66,18,PAPER);
     }
     void circleButton(float x,float y,float r){
-        dot(x,y+3,r,0x56255251);dot(x,y,r,0xfafff8df);ring(x,y,r-3,1.3f,0x30bc884a);
+        chip(x,y,r*2,r*2,0);
     }
     void gear(float x,float y){
         circleButton(x,y,26);
@@ -526,19 +615,87 @@ final class Art {
     void close(float x,float y){
         dot(x,y,18,0x171e5a54);line(x-5,y-5,x+5,y+5,3,INK);line(x+5,y-5,x-5,y+5,3,INK);
     }
-    void button(float x,float y,float w,float h,boolean hot,String str,int symbol){
-        int fg=hot?PAPER:INK;
-        pill(x,y+5,w,h,h/2,hot?0xffa5472b:0xffbfaa74);
-        pill(x,y,w,h,h/2,hot?RED:PAPER);
-        pen(hot?0x6affd697:0x5ec09851,1.5f);
-        c.drawRoundRect(x-w*.5f+4,y-h*.5f+4,x+w*.5f-4,y+h*.5f-4,h*.5f,h*.5f,p);
-        float textSize=containsHan(str)?22:23;
-        if(symbol==1)sun(x-w*.5f+36,y,14,0xffffe397);
-        if(symbol==2)infinity(x-w*.5f+37,y,TEAL);
-        if(symbol==3){
-            float xx=x-w*.5f+35;
-            dot(xx,y,13,0xff415582);dot(xx+5,y-4,10,PAPER);star(xx+9,y-4,5,RED);
+    // The same paper, ink edge and upper-left light apply to every control.
+    private final Shader[] glaze={
+        enamel(0xfffffdf0,0xfffff1ce,0xffffdfaa),
+        enamel(0xffff8145,0xffeb5032,0xffcd3626),
+        enamel(0xffe0fae4,0xfface4cb,0xff7dcdbc),
+        enamel(0xff6575af,0xff47538a,0xff35396b)
+    };
+    private final int[] edgeInk={0xff9c6642,0xff9e3521,0xff276c67,0xff2f365b};
+    private final int[] baseInk={0xffedbb7a,0xffbb3822,0xff58a99a,0xff303667};
+    private final Matrix lacquer=new Matrix();
+    private static Shader enamel(int a,int b,int c){
+        return new LinearGradient(0,0,0,1,new int[]{a,b,c},null,Shader.TileMode.CLAMP);
+    }
+    void chip(float x,float y,float w,float h,int style){
+        float r=h*.5f,half=w*.5f,d=h*.062f;
+        int rim=edgeInk[style];
+        pill(x,y+d+2.5f,w+2,h+2,r+1,0x39244351);
+        pill(x,y+d,w+2.8f,h+2.8f,r+1.4f,rim);
+        pill(x,y+d,w-.7f,h-1,r,baseInk[style]);
+        pill(x,y,w+2.8f,h+2.8f,r+1.4f,rim);
+        lacquer.setScale(1,h);lacquer.postTranslate(0,y-r);
+        Shader tint=glaze[style];tint.setLocalMatrix(lacquer);
+        fill(Color.WHITE);p.setShader(tint);
+        c.drawRoundRect(x-half,y-r,x+half,y+r,r,r,p);
+        if(rich){
+            p.setShader(grain);p.setAlpha(170);
+            c.drawRoundRect(x-half,y-r,x+half,y+r,r,r,p);
         }
-        label(str,x+(symbol==0?0:16),y,textSize,fg);
+        p.setShader(null);
+        pen(style==0?0x69e8b169:0x6afff5b4,1.25f);
+        c.drawRoundRect(x-half+3.6f,y-r+3.6f,x+half-3.6f,y+r-3.6f,r-3.6f,r-3.6f,p);
+        float cx=x-half+r;
+        move(x-half+5,y-5);q(x-half+10,y-r+4,cx,y-r+4);
+        l(cx+(w-h)*.28f,y-r+4);q(cx,y-r+5.4f,cx-5,y-r+6.2f);q(x-half+11,y-r+7,x-half+5,y-5);
+        wash(0xbafffbee);
+        if(w>h*2)dot(cx+(w-h)*.32f,y-r+4.7f,1.12f,0xd8fffbe3);
+    }
+    void petCard(float x,float y,boolean selected){
+        pill(x,y+3,132,164,26,selected?0xffca8945:0xffe4d9ba);
+        pill(x,y,132,164,26,selected?0xffffdfa0:0xfff4ebcf);
+        pen(selected?0xffb56b31:0x67c89d65,selected?2.5f:1.4f);
+        c.drawRoundRect(x-66,y-82,x+66,y+82,26,26,p);
+        pen(0xaffffbe7,1.5f);c.drawRoundRect(x-62,y-78,x+62,y+78,22,22,p);
+        oval(x,y+23,35,4.2f,0x1b8a502b);
+        if(selected){
+            dot(x+45,y-60,11,0xff9b451e);dot(x+45,y-61,10,0xffdf4c2c);
+            line(x+40.6f,y-61,x+44,y-57.7f,2.6f,PAPER);
+            line(x+44,y-57.7f,x+49.4f,y-64.2f,2.6f,PAPER);
+            star(x-44,y-34,6,0xfff7a325);
+        }
+    }
+    void button(float x,float y,float w,float h,boolean hot,String str,int symbol){
+        int style=hot?1:symbol;
+        chip(x,y,w,h,style);
+        float u=x-w*.5f+36;
+        if(symbol>0){
+            float scale=min(1,(h-8)/50);
+            c.save();c.translate(u,y);c.scale(scale,scale);
+            if(symbol==1){
+                dot(0,1,21.5f,0x5baf3128);
+                sun(0,0,17,0xfffff5bc);dot(0,0,10,0xffffbd2d);
+                dot(-1,-1,8.5f,0xffffdc54);oval(-4,-4,3,2,0xfffffbd6);
+            }else if(symbol==2){
+                dot(0,1,21.5f,0x72fffde2);
+                infinity(0,0,0xff146764);
+                star(12,-11,5,0xffd46b2e);star(-13,10,3,0xffeb9626);
+            }else{
+                dot(0,1,21.5f,0x80303669);
+                move(5,-13);b(-17,-17,-19,14,1,14);q(9,14,13,6);
+                b(2,11,-7,-5,5,-13);wash(0xffffdc7e);
+                move(-4,-12);q(-16,0,-5,10);q(-19,1,-4,-12);wash(PAPER);
+                star(9,-6,7,0xfffff5c3);star(15,-12,3,0xffffcf70);
+            }
+            c.restore();
+        }
+        int fg=style==3||hot?PAPER:style==2?0xff125658:INK;
+        float size=containsHan(str)?22:23;
+        p.setTypeface(containsHan(str)?cn:bold);p.setTextSize(size);
+        size*=min(1,(w-(symbol==0?28:82))/max(1,p.measureText(str)));
+        float tx=x+(symbol==0?0:19);
+        label(str,tx,y+1.35f,size,style==3||hot?0x722e2331:0xaffff9df);
+        label(str,tx,y,size,fg);
     }
 }

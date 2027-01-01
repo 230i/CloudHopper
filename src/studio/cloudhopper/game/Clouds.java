@@ -12,7 +12,7 @@ final class Clouds {
     final Rect[] cells=new Rect[4];
     final Bitmap atlas;
     final float[] bottom={.756f,.85f,.746f,.74f};
-    final Shader blue=new LinearGradient(0,0,0,381,0xff328cbe,0x005abfe8,Shader.TileMode.CLAMP);
+    final Shader blue=new LinearGradient(0,0,0,381,0xff52a6b0,0x0096daca,Shader.TileMode.CLAMP);
     final Shader indigo=new LinearGradient(0,0,0,381,0xff183059,0x003b74b7,Shader.TileMode.CLAMP);
     final ColorFilter[] moon=new ColorFilter[129];
     ColorFilter shade(Art a){return moon[Math.round(128*a.cloudTone)];}
@@ -67,10 +67,10 @@ final class Clouds {
         double travel=scene.x+f.time*13;
         if(!small){
             brush.setColorFilter(shade(a));
-            band(c,width,pivot,travel,zoom,base-50*zoom,393,680,.19f,strength*.38f,0);
+            band(c,width,pivot,travel,zoom,base-50*zoom,393,680,.19f,strength*.31f,0);
         }
         brush.setColorFilter(shade(a));
-        band(c,width,pivot,travel,zoom,base+2*zoom,329,634,.47f,strength*.65f,1);
+        band(c,width,pivot,travel,zoom,base+2*zoom,329,634,.47f,strength*.56f,1);
         brush.setColorFilter(null);
     }
     void near(Art a,Flight f,SceneFrame scene,float width,float pivot,float zero,float zoom){
@@ -80,7 +80,7 @@ final class Clouds {
         // Let skim flights pass under a fine transparent fringe. Fade the
         // foreground against physical depth, never against camera motion.
         float depth=Daylight.cloud(scene.y)*ramp((scene.y-Flight.CLOUD_LINE+226)/115.0);
-        float veil=.08f+depth*.54f;
+        float veil=.065f+depth*.43f;
         band(a.c,width,pivot,scene.x+f.time*22,zoom,base+18*zoom,293,530,.78f,
                 strength*veil,2);
         brush.setColorFilter(null);

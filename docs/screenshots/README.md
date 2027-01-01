@@ -1,6 +1,6 @@
 # 云跃 · 游戏截图
 
-[返回项目首页](../../README.md) · [下载 v0.6.30](https://github.com/230i/CloudHopper/releases/tag/v0.6.30)
+[返回项目首页](../../README.md) · [下载 v0.6.32](https://github.com/230i/CloudHopper/releases/tag/v0.6.32)
 
 点击任意截图可查看 2160 × 1080 原图。
 
@@ -14,7 +14,7 @@
 | :---: | :---: |
 | [![花猫沿草坡向下俯冲](slide.jpg)](slide.jpg) | [![花猫带着金色尾迹飞出山谷，左下角显示双倍计分](combo.jpg)](combo.jpg) |
 | **触碰云层** | **跨海飞往薄荷岛** |
-| [![花猫飞到云层下缘，下方是风轮和风之信](clouds.jpg)](clouds.jpg) | [![飞越帆船和海面，画面下方标出第三座岛](islands.jpg)](islands.jpg) |
+| [![花猫飞到云层下缘，下方是山坡、星币和风之信](clouds.jpg)](clouds.jpg) | [![飞越帆船和海面，画面下方标出第三座岛](islands.jpg)](islands.jpg) |
 | **暮色中的最后几跳** | **日落后在山坡入睡** |
 | [![暮色下的山谷和金色飞行轨迹](sunset.jpg)](sunset.jpg) | [![花猫在第八座岛的山坡睡着，画面显示本局成绩](sleep.jpg)](sleep.jpg) |
 
@@ -32,4 +32,4 @@
 
 [![云巢成长页预览第十级云巢](nest.jpg)](nest.jpg)
 
-截图取自 [v0.6.30](https://github.com/230i/CloudHopper/tree/v0.6.30) 的中文界面。使用 Robolectric 原生图形模式在 Android 14 测试环境中运行游戏视图，加载发布版 APK 资源，通过自动操作回放截取不同场景。截图保留游戏原有界面，未添加宣传文字。
+截图取自 [v0.6.32](https://github.com/230i/CloudHopper/tree/v0.6.32) 的中文界面。使用 Robolectric 原生图形模式在 Android 14 测试环境中运行游戏视图，加载发布版 APK 资源，通过自动操作回放截取不同场景。截图保留游戏原有界面，未添加宣传文字。
