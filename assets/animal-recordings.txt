@@ -1,0 +1,37 @@
+Cloud Hopper 0.6.27 / in-game animal sounds
+
+Five short edits per friend. Trimming, equalization, signal-level matching,
+speed changes and fades for Cloud Hopper. See qa/v0627/calls.csv in the
+source project for exact cut boundaries, playback ratios and checksums.
+The 2026-12-28 DailySounds license permits edits and use in games.
+https://dailysounds.org/license
+These credits do not convey permission to redistribute the source recordings
+as a standalone audio library. No audio from Tiny Wings has been used.
+
+Calico / domestic cats, DailySounds
+Cat Meow. https://dailysounds.org/sounds/1454
+Cute Cat (Jelly Jaws). https://dailysounds.org/sounds/1550
+See the DailySounds license above. These clips are not labeled CC0.
+
+The three field-recording collections below were accessed through DailySounds,
+under CC0 1.0. https://creativecommons.org/publicdomain/zero/1.0/
+
+Finch / House Finch, Haemorhous mexicanus
+Chenghui Ju, Frances C. Geller, Paul C. Mundinger and David C. Lahti.
+House Finches Singing in Kismet, 1975.
+https://zenodo.org/records/4997575
+https://dailysounds.org/sounds/46147
+
+Penguin / Gentoo Penguin, Pygoscelis papua
+Maureen A. Lynch and Heather J. Lynch. Gentoo Penguin Braying,
+Godthul and Gold Harbour, South Georgia.
+https://zenodo.org/records/5004291
+https://dailysounds.org/sounds/40104
+https://dailysounds.org/sounds/40105
+
+Flying squirrel / ultrasonic recording
+Meghan N. Murrant, Jeff Bowman, Colin J. Garroway, Brian Prinzen,
+Heather Mayberry and Paul A. Faure.
+Flying Squirrel, Slowed Down, Take 2. Originally slowed by a factor of ten.
+https://zenodo.org/records/5017674
+https://dailysounds.org/sounds/40479

@@ -1,0 +1,10 @@
+<resources>
+    <string name="title">Cloud Hopper 2</string>
+    <style name="Theme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#97dfda</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:colorAccent">#db653f</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

@@ -1,0 +1,1201 @@
+package studio.cloudhopper.game;
+
+import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.AssetFileDescriptor;
+import android.graphics.Canvas;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
+import android.media.MediaPlayer;
+import java.util.Calendar;
+import android.os.SystemClock;
+import android.view.*;
+import java.util.Locale;
+import java.util.Random;
+import static java.lang.Math.*;
+import static studio.cloudhopper.game.Art.*;
+
+final class Game extends View implements Flight.Listener,Choreographer.FrameCallback {
+    static final int HOME=0,READY=1,RUN=2,PAUSE=3,STATS=4,OPTIONS=5,ANIMALS=6,BOOK=7,MISSIONS=8,MIX=9,SLEEP=10;
+    static final int[] CAPS={0,30,60,90,120,144};
+    final Activity app;
+    final SharedPreferences prefs;
+    final Art a;
+    final Clouds skyBank;
+    final Flight f=new Flight();
+    final Nightfall rest=new Nightfall();
+    boolean runSaved;
+    float appliedVolume=.32f;
+    final Journal journal=new Journal();
+    final Special special=new Special();
+    int bookTab,previewRank;
+    final Records records=new Records();
+    final CallTiming cadence=new CallTiming();
+    final Daily challenge=new Daily();
+    int mapDay,mask=CallTiming.ALL;
+    boolean recordsPage;
+    int journalParent;
+    boolean progressModified;
+    double pointsTime=-10;
+    int lastValue;
+    boolean streakMark;
+    int[] played=new int[5];
+    final Random rnd=new Random();
+    final Choreographer scheduler=Choreographer.getInstance();
+    SoundPool pool;
+    MediaPlayer musicPlayer;
+    final Lens lens=new Lens();
+    final SceneFrame scene=new SceneFrame();
+    final Pilot[] rivals={new Pilot(0),new Pilot(1)};
+    boolean music,musicReady,raceChoice;
+    int daily,recordMs,prevMs,savedStars,savedLetters,earnedStars,earnedLetters,recordChain,medals;
+    int sections,won;
+    float doubleFlash;
+    double lastPickup,lastVoice,lastCloud=-10;
+    float voicePitch=1,wingPose=8;
+    int syllable,playingClip=-1,pendingPreview=-1;
+    boolean voice;
+    int voiceStream;
+    final boolean[] loaded=new boolean[Calls.FILES.length];
+    boolean waitingCall;int waitingKind;
+    double waitUntil;
+    static final int[] goals={30,5,3,1800,8,1};
+    static int day(){
+        Calendar c=new java.util.GregorianCalendar();
+        return c.get(Calendar.YEAR)*10000+(c.get(Calendar.MONTH)+1)*100+c.get(Calendar.DAY_OF_MONTH);
+    }
+    int place(){
+        int ahead=0;
+        for(Pilot p:rivals){
+            Flight r=p.runner;
+            if(r.over&&(!f.over||r.time<f.time)||!r.over&&r.x>f.x)ahead++;
+        }
+        return ahead+1;
+    }
+    int value(int i){
+        switch(i){case 0:return savedStars;case 1:return savedLetters;case 2:return recordChain;
+            case 3:return best;case 4:return sections;default:return won;}
+    }
+    int medalCount(){
+        int n=0;for(int i=0;i<goals.length;i++)if(value(i)>=goals[i])n++;return n;
+    }
+    int[] effects=new int[Calls.FILES.length];
+    int state=HOME, under=HOME, animal, quality, limit, language, lang, best,freeBest, maxScore,prevBest;
+    boolean active=false,down=false,freeChoice,vibe,sound,tips,slow,lowRam;
+    int buttonsOnDown=-1;
+    float w,h,mx,my,unit=1,side,top,bottom,cutL,cutR,cutT,cutB;
+    boolean fixedLens;
+    float zoom=1,cam=0,anim=0,angle=0,squash,dtSlow,boost;
+    long lastSim,lastDraw,deadline,frameStamp;
+    double remaining;
+    float[] tx=new float[72],ty=new float[72],px=new float[72],py=new float[72],dx=new float[72],dy=new float[72],life=new float[72];
+    int trailHead,trailCount,trailTick,pHead;
+    int[] shades=new int[72];
+
+    Game(Activity context) {
+        super(context);app=context;
+        prefs=context.getSharedPreferences("cloud.hopper.preferences",Context.MODE_PRIVATE);
+        records.load(prefs);
+        for(int i=0;i<Special.COUNT;i++)special.restore(i,prefs.getInt("seal"+i,0));
+        journal.load(prefs.getInt("roost",0),prefs.getInt("card0",0),prefs.getInt("card1",0),prefs.getInt("card2",0));
+        animal=max(0,min(3,prefs.getInt("pet",0)));quality=prefs.getInt("quality",0); limit=prefs.getInt("fps",0);
+        language=prefs.getInt("locale",0);sound=prefs.getBoolean("effect",true);vibe=prefs.getBoolean("haptic",true);
+        tips=prefs.getBoolean("hints",true);best=prefs.getInt("best",0);freeBest=prefs.getInt("freebest",0);maxScore=prefs.getInt("score",0);
+        daily=prefs.getInt("night4800Day",0);recordMs=prefs.getInt("night4800Ms",0);
+        savedStars=prefs.getInt("stars",0);savedLetters=prefs.getInt("mail",0);
+        recordChain=prefs.getInt("chain",0);sections=prefs.getInt("areas",0);won=prefs.getInt("won",0);
+        music=prefs.getBoolean("music",true);
+        voice=prefs.getBoolean("voice",sound);
+        mask=prefs.getInt("calls."+animal,CallTiming.ALL)&CallTiming.ALL;
+        // 0.6.24 stored its default as a choice. Start on the new natural
+        // lens on the first 0.6.25 run, then honour changes on this version.
+        fixedLens=prefs.getBoolean("cameraLockV2",false);
+        setLanguage();
+        ActivityManager am=(ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
+        lowRam=am!=null && (am.isLowRamDevice()||am.getMemoryClass()<128);
+        try {
+            pool=new SoundPool.Builder().setMaxStreams(5).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+            pool.setOnLoadCompleteListener((source,id,status)->{
+                if(source!=pool||status!=0)return;
+                for(int i=0;i<effects.length;i++)if(effects[i]==id){
+                    loaded[i]=true;
+                    if(i==pendingPreview&&voice&&active&&i>=Calls.START&&
+                            (i-Calls.START)/Calls.PER_PET==animal){
+                        pendingPreview=-1;speak(true,(i-Calls.START)%Calls.PER_PET);
+                    }
+                    break;
+                }
+            });
+            // Give the selected animal first access to the decoders.
+            int selected=Calls.index(animal,0);
+            for(int i=0;i<Calls.PER_PET;i++)loadClip(context,selected+i);
+            for(int i=0;i<effects.length;i++)
+                if(i<selected||i>=selected+Calls.PER_PET)loadClip(context,i);
+        }catch(Exception ignored){if(pool!=null)pool.release();pool=null;}
+        a=new Art(context);skyBank=new Clouds(context,lowRam);
+        f.listener=this;f.reset(901,true);
+        setFocusable(true);setClickable(true);
+        try(AssetFileDescriptor track=context.getAssets().openFd("breeze.ogg")){
+            musicPlayer=new MediaPlayer();
+            musicPlayer.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            musicPlayer.setDataSource(track.getFileDescriptor(),track.getStartOffset(),track.getLength());
+            musicPlayer.setLooping(true);musicPlayer.setVolume(.32f,.32f);
+            musicPlayer.setOnPreparedListener(mp->{musicReady=true;syncMusic();});
+            musicPlayer.setOnErrorListener((mp,w,e)->{musicReady=false;return true;});
+            musicPlayer.prepareAsync();
+        }catch(Exception ignored){if(musicPlayer!=null)musicPlayer.release();musicPlayer=null;}
+        setOnApplyWindowInsetsListener((v,insets)->{
+            DisplayCutout d=insets.getDisplayCutout();
+            cutL=d==null?0:d.getSafeInsetLeft();cutR=d==null?0:d.getSafeInsetRight();
+            cutT=d==null?0:d.getSafeInsetTop();cutB=d==null?0:d.getSafeInsetBottom();layoutGame();return insets;
+        });
+    }
+    private void loadClip(Context context,int i){
+        try(AssetFileDescriptor af=context.getAssets().openFd(Calls.FILES[i]+".wav")){
+            effects[i]=pool.load(af,1);
+        }catch(Exception ignored){effects[i]=0;}
+    }
+    private void setLanguage(){
+        Locale locale=Locale.getDefault();
+        lang=language;
+        if(lang==0){
+            String c=locale.getCountry();
+            lang=!locale.getLanguage().equals("zh")?3:
+                (c.equals("TW")||c.equals("HK")||c.equals("MO")||"Hant".equals(locale.getScript()))?2:1;
+        }
+    }
+    String t(String s,String tr,String en){return lang==3?en:lang==2?tr:s;}
+    void sound(int index,float volume){
+        if(sound && pool!=null && loaded[index])pool.play(effects[index],volume,volume,1,0,1);
+    }
+    void call(boolean preview){
+        int kind=preview?Calls.LIFT:Calls.launch(f);
+        if(preview){
+            while(kind<Calls.PER_PET&&(mask&(1<<kind))==0)kind++;
+            if(kind==Calls.PER_PET)return;
+        }
+        speak(preview,kind);
+    }
+    boolean speak(boolean preview,int kind){
+        int clip=Calls.index(animal,kind);
+        if(pool==null||!voice||!active||effects[clip]==0)return false;
+        if(!preview&&!cadence.allow(f,kind,mask))return false;
+        if(!loaded[clip]){
+            if(preview){stopVoice();pendingPreview=clip;}
+            else if(!waitingCall&&kind<=Calls.CLOUD){
+                waitingCall=true;waitingKind=kind;waitUntil=f.time+.069;
+            }
+            return false;
+        }
+        stopVoice();
+        syllable=kind;playingClip=clip;voicePitch=1;
+        float intensity=kind==Calls.IMPACT?.55f:kind==Calls.CLOUD?.78f:kind==Calls.STREAK?1f:.91f;
+        float gain=(preview?.52f:.40f)*intensity;
+        voiceStream=pool.play(effects[clip],gain,gain,3,0,1);
+        if(voiceStream==0){playingClip=-1;return false;}
+        if(!preview){
+            cadence.accepted(f,kind,clip);
+            lastVoice=f.time;played[kind]++;
+        }
+        return true;
+    }
+    void stopVoice(){
+        if(pool!=null&&voiceStream!=0)pool.stop(voiceStream);
+        waitingCall=false;voiceStream=0;pendingPreview=playingClip=-1;
+    }
+    float beak(){
+        if(!voice||voiceStream==0)return 0;
+        return Calls.envelope(playingClip,(f.time-lastVoice)*voicePitch);
+    }
+    void musicLevel(float v){
+        if(musicReady&&musicPlayer!=null && abs(appliedVolume-v)>.001f){
+            musicPlayer.setVolume(v,v);appliedVolume=v;
+        }
+    }
+    void syncMusic(){
+        if(musicReady&&musicPlayer!=null){
+            musicLevel(atRest()?rest.volume():.32f);
+            boolean play=active&&music&&state!=PAUSE&&!(state==MISSIONS&&journalParent==PAUSE)&&!(state==OPTIONS&&under==PAUSE);
+            if(play&&!musicPlayer.isPlaying())musicPlayer.start();
+            if(!play&&musicPlayer.isPlaying())musicPlayer.pause();
+        }
+    }
+    void savePrefs(){
+        prefs.edit().putInt("pet",animal).putInt("quality",quality).putInt("fps",limit).putInt("locale",language)
+             .putBoolean("cameraLockV2",fixedLens).putBoolean("voice",voice).putBoolean("music",music).putBoolean("effect",sound).putBoolean("haptic",vibe).putBoolean("hints",tips).apply();
+    }
+    void persistJournal(){
+        if(!progressModified)return;
+        android.content.SharedPreferences.Editor edit=prefs.edit().putInt("roost",journal.rank).putInt("card0",journal.best[0])
+            .putInt("card1",journal.best[1]).putInt("card2",journal.best[2]);
+        for(int i=0;i<Special.COUNT;i++)edit.putInt("seal"+i,special.best[i]);
+        edit.apply();
+        progressModified=false;
+    }
+    void saveRun(){
+        if(runSaved)return;
+        if(f.over)runSaved=true;
+        records.save(f,prefs);
+        progressModified|=journal.update(f)|special.update(f);
+        persistJournal();
+        if(f.race){
+            if(f.over){
+                int ms=(int)round(f.time*1000);
+                if(recordMs==0||ms<recordMs)recordMs=ms;
+                if(place()==1)won++;
+            }
+        }else if(f.free)freeBest=max(f.meters(),freeBest);
+        else{best=max(f.meters(),best);maxScore=max(maxScore,f.score());}
+        savedStars+=f.stars-earnedStars;savedLetters+=f.letters-earnedLetters;
+        earnedStars=f.stars;earnedLetters=f.letters;
+        recordChain=max(f.maxChain,recordChain);
+        sections=max(f.gates,sections);
+        prefs.edit().putInt("freebest",freeBest).putInt("best",best).putInt("score",maxScore)
+            .putInt("night4800Ms",recordMs).putInt("night4800Day",daily).putInt("chain",recordChain).putInt("won",won)
+            .putInt("areas",sections).putInt("stars",savedStars).putInt("mail",savedLetters).apply();
+    }
+    void dispose(){
+        focus(false);musicReady=false;
+        if(musicPlayer!=null){musicPlayer.release();musicPlayer=null;}
+        if(pool!=null){pool.release();pool=null;}
+    }
+    void focus(boolean value){
+        if(!value){
+            down=false;buttonsOnDown=-1;stopVoice();
+            if(state==RUN)pause();
+            scheduler.removeFrameCallback(this);active=false;
+            if(pool!=null)pool.autoPause();
+        }else if(!active){
+            active=true;deadline=lastDraw=0;lastSim=SystemClock.uptimeMillis();scheduler.postFrameCallback(this);
+        }
+        syncMusic();
+    }
+    @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){layoutGame();}
+    void layoutGame(){
+        int width=getWidth(),height=getHeight();if(width==0||height==0)return;
+        unit=max(.01f,min(height/540f,width/770f));w=width/unit;h=height/unit;mx=w*.5f;my=h*.5f;
+        side=max(24,max(cutL,cutR)/unit+10);top=max(16,cutT/unit+6);bottom=max(18,cutB/unit+4);
+    }
+    @Override public void doFrame(long stamp){
+        if(!active)return;
+        if(state==PAUSE||state==STATS||state==OPTIONS||state==BOOK||state==MISSIONS||state==MIX){
+            scheduler.postFrameCallback(this);return;
+        }
+        int fps=state==RUN?CAPS[limit]:state==SLEEP?(rest.ready()?15:limit==1?30:60):24;
+        if(state==RUN&&fps==0&&lowRam)fps=60;
+        if(fps==0 || stamp+2000000L>=deadline){
+            if(fps>0){
+                long step=1000000000L/fps;
+                if(deadline==0||stamp-deadline>step)deadline=stamp;
+                deadline+=step;
+            }else deadline=0;
+            frameStamp=stamp;
+            invalidate();
+        }
+        scheduler.postFrameCallback(this);
+    }
+    void requestRate(){
+        Display display=getDisplay();if(display==null)return;
+        int fps=CAPS[limit];
+        float wanted=0,peak=0;
+        for(Display.Mode m:display.getSupportedModes()){
+            Display.Mode at=display.getMode();
+            if(m.getPhysicalWidth()!=at.getPhysicalWidth()||m.getPhysicalHeight()!=at.getPhysicalHeight())continue;
+            peak=max(peak,m.getRefreshRate());
+            if(m.getRefreshRate()+.6f>=fps&&(wanted==0||m.getRefreshRate()<wanted))wanted=m.getRefreshRate();
+        }
+        WindowManager.LayoutParams lp=app.getWindow().getAttributes();
+        lp.preferredRefreshRate=state==RUN?(fps==0||wanted==0?peak:wanted):0;
+        app.getWindow().setAttributes(lp);
+    }
+    void change(int next){
+        if(next!=RUN)stopVoice();
+        state=next;deadline=frameStamp=0;buttonsOnDown=-1;down=false;
+        setKeepScreenOn(state==RUN || state==READY || (state==SLEEP&&!rest.ready()));
+        lastSim=SystemClock.uptimeMillis();
+        requestRate();syncMusic();invalidate();
+    }
+    void start(boolean free,boolean race){
+        persistJournal();rest.reset();runSaved=false;freeChoice=free;raceChoice=race;prevBest=free?freeBest:best;
+        medals=medalCount();earnedStars=earnedLetters=0;
+        if(race){
+            if(daily!=day()){daily=day();recordMs=0;}
+            for(Pilot p:rivals)p.reset(daily);
+            prevMs=recordMs;
+        }
+        mapDay=day();
+        f.reset(race?daily:free?719L:DayRoute.seed(mapDay),free,race);
+        if(f.classic()){
+            a.dayOffset=DayRoute.first(mapDay);
+            beginChallenge(mapDay);
+        }
+        records.begin(f);cadence.reset();
+        special.begin();journal.begin(f);lens.reset(fixedLens);scene.reset(f,lens);zoom=(float)lens.scale;cam=(float)lens.origin-270;
+        pointsTime=-10;java.util.Arrays.fill(played,0);lastCloud=lastVoice=-10;lastPickup=-9;wingPose=8;doubleFlash=0;squash=boost=angle=0;
+        trailTick=trailCount=trailHead=pHead=0;java.util.Arrays.fill(life,0);
+        remaining=0;slow=false;dtSlow=0;
+        change(READY);
+    }
+    boolean atRest(){return state==SLEEP||(state==MISSIONS&&journalParent==SLEEP);}
+    void pause(){if(state==RUN){saveRun();change(PAUSE);}}
+    void finish(){
+        if(state!=RUN&&state!=PAUSE)return;
+        saveRun();
+        if(f.classic()&&f.over){
+            rest.reset();lastDraw=0;
+            scene.sample(f,lens,1);
+            zoom=(float)scene.scale;cam=(float)scene.origin-270;
+            float gap=(float)(f.terrain.height(scene.cx)-scene.cy-Flight.BODY*Math.hypot(1,f.terrain.d));
+            rest.place(f.onGround?0:gap*zoom/h,journal.advanced);
+            change(SLEEP);
+        }else change(STATS);
+    }
+    float resultScale(){return Nightfall.scale(w,h,side,top,bottom);}
+    void tickRest(float dt){
+        if(state!=SLEEP||!active)return;
+        boolean ready=rest.ready();
+        rest.tick(dt,true);
+        if(!ready&&rest.ready()){buttonsOnDown=-1;setKeepScreenOn(false);deadline=0;}
+    }
+    void home(){f.reset(901,true);change(HOME);}
+    boolean back(){
+        switch(state){
+            case RUN:pause();break;
+            case PAUSE:change(RUN);break;
+            case MISSIONS:change(journalParent);break;
+            case MIX:change(ANIMALS);break;
+            case BOOK:if(recordsPage){recordsPage=false;invalidate();break;}prefs.edit().putInt("read",medalCount()).apply();home();break;
+            case OPTIONS:case ANIMALS:change(under);break;
+            case SLEEP:if(rest.ready())home();break;
+            case STATS:case READY:home();break;
+            default:return false;
+        }
+        return true;
+    }
+    boolean near(float x,float y,float cx,float cy,float rx,float ry){
+        return abs(x-cx)<=rx&&abs(y-cy)<=ry;
+    }
+    float leftPet(){return mx-min(315,w*.278f);}
+    float hillY(){return my+70;}
+    float actionY(){return my+132;}
+    float panelRow(int i){return my-148+i*37;}
+    float petSlot(int i){return mx+(i-1.5f)*148;}
+    void key(boolean press){
+        if(press && state==HOME)start(false,false);
+        if(press&&state==READY)change(RUN);
+        if(state==RUN){simulate(SystemClock.uptimeMillis());down=state==RUN&&press;}
+    }
+    @Override public boolean onTouchEvent(android.view.MotionEvent e){
+        int event=e.getActionMasked();
+        float x=e.getX()/unit,y=e.getY()/unit;
+        if(event==MotionEvent.ACTION_CANCEL){if(state==RUN)simulate(e.getEventTime());down=false;buttonsOnDown=-1;return true;}
+        if(event==MotionEvent.ACTION_POINTER_DOWN||event==MotionEvent.ACTION_POINTER_UP)return true;
+        if(event==MotionEvent.ACTION_DOWN){
+            buttonsOnDown=state==SLEEP&&!rest.ready()?-1:state;
+            if(state==READY||state==RUN){
+                if(state==READY&&f.classic()&&near(x,y,mx,my-172,126,24))return true;
+                if(near(x,y,w-side-28,top+28,40,40)){
+                    if(state==RUN){simulate(e.getEventTime());if(state!=RUN)return true;pause();}else home();sound(0,.5f);return true;
+                }
+                requestUnbufferedDispatch(e);
+                if(state==READY){change(RUN);lastSim=e.getEventTime();}
+                simulate(e.getEventTime());down=state==RUN;
+            }
+            return true;
+        }
+        if(event==MotionEvent.ACTION_UP){
+            if(state==RUN){simulate(e.getEventTime());down=false;}
+            else if(buttonsOnDown==state){tap(x,y);performClick();}
+            buttonsOnDown=-1;
+        }
+        return true;
+    }
+    @Override public boolean performClick(){super.performClick();return true;}
+    void beginChallenge(int date){
+        challenge.begin(date,prefs.getInt("dailyStamp",0)==date);
+    }
+    void openJournal(){
+        if(state==HOME)beginChallenge(day());
+        bookTab=0;previewRank=journal.rank;journalParent=state;change(MISSIONS);
+    }
+    void tap(float x,float y){
+        switch(state){
+            case READY:
+                if(f.classic()&&near(x,y,mx,my-172,126,24))openJournal();else return;
+                break;
+            case MISSIONS:
+                if(near(x,y,mx+278,my-174,35,35)||!near(x,y,mx,my,319,211))change(journalParent);
+                else if(near(x,y,mx-9,my-167,252,29)){
+                    bookTab=x<mx-94?0:x<mx+76?1:2;previewRank=journal.rank;invalidate();
+                }else if(bookTab==2&&near(x,y,mx,my+83,247,25)){
+                    previewRank=max(0,min(Journal.COUNT,round((x-mx)/43)+5));invalidate();
+                }else if(bookTab==2&&near(x,y,mx,my-40,253,84)){
+                    previewRank=max(0,min(Journal.COUNT,previewRank+(x<mx?-1:1)));invalidate();
+                }else if(journalParent==HOME&&near(x,y,mx,my+154,122,29))start(false,false);
+                else return;
+                break;
+            case HOME:
+                if(near(x,y,w-side-28,top+28,39,38)){under=HOME;change(OPTIONS);}
+                else if(near(x,y,side+28,top+28,39,38)||near(x,y,leftPet(),hillY()-48,84,70)){under=HOME;change(ANIMALS);}
+                else if(near(x,y,side+96,top+28,33,38)){recordsPage=false;change(BOOK);}
+                else if(near(x,y,side+186,top+28,54,33))openJournal();
+                else if(near(x,y,w-side-111,top+31,41,37)){openJournal();bookTab=2;}
+                else if(near(x,y,mx-220,actionY(),107,42))start(false,false);
+                else if(near(x,y,mx,actionY(),107,42))start(true,false);
+                else if(near(x,y,mx+220,actionY(),107,42))start(false,true);
+                else return;
+                break;
+            case BOOK:
+                prefs.edit().putInt("read",medalCount()).apply();
+                if(near(x,y,mx+278,my-174,35,35)||!near(x,y,mx,my,319,212))home();
+                else if(near(x,y,mx,my+168,recordsPage?119:92,28)){recordsPage=!recordsPage;invalidate();}
+                else return;
+                break;
+            case SLEEP:
+                float k=resultScale();
+                int hit=rest.hit((x-mx)/k,(y-my)/k);
+                if(hit==1)openJournal();
+                else if(hit==2)start(false,false);
+                else if(hit==3)home();
+                else return;
+                break;
+            case PAUSE:case STATS:
+                if(f.classic()&&near(x,y,mx,my+29,101,18))openJournal();
+                else if(near(x,y,mx-105,my+77,99,32)){if(state==PAUSE)change(RUN);else start(freeChoice,raceChoice);}
+                else if(near(x,y,mx+105,my+77,99,32)){if(state==PAUSE)finish();else home();}
+                else if(state==PAUSE&&near(x,y,mx-97,my+143,85,25)){under=PAUSE;change(OPTIONS);}
+                else if(state==PAUSE&&near(x,y,mx+97,my+143,85,25))start(freeChoice,raceChoice);
+                else return;
+                break;
+            case OPTIONS:
+                if(near(x,y,mx+227,my-191,36,35)||!near(x,y,mx,my,265,230)){change(under);break;}
+                int row=Math.round((y-panelRow(0))/37f);
+                if(row<0||row>8||abs(y-panelRow(row))>18.5f)return;
+                switch(row){
+                    case 0:language=(language+1)%4;setLanguage();break;
+                    case 1:quality=(quality+1)%3;break;
+                    case 2:limit=(limit+1)%CAPS.length;break;
+                    case 3:tips=!tips;break;
+                    case 4:sound=!sound;break;
+                    case 6:music=!music;syncMusic();break;
+                    case 7:
+                        voice=!voice;
+                        if(voice)call(true);else stopVoice();
+                        savePrefs();invalidate();return;
+                    case 8:
+                        fixedLens=!fixedLens;
+                        if(under==PAUSE){
+                            lens.setFixed(fixedLens,f);scene.reset(f,lens);
+                            zoom=(float)lens.scale;cam=(float)lens.origin-270;
+                        }
+                        break;
+                    case 5:vibe=!vibe;if(vibe)performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);break;
+                }
+                savePrefs();invalidate();break;
+            case MIX:
+                if(near(x,y,mx+278,my-174,35,35)||!near(x,y,mx,my,319,212)){
+                    change(ANIMALS);return;
+                }
+                if(near(x,y,mx,my+168,132,23)){
+                    mask=CallTiming.ALL;prefs.edit().putInt("calls."+animal,mask).apply();
+                    stopVoice();invalidate();return;
+                }
+                int action=round((y-my+96)/53f);
+                if(action<0||action>=Calls.PER_PET||abs(y-my+96-53*action)>24||abs(x-mx)>266)return;
+                if(x>=mx+90){
+                    mask^=1<<action;
+                    prefs.edit().putInt("calls."+animal,mask).apply();
+                    stopVoice();
+                    if((mask&(1<<action))!=0)speak(true,action);
+                }else speak(true,action);
+                invalidate();return;
+            case ANIMALS:
+                if(near(x,y,mx,my+124,131,28)){change(MIX);return;}
+                if(near(x,y,mx+278,my-125,35,35)||!near(x,y,mx,my,319,163)){change(HOME);break;}
+                for(int i=0;i<4;i++)if(near(x,y,petSlot(i),my+12,72,92)){
+                    animal=i;mask=prefs.getInt("calls."+animal,CallTiming.ALL)&CallTiming.ALL;
+                    savePrefs();change(HOME);if(voice)call(true);else sound(0,.4f);return;
+                }
+                return;
+            default:return;
+        }
+        sound(0,.43f);
+    }
+    @Override public void event(int type){
+        // Keep routine slope contacts quiet.
+        if(type==Flight.CHIRP){call(false);return;}
+        if(type==Flight.ANSWER){speak(false,Calls.CLOUD);return;}
+        if(type==Flight.CLOUD){lastCloud=pointsTime=f.time;lastValue=f.scaled(f.cloudAward);streakMark=false;return;}
+        
+        if(type==Flight.STAR){
+            if(f.time-lastPickup>.68&&doubleFlash<=0&&f.time>cadence.until+.21)sound(1,.11f);
+            lastPickup=f.time;burst(3,true,true);return;
+        }
+        if(type==Flight.LETTER){
+            burst(21,true,true);if(doubleFlash<=0&&f.time>cadence.until+.34)sound(2,.16f);return;
+        }
+        if(type==Flight.DOUBLE){
+            doubleFlash=1.17f;burst(24,true);
+            if(!speak(false,Calls.STREAK)&&f.time>cadence.until+.18)sound(3,.145f);return;
+        }
+        if(type==Flight.DEPART){
+            lastCloud=-10;waitingCall=false;burst(10,true);return;
+        }
+        if(type==Flight.ARRIVE){
+            if(f.time>cadence.until+.35)sound(4,.12f);burst(10,true);return;
+        }
+        if(type==Flight.WIND)return;
+        if(type==Flight.GUST){burst(6,false);return;}
+        if(type==Flight.CONTACT){squash=.12f;burst(5,false);return;}
+        if(type==Flight.LIFT){burst(6,false);return;}
+        if(f.onGround)squash=type==Flight.BUMP?.24f:.12f;
+        if(type==Flight.SMOOTH){
+            burst(16,true);boost=.74f;
+            if(!f.crossing){lastValue=f.score()-f.scaled(f.meters()+f.points+f.extra-f.landingValue);pointsTime=f.time;streakMark=true;}
+            if(vibe)performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        }else if(type==Flight.BUMP){
+            if(f.lastAir>.62&&!f.crossing)speak(false,Calls.IMPACT);
+            burst(10,false);
+            if(vibe)performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        }else burst(6,false);
+    }
+    void burst(int count,boolean gleam){
+        burst(count,gleam,false);
+    }
+    void burst(int count,boolean gleam,boolean pickup){
+        if(!a.rich)count/=2;
+        for(int i=0;i<count;i++){
+            int k=pHead++%px.length;
+            px[k]=(float)(pickup?f.grabX:f.x);py[k]=(float)(pickup?f.grabY:f.y-6);
+            dx[k]=rnd.nextFloat()*300-123;dy[k]=-rnd.nextFloat()*290-35;
+            life[k]=.24f+rnd.nextFloat()*.32f;
+            shades[k]=gleam?((i&1)==0?GOLD:PAPER):(i%2==0?0xffeff694:0xfff9c15c);
+        }
+    }
+    void simulate(long now){
+        if(state!=RUN||now<=lastSim)return;
+        double elapsed=min(.24,(now-lastSim)*.001);
+        lastSim=now;remaining+=elapsed;
+        while(remaining+1e-12>=Flight.STEP&&!f.over){
+            remaining-=Flight.STEP;
+            scene.save(f,lens);
+            f.step(down);
+            if(f.classic()&&!challenge.won&&!challenge.failed){
+                challenge.step(f);
+                if(challenge.won)prefs.edit().putInt("dailyStamp",challenge.day).apply();
+            }
+            if(waitingCall){
+                if(f.time>waitUntil||f.held||f.onGround||f.crossing||f.vy>=0)waitingCall=false;
+                else if(loaded[Calls.index(animal,waitingKind)]){waitingCall=false;speak(false,waitingKind);}
+            }
+            if(f.race){rivals[0].step();rivals[1].step();}
+            if(++trailTick>=3){
+                trailTick=0;
+                tx[trailHead]=(float)f.cx;ty[trailHead]=(float)f.cy;trailHead=(trailHead+1)%tx.length;trailCount=min(trailCount+1,tx.length);
+            }
+            lens.step(f);
+            // Fixed-step pitch and shoulder movement survive frame drops and pause.
+            boolean tuck=down&&!f.onGround;
+            float pitch=(float)toDegrees(atan2(f.vy,f.vx));
+            float want=pitch*(f.onGround?.86f:tuck?.92f:.68f);
+            if(!f.onGround&&!tuck)want-=(float)(4*exp(-f.air*4));
+            angle+=(want-angle)*(f.onGround?.16f:tuck?.135f:.083f);
+            double lift=f.air;
+            double atTop=1-min(1,abs(f.vy)/225);
+            double sweep=f.onGround?7:tuck?2:f.crossing?54+9*sin(f.time*5):
+                36+26*atTop+31*exp(-lift*4)*sin(lift*24)+5*sin(9*lift);
+            wingPose+=((float)sweep-wingPose)*(tuck?.19f:.104f);
+            float s=(float)Flight.STEP;
+            doubleFlash=max(0,doubleFlash-s);squash*=.941f;boost=max(0,boost-s);
+            for(int i=0;i<life.length;i++)if(life[i]>0){
+                life[i]-=s;px[i]+=dx[i]*s;py[i]+=dy[i]*s;dy[i]+=610*s;
+            }
+        }
+        int before=special.mask;
+        if(journal.update(f)|special.update(f)){
+            progressModified=true;
+            if(journal.advanced||before!=special.mask)persistJournal();
+        }
+        if(f.over)finish();
+    }
+    @Override protected void onDraw(Canvas c){
+        if(w==0||h==0)return;
+        long now=SystemClock.uptimeMillis();
+        float dt=lastDraw==0?0:min((now-lastDraw)*.001f,.16f);
+        lastDraw=now;
+        if(state==RUN){
+            float threshold=limit==1?.046f:.026f;
+            dtSlow=(float)Flight.bound(dtSlow+(dt>threshold?dt:-dt*.48f),0,2);
+            if(dtSlow>1.1f)slow=true;else if(dtSlow<.18f)slow=false;
+            // Choreographer and MotionEvent share Android's uptime base.
+            // Use vsync time, independent of how long Canvas took to start.
+            long ms=frameStamp/1000000L;
+            boolean fresh=ms>0 && ms<=now && now-ms<=48 && ms>=lastSim;
+            simulate(fresh?ms:now);
+            double sub=fresh?(frameStamp%1000000L)*1e-9:0;
+            scene.sample(f,lens,f.over?1:(remaining+sub)/Flight.STEP);
+            zoom=(float)scene.scale;cam=(float)scene.origin-270;
+        }
+        if(state==SLEEP){
+            tickRest(lastDraw==0?0:dt);
+            musicLevel(rest.volume());
+        }
+        if(state==RUN||state==HOME||state==READY||state==ANIMALS)anim+=dt;
+        a.c=c;a.t=anim;a.rich=quality==2||(quality==0&&!lowRam&&!slow);
+        c.save();c.scale(unit,unit);
+        boolean menu=state==HOME||state==BOOK||state==ANIMALS||state==MIX||(state==OPTIONS&&under==HOME);
+        if(state==MISSIONS)menu=journalParent==HOME;
+        if(menu)drawHome();
+        else if(atRest()){
+            drawWorld();
+            Bedtime.draw(this);
+        }else drawWorld();
+        if(state==MISSIONS)drawJournal();
+        if(state==PAUSE||state==STATS)drawStats();
+        if(state==OPTIONS)drawOptions();
+        if(state==ANIMALS)drawPets();
+        if(state==BOOK){if(recordsPage)records.draw(this);else drawBook();}
+        if(state==MIX)drawMixer();
+        c.restore();a.c=null;
+    }
+    void drawHome(){
+        a.climate(0,0);a.sky(w,h,0,0,0);
+        float sx=leftPet(),sy=hillY();
+        float s=min(1.18f,w/960f);
+        a.c.save();a.c.translate(sx,sy);
+        a.c.scale(s,s*.79f);
+        a.mill(610,(float)f.terrain.height(610)+4,1.03f);
+        a.meadow(f.terrain,-sx/s,(w-sx)/s,(h-sy+25)/(s*.79f),s);
+        a.c.restore();
+        a.oval(sx,sy+2,49,8,0x44406041);
+        float bounce=sn(anim*3.7)*2;
+        a.critter(sx,sy-47+bounce,1.88f,animal,-5+sn(anim*2)*2,7+sn(anim*5)*6,bounce*.009f,false);
+        a.star(sx+72,sy-85,9+2*cs(anim*4),PAPER);
+        a.star(sx+88,sy-100,5+2*sn(anim*3),0xffe9783b);
+        a.logo(mx,my-158,min(w*.59f,570),t("云  跃","雲  躍","云  跃"));
+        a.paw(side+28,top+28);a.gear(w-side-28,top+28);
+        float bx=side+96,by=top+28;
+        a.circleButton(bx,by,26);a.pill(bx,by,27,29,5,TEAL);a.line(bx-8,by-12,bx-8,by+12,2,PAPER);a.star(bx+2,by,9,GOLD);
+        if(medalCount()>prefs.getInt("read",0))a.dot(bx+19,by-18,6,RED);
+        missionPill(side+186,top+28,false);
+        Roost.draw(a,w-side-111,top+31,79,journal.rank,anim);
+        if(special.total()==Special.COUNT)a.star(w-side-80,top+12,8,GOLD);
+        a.button(mx+220,actionY(),204,62,false,t("夜航","夜航","Night"),3);
+        a.button(mx-220,actionY(),204,62,true,t("经典","經典","Classic"),1);
+        a.button(mx,actionY(),204,62,false,t("自由","自由","Free"),2);
+    }
+    String islandName(int n){
+        switch(n%8){
+            case 0:return t("麦穗岛","麥穗島","Wheat Key");
+            case 1:return t("杏霞岛","杏霞島","Apricot");
+            case 2:return t("薄荷岛","薄荷島","Mint Bay");
+            case 3:return t("紫藤岛","紫藤島","Wisteria");
+            case 4:return t("白鹭岛","白鷺島","Egret");
+            case 5:return t("枫糖岛","楓糖島","Maple");
+            case 6:return t("风铃岛","風鈴島","Bluebell");
+            default:return t("月见岛","月見島","Moonrise");
+        }
+    }
+    // Distance-based island marker. Fade before the shore comes into view.
+    void seaLabel(){
+        float p=(float)f.progress();
+        if(p<.1f||p>.70f)return;
+        float fade=(float)min(1,min((p-.1)*7,(.70-p)*7));
+        float y=h-bottom-60+(1-fade)*12;
+        String title=(f.gates+2)+"  ·  "+islandName(f.gates+1+a.dayOffset);
+        a.label(title,mx,y+2,25,alpha(0xff245058,fade));
+        a.label(title,mx,y,25,alpha(PAPER,fade));
+        a.line(mx-57,y+23,mx+57,y+23,3,alpha(0x995c8189,fade*.72f));
+        a.line(mx-57,y+23,mx-57+114*p,y+23,3,alpha(PAPER,fade));
+        a.star(mx-57+114*p,y+23,8,alpha(GOLD,fade));
+    }
+    // Leave a clear silhouette around each coin, including the full sweep
+    // of the mill blades. Placement is unaffected by which coins were taken.
+    void placeMill(Flight.Ridge r,float target,float z){
+        float x=target,margin=55*z+30;
+        for(int j=0;j<8;j++){
+            int i=r.visibleStart(f.first,x-margin+34);
+            double pickup=r.itemX(i);
+            if(pickup>x+margin){
+                a.mill(x,(float)r.height(x)+6,z);return;
+            }
+            x=(float)pickup-margin-2;
+        }
+    }
+    void surroundings(float left,float right,float zero){
+        Flight.Ridge r=f.terrain;
+        if(!f.classic()){
+            float section=Flight.GATE*10;
+            double next=(floor((left-Flight.START)/section)+1)*section+Flight.START;
+            if(next<=right&&next>Flight.START+1){
+                placeMill(r,(float)next-76,1.25f);
+                a.gate((float)next,(float)r.height(next),(int)((next-Flight.START)/10));
+            }
+            if(f.race&&right>Flight.FINISH*10+Flight.START){
+                float goal=Flight.FINISH*10+(float)Flight.START;a.finishFlag(goal,(float)r.height(goal));
+            }
+        }else{
+            for(int i=max(0,f.gates-1);i<=f.gates+1;i++){
+                float x=(float)r.rim(i)+50;
+                if(x>left-70&&x<right+70)a.beacon(x,(float)r.height(x)+5);
+                x=(float)r.rim(i)-690;
+                if(x>left-70&&x<right+520)placeMill(r,x,.91f);
+            }
+        }
+        float floor=(h-zero+46)/zoom;
+        if(f.classic()){
+            // Keep the land pigment attached to the world. The seam lies
+            // in open water and remains hidden even on a panoramic display.
+            float skySeason=a.season;
+            int index=f.gates;
+            double seam=(r.rim(index)+r.coast(index))*.5;
+            double last=index==0?-1e12:(r.rim(index-1)+r.coast(index-1))*.5;
+            if(left<last){seam=last;index--;}
+            float change=(float)seam;
+            if(right<=change||left>=change){
+                a.season=index+(left>=change?1:0);
+                a.meadow(r,left,right,floor,zoom);
+            }else{
+                a.season=index;
+                a.c.save();a.c.clipRect(left-3,-900,change,floor+5);
+                a.meadow(r,left,change,floor,zoom);a.c.restore();
+                a.season=index+1;
+                a.c.save();a.c.clipRect(change,-900,right+3,floor+5);
+                a.meadow(r,change,right,floor,zoom);a.c.restore();
+            }
+            a.season=skySeason;
+        }else a.meadow(r,left,right,floor,zoom);
+        if(f.classic()){
+            for(int i=max(0,f.gates-1);i<=f.gates+1;i++){
+                float rim=(float)r.rim(i),shore=(float)r.coast(i);
+                if(right>rim&&left<shore)a.water(left,right,rim,shore,floor);
+            }
+            if(f.gates==0&&left<0)a.water(left,right,-2550,0,floor);
+        }
+    }
+    void drawWorld(){
+        float anchor=max(side+61,min(w*.126f,198)),zero=my+cam;
+        boolean sleeping=atRest();
+        if(sleeping){
+            float end=h-bottom-34-(float)f.terrain.height(scene.cx)*zoom;
+            zero+=min(0,end-zero)*Daylight.ease(rest.age/.57);
+        }
+        a.climate(scene.x-Flight.START,f.race?1:0);
+        if(f.classic())a.route(f,scene.x,w);
+        a.sky(w,h,scene.x-Flight.START,0,a.amber);
+        float x=(float)scene.x,y=(float)scene.y;
+        float sx=anchor-zoom*x,left=-sx/zoom,right=(w-sx)/zoom;
+        skyBank.behind(a,f,scene,w,anchor,zero,zoom);
+        a.c.save();a.c.translate(sx,zero);a.c.scale(zoom,zoom);
+        surroundings(left,right,zero);
+        Flight.Ridge r=f.terrain;
+        float fade=sleeping?1-Daylight.ease(rest.age/.34):1;
+        if(fade>0){
+        if(fade<1)a.c.saveLayerAlpha(left,-zero/zoom,right,(h-zero)/zoom,(int)(255*fade));
+        for(int i=r.visibleStart(f.first,left);r.itemX(i)<right+35;i++){
+            int slot=i%r.count;
+            if(r.taken[slot]==i)continue;
+            boolean letter=r.post[slot];
+            if(r.gust[slot])a.gust((float)r.itemX(i),(float)r.iy[slot],anim);
+            else a.stamp((float)r.itemX(i),(float)r.iy[slot],1,letter);
+        }
+        if(f.race)for(int i=0;i<2;i++){
+            Flight other=rivals[i].runner;
+            if(!other.over && other.x>left-45&&other.x<right+45){
+                float ox=(float)other.cx,oy=(float)other.cy;
+                // Project closely spaced opponents onto adjoining lanes so that
+                // the focal player remains visible during starts and passes.
+                float overlap=(float)Flight.bound(1-abs(other.x-f.x)/125,0,1);
+                oy-=overlap*(i==0?52:99);ox+=overlap*(i==0?9:21);
+                oy=max(oy,((float)(top+100)-zero)/zoom);
+                a.critter(ox,oy,.635f,(animal+i+1)%4,(float)toDegrees(atan2(other.vy,other.vx))*.74f,other.onGround?9:40+sn(anim*18)*22,0,other.held);
+                a.dot(ox,oy-36,6,i==0?0xff73e1e8:0xfff1aaca);
+            }
+        }
+        if(tips&&f.free&&!f.onGround&&f.air>.115){
+            float hit=(float)f.forecast(down),hy=(float)r.height(hit);
+            if(hit-x>53&&hit<right){
+                boolean good=r.d>.2;
+                int tint=good?0xff006b65:0xffc34529;
+                a.c.save();a.c.translate(hit,hy);a.c.rotate((float)toDegrees(atan(r.d)));
+                a.line(-27,0,27,0,12,PAPER);a.line(-27,0,27,0,7,tint);
+                a.c.restore();
+                a.dot(hit,hy-60,16,PAPER);a.arrow(hit,hy-60,90,.95f,tint);
+            }
+        }
+        boolean wind=f.wind>0||f.doubled()||f.rush>0;
+        if(trailCount>1 && (!f.onGround||wind||boost>0||f.speed>455)){
+            int n=min(trailCount,wind?65:boost>0?46:f.onGround?10:22);
+            int stride=a.rich?1:2;
+            for(int i=n-1;i>=stride;i-=stride){
+                int k=(trailHead-1-i+tx.length)%tx.length,j=(k+stride)%tx.length;
+                float z=1f-i/(float)n;
+                int hue=f.rush>0?0xff81ffff:f.doubled()?0xffffb52d:wind?(i%7==0?GOLD:0xff70f9e7):boost>0?GOLD:PAPER;
+                if(f.doubled()){
+                    a.line(tx[k],ty[k],tx[j],ty[j],24*z,alpha(RED,.26f*z));
+                    if(i%6==0)a.star(tx[k],ty[k]-sn(i*3+anim*7)*22,3+z*6,alpha(PAPER,z));
+                }
+                if(wind&&i%4==0)a.star(tx[k],ty[k]+sn(i+anim*6)*18,4*z+3,alpha(GOLD,z));
+                a.line(tx[k],ty[k],tx[j],ty[j],(wind?14:boost>0?9:5)*z,alpha(hue,.71f*z));
+                if(boost>0&&i%5==0)a.star(tx[k],ty[k]+sn(i*3)*11,4*z+2,alpha(PAPER,z));
+            }
+        }
+        float ground=(float)f.terrain.height(x),spread=(float)Flight.bound(1-(ground-y)/380,.04,1);
+        a.c.save();a.c.translate(x,ground);a.c.rotate((float)toDegrees(atan(f.terrain.d)));
+        a.oval(0,2,26*spread+4,4,alpha(0xff224339,spread*.38f));a.c.restore();
+        for(int i=0;i<life.length;i++)if(life[i]>0 && py[i]+8<r.height(px[i]))a.star(px[i],py[i],2+life[i]*8,alpha(shades[i],min(1,life[i]*4)));
+        float sz=(float)lens.size(f);
+        float rot=state==READY?5:angle;
+        float ox=(float)scene.cx-x,oy=(y-(float)scene.cy)/sz;
+        boolean diving=down&&!f.onGround;
+        float wing=wingPose;
+        float age=(float)(f.time-lastCloud);
+        skyBank.wake(a,x+ox,y-oy*sz,age,sz);
+        a.opening=beak();
+        a.singing=a.opening>.48f;
+        if(!diving && !f.onGround && age<.38f && f.celebrate)wing+=14*sn(PI*age/.38f);
+        if(!sleeping)a.critter(x+ox,y-oy*sz,sz,animal,rot,wing,squash+(diving?.052f:0),diving);
+        a.singing=false;a.opening=0;
+        if(fade<1)a.c.restore();
+        }
+        a.c.restore();
+        if(fade>0){
+            if(fade<1)a.c.saveLayerAlpha(0,0,w,h,(int)(255*fade));
+            skyBank.near(a,f,scene,w,anchor,zero,zoom);
+            if(fade<1)a.c.restore();
+        }
+        if(f.classic()){
+            if(a.amber>0)a.c.drawColor(alpha(0xffd94f27,a.amber*(1-a.nightMix)*.045f));
+            if(a.nightMix>0)a.c.drawColor(alpha(0xff20265b,a.nightMix*.135f));
+        }
+        if(sleeping){
+            if(fade>0){
+                a.c.saveLayerAlpha(0,0,w,h,(int)(fade*255));
+                drawHud();a.c.restore();
+            }
+            a.nightFront(w,h,rest.sky());
+            Bedtime.land(this,sx+(float)scene.cx*zoom,zero);
+            return;
+        }
+        drawHud();
+        if(state==READY){
+            float cy=my-116;
+            if(f.classic())missionPill(mx,my-172,true);
+            a.pill(mx,cy,lang==3?192:148,42,21,0xdffef8e4);
+            float bx=mx-(lang==3?73:49);
+            a.ring(bx,cy,9+2*sn(anim*4),1.6f,TEAL);a.dot(bx,cy,4,RED);
+            if(f.race)a.label(t("夜航  4.8 km","夜航  4.8 km","Night  4.8 km"),mx,cy-42,19,PAPER);
+            a.label(t("按住出发","按住出發","Hold to launch"),mx+14,cy,20,TEAL);
+        }else if(state==RUN && f.crossing)seaLabel();
+    }
+    static String seconds(int ms){
+        int tail=(ms%1000)/10;
+        return ms/1000+"."+(tail<10?"0":"")+tail+" s";
+    }
+    void drawHud(){
+        float y=top+25;
+
+        String score=Integer.toString(f.score());
+        a.p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        a.p.setTypeface(a.bold);a.p.setTextSize(34);
+        float len=a.p.measureText(score),sx=side+(f.classic()?92:9)+len/2;
+        // Fixed footer keeps the whole ascent and the cloud line clear.
+        float hudY=top+25;
+        y=h-bottom-20;
+        if(f.classic()){
+            double left=Daylight.left(f);
+            a.dial(side+38,h-bottom-32,Daylight.sun(left,f.time),a.nightMix);
+            if(left<=10){
+                a.pill(side+38,h-bottom-16,32,17,8,0xd31d405a);
+                a.label(""+(int)ceil(left),side+38,h-bottom-16,14,PAPER);
+            }
+        }
+        a.pen(0xbd174356,5);a.c.drawText(score,sx,y-(a.p.ascent()+a.p.descent())*.5f+1,a.p);
+        a.label(score,sx,y,34,f.doubled()?0xffffd455:PAPER);
+        float x0=sx+len/2+20;
+        if(f.doubled()){
+            a.pill(x0+14,y,54,31,16,0xffffcb4e);
+            a.label("×2",x0+14,y,21,0xff8e4017);
+            String live=tenths(f.currentDouble);
+            float lx=max(sx,side+(f.classic()?121:35));
+            a.pill(lx,y-31,76,20,10,0x99154552);
+            a.label(live,lx,y-31,16,0xffffe897);
+        }else if(f.chain>0||f.pending){
+            for(int j=0;j<3;j++){
+                a.dot(x0+16*j,y,6.1f,0x88204a59);
+                if(f.chain>j)a.dot(x0+16*j,y,4.4f,GOLD);
+                else if(f.pending&&f.chain==j)a.ring(x0+16*j,y,4.5f,1.7f,PAPER);
+            }
+        }
+        y=hudY;
+        if(f.race){
+            a.line(mx-96,y,mx+96,y,4,0x88fff8df);
+            for(int i=1;i<4;i++)a.dot(mx-96+48*i,y,2.6f,0xbafff8df);
+            for(int i=0;i<2;i++){
+                Flight peer=rivals[i].runner;
+                float pos=mx-96+min(1,peer.meters()/(float)Flight.FINISH)*192;
+                a.dot(pos,y+(i==0?-5:5),5,i==0?0xff73e1e8:0xfff1aaca);
+            }
+            a.star(mx-96+min(1,f.meters()/(float)Flight.FINISH)*192,y,12,GOLD);
+            a.label("#"+place(),mx+132,y,20,PAPER);
+            a.label(max(0,Flight.FINISH-f.meters())+" m",mx-147,y,17,PAPER);
+        }
+        double age=f.time-pointsTime;
+        if(age>=0&&age<.83&&state==RUN){
+            float v=Daylight.ease(age/.085)*(1-Daylight.ease((age-.46)/.37));
+            float yy=h-bottom-21-10*Daylight.ease(age/.83);
+            String gain="+"+lastValue;
+            a.label(gain,mx,yy+1.5f,23,alpha(INK,v));
+            a.label(gain,mx,yy,23,alpha(streakMark?PAPER:0xffffdf75,v));
+            if(!streakMark)a.star(mx,yy-21,8,alpha(PAPER,v));
+        }
+        if(f.stars>0){
+            a.stamp(w-side-125,y,.93f,false);
+            a.pill(w-side-91,y,51,25,12,0x80204450);a.label(""+f.stars,w-side-91,y,18,PAPER);
+        }
+        float x=w-side-28;
+        a.circleButton(x,y,25);
+        if(state==READY)a.arrow(x,y,180,1.25f,INK);
+        else{
+            a.line(x-5,y-8,x-5,y+8,5,INK);a.line(x+5,y-8,x+5,y+8,5,INK);
+        }
+    }
+    String tenths(double value){
+        int tenth=(int)(value*10+1e-7);
+        return tenth/10+"."+tenth%10+" s";
+    }
+    String factor(int rank){return "×"+(10+rank)/10+"."+(10+rank)%10;}
+    void missionPill(float x,float y,boolean large){
+        String task=t("任务","任務","Goals");
+        a.pill(x,y+3,large?202:101,large?39:45,21,0x4016404d);
+        a.pill(x,y,large?202:101,large?39:45,21,0xfffff7df);
+        if(large){
+            a.label(task+"  ·  "+factor(journal.rank)+"   ›",x,y,19,TEAL);
+        }else{
+            a.dot(x-28,y,14,TEAL);a.star(x-28,y,11,GOLD);
+            a.label(task,x+14,y,17,TEAL);
+        }
+    }
+    String missionName(int k){
+        switch(k){
+            case Journal.METRES:return t("飞行距离（米）","飛行距離（米）","Distance in metres");
+            case Journal.STARS:return t("收集星币","收集星幣","Gather coins");
+            case Journal.SLIDES:return t("顺坡滑行","順坡滑行","Clean slides");
+            case Journal.MAIL:return t("收集风之信","收集風之信","Collect wind letters");
+            case Journal.CHAIN:return t("连续顺坡","連續順坡","Linked slides");
+            case Journal.ISLAND:return t("抵达岛屿","抵達島嶼","Reach island");
+            case Journal.CLOUD:return t("触碰云层","觸碰雲層","Touch the clouds");
+            case Journal.SECONDS:return t("连续双倍（秒）","連續雙倍（秒）","Unbroken ×2 in seconds");
+            default:return t("进入双倍状态","進入雙倍狀態","Start a ×2 streak");
+        }
+    }
+    String specialTitle(int n){
+        switch(n){
+            case 0:return t("单局拾取 3 枚谷底风轮","單局拾取 3 枚谷底風輪","Collect 3 jets in one run");
+            case 1:return t("不拿风轮飞抵第 2 岛","不拿風輪飛抵第 2 島","Reach island 2 without a jet");
+            case 2:return t("拿风轮并在同一谷顺坡起飞","拿風輪並在同一谷順坡起飛","Grab a jet during a clean slide");
+            case 3:return t("未开双倍时触云","未開雙倍時觸雲","Touch a cloud outside ×2");
+            case 4:return t("单局过海后再完成 2 次顺坡","單局過海後再完成 2 次順坡","Slide twice after the first sea");
+            default:return t("带着双倍落上新岛","帶著雙倍落上新島","Land on a new island with ×2");
+        }
+    }
+    String roostName(int r){
+        switch(r){
+            case 0:return t("柳篮","柳籃","Willow");case 1:return t("新芽","新芽","Sprout");
+            case 2:return t("苔绒","苔絨","Moss");case 3:return t("杏花","杏花","Blossom");
+            case 4:return t("花簇","花簇","Bouquet");case 5:return t("飘带","飄帶","Ribbon");
+            case 6:return t("星徽","星徽","Star");case 7:return t("晨旗","晨旗","Pennant");
+            case 8:return t("双帆","雙帆","Twin sails");case 9:return t("伴星","伴星","Orbit");
+            default:return t("星冠","星冠","Crown");
+        }
+    }
+    void drawSeals(){
+        a.label(t("经典模式  ·  星章  ","經典模式  ·  星章  ","Classic seals   ")+special.total()+" / 6",mx,my-122,18,TEAL);
+        for(int i=0;i<6;i++){
+            float y=my-82+36*i;
+            boolean hit=(special.mask&(1<<i))!=0;
+            a.pill(mx,y,518,32,13,hit?0xffffe9b8:0x13136469);
+            a.star(mx-228,y,11,hit?RED:0x5a136469);
+            a.label(specialTitle(i),mx-18,y,17,INK);
+            a.label(special.best[i]+" / "+Special.GOALS[i],mx+203,y,16,hit?RED:TEAL);
+        }
+    }
+    void drawGrowth(){
+        int r=previewRank;
+        a.label(t("云巢 ","雲巢 ","Roost ")+r+"   ·   "+roostName(r)+"    "+factor(r),mx,my-119,21,INK);
+        Roost.draw(a,mx,my-34,190,r,anim);
+        for(int i=0;i<6;i++){
+            float u=mx+(i<3?-1:1)*(112+10*sn(i*1.46)),v=my-66+(i%3)*32;
+            a.star(u,v,9,(special.mask&(1<<i))!=0?0xffe59239:0x30136469);
+        }
+        if(r>0)a.arrow(mx-197,my-40,180,1.35f,TEAL);
+        if(r<Journal.COUNT)a.arrow(mx+197,my-40,0,1.35f,TEAL);
+        a.label(r>journal.rank?t("预览  ·  完成每组任务升一级","預覽  ·  完成每組任務升一級","Preview   ·   Finish a set to grow"):
+            r==journal.rank?t("当前云巢","當前雲巢","Current roost"):t("已解锁","已解鎖","Unlocked"),mx,my+46,17,TEAL);
+        a.line(mx-215,my+84,mx+215,my+84,4,0x30136469);
+        for(int i=0;i<=Journal.COUNT;i++){
+            float x=mx+43*(i-5);
+            if(i==r)a.ring(x,my+84,18,2,RED);
+            a.dot(x,my+84,14,i<=journal.rank?TEAL:0xffd9e2cf);
+            a.label(""+i,x,my+84,14,i<=journal.rank?PAPER:INK);
+        }
+    }
+    void drawJournal(){
+        panel(642,434);a.close(mx+278,my-174);
+        int rank=journal.rank;
+        boolean done=rank==Journal.COUNT;
+        for(int i=0;i<3;i++){
+            float x=mx-179+170*i;
+            if(bookTab==i)a.pill(x,my-167,154,40,20,TEAL);
+            a.label(i==0?t("云巢任务","雲巢任務","Goals"):i==1?t("特殊任务","特殊任務","Special"):t("云巢成长","雲巢成長","Growth"),x,my-167,21,bookTab==i?PAPER:TEAL);
+        }
+        if(bookTab==1)drawSeals();
+        else if(bookTab==2)drawGrowth();
+        else{
+        Roost.draw(a,mx-220,my-122,62,rank,anim);
+        a.label(t("经典基础倍率  ","經典基礎倍率  ","Classic multiplier  ")+factor(rank)+(done?t("   全部完成","   全部完成","   Complete"):"   →   "+factor(rank+1)),mx,my-126,18,TEAL);
+        for(int i=0;i<3;i++){
+            float y=my-68+63*i;
+            int best=journal.best[i],target=journal.goal(i);
+            boolean hit=best>=target;
+            a.pill(mx,y,526,55,14,hit?0xffffe8b7:0x10136469);
+            a.dot(mx-230,y,16,hit?RED:0x26136469);
+            a.star(mx-230,y,11,hit?PAPER:0x82136469);
+            a.label(missionName(journal.type(i)),mx-60,y-6,19,INK);
+            a.label(best+" / "+target,mx+181,y-6,19,hit?RED:TEAL);
+            a.line(mx-192,y+15,mx+220,y+15,5,0x2218656a);
+            if(best>0)a.line(mx-192,y+15,mx-192+412f*best/target,y+15,5,hit?RED:TEAL);
+        }
+        String dailyGoal=challenge.type==0?t("不触发双倍到第 2 岛","不觸發雙倍到第 2 島","Island 2 without ×2"):
+            challenge.type==1?t("单岛顺坡","單島順坡","Slides on one island"):t("单岛星币","單島星幣","Coins on one island");
+        String status=challenge.won?t("已达成","已達成","Done"):challenge.failed?t("下局再试","下局再試","Retry"):
+            challenge.progress+" / "+challenge.goal;
+        a.pill(mx,my+108,528,31,14,challenge.won?0xffffe5a7:0xffdceadc);
+        a.label(t("今日挑战","今日挑戰","Daily"),mx-200,my+108,16,TEAL);
+        a.label(dailyGoal,mx-4,my+108,16,INK);
+        a.label(status,mx+202,my+108,16,TEAL);
+        }
+        if(journalParent==HOME)a.button(mx,my+155,222,50,true,t("经典出发","經典出發","Fly Classic"),1);
+        else a.label(t("本局最长双倍   ","本局最長雙倍   ","Longest streak   ")+tenths(f.longest)+"    ·    "+factor(journal.startRank),mx,my+158,19,TEAL);
+    }
+    void drawBook(){
+        panel(642,435);a.close(mx+278,my-174);
+        a.label(t("飞行手记","飛行手記","Flight journal")+"   "+medalCount()+"/6",mx,my-169,28,INK);
+        String[] names={t("拾取星光","拾取星光","Gather stars"),t("收集风之信","收集風之信","Catch letters"),
+                t("连续顺坡","連續順坡","Land in a row"),t("经典里程","經典里程","Classic meters"),
+                t("单局通过航段","單局通過航段","Legs in one run"),t("夜航夺冠","夜航奪冠","Win a night race")};
+        for(int i=0;i<6;i++){
+            float x=mx+(i%2-.5f)*289,y=my-95+i/2*73;
+            int n=value(i);boolean done=n>=goals[i];
+            a.pill(x,y,272,61,17,done?0xffffe3a9:0x16136469);
+            a.dot(x-107,y,17,done?RED:0x26136469);
+            a.star(x-107,y,12,done?PAPER:0x98136469);
+            a.label(names[i],x-14,y-6,16,INK);
+            a.label(min(n,goals[i])+"/"+goals[i],x+85,y-6,15,TEAL);
+            a.line(x-71,y+14,x+105,y+14,5,0x3018656a);
+            if(n>0)a.line(x-71,y+14,x-71+176*min(1,n/(float)goals[i]),y+14,5,done?RED:TEAL);
+        }
+        a.label(t("连续顺坡三次，之后的得分翻倍，失误时结束","連續順坡三次，之後的得分翻倍，失誤時結束","Three smooth landings start ×2. A missed landing ends it."),mx,my+103,17,TEAL);
+        a.label(t("过海时轻点可提前落地，顺坡接上可以保留双倍","過海時輕點可提前落地，順坡接上可以保留雙倍","Tap at sea to land sooner. A smooth arrival keeps ×2."),mx,my+131,16,TEAL);
+        a.label(t("今日夜航  ","今日夜航  ","Night best  ")+(daily==day()&&recordMs!=0?seconds(recordMs):"—"),mx-171,my+171,16,TEAL);
+        a.label(t("最高分  ","最高分  ","Best  ")+maxScore,mx+177,my+171,16,TEAL);
+        a.pill(mx,my+171,174,39,18,0xffd1eadf);
+        a.label(t("经典纪录   ›","經典紀錄   ›","Classic records  ›"),mx,my+171,19,TEAL);
+    }
+    void panel(float width,float height){
+        a.c.drawColor(0x60103240);a.pill(mx,my+7,width,height,37,0x67153b46);
+        a.pill(mx,my,width,height,37,0xfffff7df);
+        a.pen(0x50c49e59,1.6f);a.c.drawRoundRect(mx-width/2+8,my-height/2+8,mx+width/2-8,my+height/2-8,31,31,a.p);
+    }
+    void drawStats(){
+        boolean pause=state==PAUSE;
+        panel(534,405);
+        String str=pause?t("稍作休息","稍作休息","Paused"):f.over?t("日落归巢","日落歸巢","Sundown"):t("飞行记录","飛行紀錄","Flight log");
+        if(f.classic())str+="   ·   "+t("第 "+f.island()+" 岛","第 "+f.island()+" 島","Island "+f.island());
+        if(f.race&&!pause)str=f.over?t("冲线  第 ","衝線  第 ","Finish   #")+place()+t(" 名"," 名",""):t("提前返航","提前返航","Retired");
+        a.label(str,mx,my-154,30,TEAL);
+        a.label(f.race?seconds((int)round(f.time*1000)):f.meters()+" m",mx,my-101,43,INK);
+        a.stamp(mx-182,my-61,.72f,false);a.label(""+f.stars,mx-148,my-61,18,INK);
+        a.stamp(mx-89,my-61,.52f,true);a.label(""+f.letters,mx-54,my-61,18,INK);
+        a.pill(mx+102,my-61,224,27,14,0xffffdfa3);
+        a.label("×2   "+tenths(f.doubleTime)+"   +"+f.scaled(f.extra),mx+102,my-61,16,INK);
+        for(int i=0;i<4;i++){
+            float x=mx+(i-1.5f)*119;
+            a.label(i==0?t("得分","得分","Score"):i==1?t("顺坡滑行","順坡滑行","Smooth"):i==3?t("触云次数","觸雲次數","Touches"):t("最长连击","最長連擊","Best chain"),x,my-25,17,TEAL);
+            a.label(i==0?""+f.score():i==1?""+f.clean:i==3?""+f.clouds:"×"+f.maxChain,x,my+3,25,INK);
+        }
+        if(f.landedArcs>0)a.label(t("完跳 ","完跳 ","Landed ")+f.cloudArcs+"/"+f.landedArcs+"  "+Math.round(100f*f.cloudArcs/f.landedArcs)+"%",mx+173,my+28,14,TEAL);
+        if(f.classic()){
+            a.pill(mx,my+30,194,26,12,0xffd6e9d7);
+            a.label((special.earned!=0?t("新星章","新星章","New seal"):journal.advanced?t("已升级","已升級","Level up"):t("任务","任務","Goals"))+"  "+factor(journal.rank)+"  ›",mx,my+30,16,TEAL);
+        }
+        a.button(mx-105,my+77,192,55,true,pause?t("继续","繼續","Resume"):t("再飞一次","再飛一次","Again"),0);
+        a.button(mx+105,my+77,192,55,false,pause?t("结束本局","結束本局","Finish"):t("返回主页","返回主頁","Home"),0);
+        if(pause){
+            a.label(t("设置","設定","Settings"),mx-97,my+143,19,TEAL);
+            a.label(t("重新开始","重新開始","Restart"),mx+97,my+143,19,TEAL);
+        }else{
+            String rec=f.meters()>prevBest?t("新纪录！","新紀錄！","New record!"):t("最远  ","最遠  ","Best  ")+(f.free?freeBest:best)+" m";
+            if(f.race)rec=recordMs==0?t("未完赛","未完賽","No finish"):t("今日最快  ","今日最快  ","Day best  ")+seconds(recordMs);
+            if(medalCount()>medals)rec+=t("    徽章 +","    徽章 +","    Badges +")+(medalCount()-medals);
+            a.label(rec,mx,my+143,20,(f.race?f.over&&(prevMs==0||recordMs<prevMs):f.meters()>prevBest)?RED:TEAL);
+        }
+    }
+    void drawOptions(){
+        panel(531,464);a.close(mx+227,my-191);a.label(t("设置","設定","Settings"),mx,my-185,29,INK);
+        String on=t("开启","開啟","On"),off=t("关闭","關閉","Off"),auto=t("自动","自動","Auto");
+        for(int i=0;i<9;i++){
+            String key,value;
+            switch(i){
+                case 0:key=t("语言","語言","Language");value=language==0?t("跟随系统","跟隨系統","System"):language==1?"简体中文":language==2?"繁體中文":"English";break;
+                case 1:key=t("画质","畫質","Graphics");value=quality==0?auto:quality==1?t("流畅","流暢","Light"):t("精细","精細","High");break;
+                case 2:key=t("帧率上限","幀率上限","FPS limit");value=limit==0?auto:CAPS[limit]+" FPS";break;
+                case 3:key=t("自由模式落点","自由模式落點","Free flight guide");value=tips?on:off;break;
+                case 4:key=t("游戏音效","遊戲音效","Effects");value=sound?on:off;break;
+                case 8:key=t("镜头缩放","鏡頭縮放","Camera zoom");value=fixedLens?t("固定","固定","Fixed"):t("自然","自然","Natural");break;
+                case 7:key=t("飞行叫声","飛行叫聲","Flight calls");value=voice?on:off;break;
+                case 6:key=t("背景音乐","背景音樂","Music");value=music?on:off;break;
+                default:key=t("触感反馈","觸感回饋","Haptics");value=vibe?on:off;
+            }
+            float y=panelRow(i);
+            a.label(key,mx-125,y,20,INK);a.pill(mx+104,y,213,33,17,0x18136264);
+            a.label(value,mx+91,y,19,TEAL);a.arrow(mx+187,y,0,.75f,TEAL);
+        }
+        a.label("Cloud Hopper   ·   v0.6.30",mx,my+199,16,0xff5a7976);
+    }
+    void drawPets(){
+        panel(642,331);a.close(mx+278,my-125);a.label(t("选择旅伴","選擇旅伴","Choose a friend"),mx,my-112,29,INK);
+        for(int i=0;i<4;i++){
+            float x=petSlot(i),y=my+12;
+            a.pill(x,y,132,164,26,i==animal?0xffffdfa4:0x14136761);
+            a.critter(x+6,y-13+sn(i+anim*3)*3,1.25f,i,-4,7+sn(i+anim*4)*7,0,false);
+            String name=i==0?t("小雀","小雀","Finch"):i==1?t("企鹅","企鵝","Penguin"):i==2?t("花猫","花貓","Calico"):t("飞鼠","飛鼠","Squirrel");
+            a.label(name,x,y+54,20,INK);
+        }
+        a.pill(mx,my+124,226,42,19,0xffd1eadf);
+        a.label(t("当前旅伴叫声  ›","當前旅伴叫聲  ›","Current calls  ›"),mx,my+124,19,TEAL);
+    }
+    void drawMixer(){
+        panel(642,435);a.close(mx+278,my-174);
+        a.critter(mx-136,my-169,.94f,animal,-5,6,0,false);
+        a.label(t("旅伴叫声","旅伴叫聲","Friend's calls"),mx,my-169,28,INK);
+        a.label(voice?t("点左侧试听，右侧开关只对当前旅伴生效","點左側試聽，右側開關只對當前旅伴生效","Tap left to listen. Switches apply to this friend."):
+            t("飞行叫声已在设置中关闭","飛行叫聲已在設定中關閉","Flight calls are off in settings."),mx,my-134,15,TEAL);
+        for(int i=0;i<Calls.PER_PET;i++){
+            float y=my-96+i*53;
+            String label=i==0?t("起跳","起跳","Lift"):i==1?t("高跳","高跳","High jump"):
+                i==2?t("穿云","穿雲","Cloud"):i==3?t("双倍","雙倍","Double"):t("重撞","重撞","Hard landing");
+            boolean on=(mask&(1<<i))!=0;
+            a.pill(mx,y,528,46,18,0x11136469);
+            a.dot(mx-227,y,15,voice?TEAL:0x59264649);
+            a.move(mx-231,y-7);a.l(mx-220,y);a.l(mx-231,y+7);a.wash(PAPER);
+            a.label(label,mx-76,y,19,INK);
+            a.pill(mx+189,y,129,33,16,on?0xff1d7369:0xffd5d5c8);
+            a.dot(mx+(on?235:143),y,12,PAPER);
+            a.label(on?t("开启","開啟","On"):t("关闭","關閉","Off"),mx+(on?175:203),y,16,on?PAPER:INK);
+        }
+        a.label(t("恢复全部叫声","恢復全部叫聲","Restore all calls"),mx,my+168,17,TEAL);
+    }
+}

@@ -1,0 +1,37 @@
+package studio.cloudhopper.game;
+import java.util.Random;
+
+/** The competitors read slopes and occasionally misjudge their dives.
+ * They have no extra acceleration or teleportation. */
+final class Pilot {
+    final Flight runner=new Flight();
+    final Random noise=new Random();
+    final int skill;
+    int wait;
+    boolean dive,committed;
+    Pilot(int level){skill=level;}
+    void reset(long day){
+        runner.reset(day,false,true);wait=0;dive=committed=false;
+        noise.setSeed(day*13+skill);
+    }
+    void step(){
+        Flight f=runner;
+        if(f.over)return;
+        if(--wait<=0){
+            wait=skill==0?32+noise.nextInt(17):25+noise.nextInt(10);
+            if(f.onGround){
+                committed=false;
+                double delay=skill==0?-.018+noise.nextDouble()*.21:-.01+noise.nextDouble()*.18;
+                dive=f.terrain.slope(f.x+f.vx*delay)>.01;
+            }else if(!committed){
+                dive=false;
+                if((skill>0||noise.nextInt(3)==0)&&f.air>.23 && f.vy>-246){
+                    double at=f.forecast(true);
+                    boolean early=noise.nextInt(skill==0?2:5)==0;
+                    if(f.terrain.slope(at)>.31||early)dive=committed=true;
+                }
+            }else dive=true;
+        }
+        f.step(dive);
+    }
+}

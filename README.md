@@ -1,2 +1,54 @@
-# CloudHopper
-云跃 Cloud Hopper · Android 10+ 离线单指飞行游戏 · Java / Canvas
+# 云跃 · Cloud Hopper
+
+Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
+
+[下载 v0.6.30](https://github.com/230i/CloudHopper/releases/tag/v0.6.30) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+
+Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
+
+## 怎么玩
+
+- **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。
+- **自由飞行和夜航**　不受日落限制的练习与 4.8 公里竞速。可在设置中选择镜头与画质。
+- **云巢**　完成任务提升基础倍率。收集谷底风轮和空中的信，挑战特殊星章。
+- **旅伴**　四种动物各有五种动作叫声，可分别试听和开关。
+
+## 从源码运行
+
+使用 Linux 或 WSL、JDK 17、Python 3、Bash、zip、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 目录。
+
+```bash
+bash test.sh
+bash qa/v0628/test-mixer.sh
+```
+
+首次构建可在仓库外创建自己的签名库。按提示设置并妥善保管密码。下次构建沿用同一文件。
+
+```bash
+mkdir -p "$HOME/.android"
+export KEYSTORE="$HOME/.android/cloudhopper-local.p12"
+if [ ! -e "$KEYSTORE" ]; then
+  keytool -genkeypair -storetype PKCS12 -keystore "$KEYSTORE" \
+    -alias cloudhopper -keyalg RSA -keysize 3072 -validity 12000 \
+    -dname "CN=Cloud Hopper Local Build"
+fi
+read -rs -p 'Keystore password: ' KEYPASS
+echo
+export KEYPASS
+bash build.sh
+unset KEYPASS
+```
+
+产物位于 `build/CloudHopper-0.6.30.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+
+## 项目结构
+
+| 目录 | 内容 |
+| --- | --- |
+| src/studio/cloudhopper/game | 飞行物理、镜头、图形、声音与进度 |
+| assets、res | 游戏素材、字体、语言和图标 |
+| tests、qa | 固定步长回放、滑行和日落回归测试、偏好与音频模拟测试 |
+
+## 许可
+
+项目代码采用 [MIT 许可证](LICENSE)。字体、录音与其他媒体文件的使用范围见 [NOTICE.md](NOTICE.md)。

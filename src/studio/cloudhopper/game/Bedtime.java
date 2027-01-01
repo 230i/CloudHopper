@@ -1,0 +1,87 @@
+package studio.cloudhopper.game;
+
+import static java.lang.Math.*;
+import static studio.cloudhopper.game.Art.*;
+import static studio.cloudhopper.game.Nightfall.*;
+
+/** The final hillside and the animal share the camera of the last flight frame. */
+final class Bedtime {
+    static void land(Game g,float x,float zero){
+        Art a=g.a; Nightfall n=g.rest;
+        float start=(float)g.scene.cy;
+        Flight.Ridge r=g.f.terrain;
+        float surface=(float)r.height(g.scene.cx);
+        float slope=(float)atan(r.d);
+        float size=(float)g.lens.size(g.f);
+        float radius=24*size;
+        float target=g.f.onGround?start:surface-radius/(float)cos(slope);
+        float tuck=n.tuck(),q=Daylight.ease(n.age/n.land);
+        float y=zero+g.zoom*(n.y(start,target)+radius*tuck/(float)cos(slope));
+        float angle=g.angle+q*((float)toDegrees(slope)*.65f-g.angle);
+        float scale=size*g.zoom;
+        a.sleeping=n.age>=min(.12,n.land);
+        a.t=g.anim+(float)n.age;
+        a.c.save();a.c.translate(x,zero+surface*g.zoom);
+        a.c.rotate((float)toDegrees(slope));
+        a.oval(0,1,28*scale,5*scale,alpha(0xff091537,q*.54f));
+        a.c.restore();
+        a.critter(x,y,scale,g.animal,angle,g.wingPose*(1-q)+5*q,tuck+(1-q)*g.squash,false);
+        a.sleeping=false;
+        float t=(float)(n.age-n.land);
+        for(int i=0;i<3;i++){
+            float v=(t-.08f-i*.59f)/1.77f;
+            if(v<=0)continue;
+            v%=1;
+            float u=x+22*scale+v*24+6*sn(v*PI*2);
+            a.text("z",u,y-19*scale-70*v,14+v*12,alpha(PAPER,sn(PI*v)*.95f),a.hand);
+        }
+    }
+    static void draw(Game g){
+        if(g.state!=Game.SLEEP)return;
+        Nightfall n=g.rest;Art a=g.a;
+        float k=g.resultScale(),r=n.card(),b=n.actions(),up=n.badge();
+        a.c.save();a.c.translate(g.mx+X*k,g.my);a.c.scale(k,k);
+        if(up>0){
+            a.c.save();a.c.translate(0,18*(1-up));a.c.scale(.88f+.12f*up,.88f+.12f*up);
+            a.star(0,-97,27,alpha(GOLD,up));
+            a.label(g.t("云巢升级","雲巢升級","Roost upgraded"),0,-37,28,alpha(PAPER,up));
+            a.label(g.factor(g.journal.rank),0,14,43,alpha(0xffffd786,up));
+            a.c.restore();
+        }
+        if(r>0){
+            a.c.save();a.c.translate(0,-(1-r)*(g.my/k+128));
+            results(g);a.c.restore();
+        }
+        if(b>0){
+            a.c.save();a.c.translate(0,(1-b)*(g.my/k-115));
+            a.button(-93,151,171,54,true,g.t("再飞一次","再飛一次","Again"),0);
+            a.button(93,151,171,54,false,g.t("返回主页","返回主頁","Home"),0);
+            a.c.restore();
+        }
+        a.c.restore();
+    }
+    private static void results(Game g){
+        Art a=g.a;Flight f=g.f;
+        final int soft=0xffd5e7fa,honey=0xffffd786;
+        String title=g.t("第 "+f.island()+" 岛","第 "+f.island()+" 島","Island "+f.island());
+        a.label(title+"   ·   "+f.meters()+" m",0,-167,20,soft);
+        a.label(""+f.score(),0,-119,52,0x990f1b3e);a.label(""+f.score(),0,-122,52,honey);
+        String best=f.meters()>g.prevBest?g.t("新距离纪录","新距離紀錄","New distance record"):
+            g.t("最远 ","最遠 ","Best ")+g.best+" m";
+        int extra=g.medalCount()-g.medals;
+        if(extra>0)best+=g.t("   徽章 +","   徽章 +","   Badges +")+extra;
+        a.label(best,0,-82,16,soft);
+        a.line(-165,-61,165,-61,1,0x425899cb);
+        for(int i=0;i<3;i++){
+            float x=(i-1)*115;
+            a.label(i==0?g.t("顺坡滑行","順坡滑行","Smooth"):i==1?g.t("最长连击","最長連擊","Best chain"):g.t("触云次数","觸雲次數","Touches"),x,-40,15,soft);
+            a.label(i==0?""+f.clean:i==1?"×"+f.maxChain:""+f.clouds,x,-16,22,PAPER);
+        }
+        a.stamp(-158,15,.57f,false);a.label(""+f.stars,-127,15,16,PAPER);
+        a.stamp(-72,15,.44f,true);a.label(""+f.letters,-42,15,16,PAPER);
+        a.label("×2  "+g.tenths(f.doubleTime)+"   +"+f.scaled(f.extra),84,15,15,honey);
+        a.label(g.t("最长双倍  ","最長雙倍  ","Best streak  ")+g.tenths(f.longest)+"    ·    "+g.t("触云  ","觸雲  ","Cloud jumps  ")+f.cloudArcs+"/"+f.landedArcs,0,42,15,soft);
+        a.pill(0,79,238,35,18,0xff274969);
+        a.label((g.special.earned!=0?g.t("新星章","新星章","New seal"):g.journal.advanced?g.t("已升级","已升級","Level up"):g.t("任务","任務","Goals"))+"   "+g.factor(g.journal.rank)+"    ›",0,79,18,honey);
+    }
+}
