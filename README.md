@@ -6,6 +6,18 @@ Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
+[![云跃主界面，小雀站在晨光里的绿色山坡上](docs/screenshots/home.jpg)](docs/screenshots/README.md)
+
+## 游戏截图
+
+| 连续滑行 · 双倍计分 | 穿过云层 |
+| :---: | :---: |
+| [![花猫从山谷起飞，进入双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![花猫飞上云端](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
+| **跨海飞往薄荷岛** | **夜航竞速** |
+| [![飞向第三座岛，帆船从下方经过](docs/screenshots/islands.jpg)](docs/screenshots/islands.jpg) | [![三位旅伴在月下冲向终点](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
+
+[查看全部 12 张高清截图](docs/screenshots/README.md) · v0.6.30 中文版 · Android 14 测试环境 · 2160 × 1080
+
 ## 怎么玩
 
 - **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。
