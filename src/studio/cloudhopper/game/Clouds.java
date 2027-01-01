@@ -60,7 +60,7 @@ final class Clouds {
         Canvas c=a.c;
         for(int i=0;i<2;i++){
             float opacity=i==0?1-a.nightMix:a.nightMix;
-            if(opacity<=0)continue;
+            if(opacity<.025f)continue;
             brush.setShader(i==0?blue:indigo);brush.setAlpha((int)(strength*46*opacity));
             c.drawRect(0,0,width,390,brush);brush.setShader(null);
         }
@@ -85,18 +85,19 @@ final class Clouds {
                 strength*veil,2);
         brush.setColorFilter(null);
     }
-    void wake(Art a,float x,float y,float age,float scale){
-        if(age<0||age>.73f)return;
-        float t=age/.73f;
-        float opacity=(1-t)*(1-t)*ramp(t*6)*.62f;
-        int n=a.rich?12:6;
+    void wake(Art a,float x,float y,float age,float scale,float depth){
+        if(age<0||age>1.02f)return;
+        float t=min(1,age/(.71f+.31f*depth));
+        float opacity=(1-ramp((t-.19)/.81))*ramp(t*8)*(.33f+.37f*depth);
+        if(opacity<.002f)return;
+        int n=a.rich?10:5;
         for(int j=0;j<n;j++){
             float d=t*(.66f+.34f*Art.sn(j*2.4));
             float u=x+scale*(Art.cs(j*1.7f)*(16+72*d)-d*164-20);
             float v=y+scale*(Art.sn(j*1.7f)*(19+d*72)+d*47);
             float r=(6+4*Art.sn(j*4.1f))*(.75f+t)*scale;
             a.oval(u,v,r*1.6f,r,Art.alpha(0xfff6fcff,opacity*.86f));
-            if((j%3)==0)a.star(u+4,v-11,r*.91f,Art.alpha(0xffffd569,opacity));
+            if((j%3)==0&&depth>.4f)a.star(u+4,v-11,r*.91f,Art.alpha(0xffffd569,opacity));
         }
     }
 }

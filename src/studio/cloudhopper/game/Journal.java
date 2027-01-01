@@ -12,8 +12,8 @@ final class Journal {
         {METRES,6500,CLOUD,2,STARS,95},
         {ISLAND,5,CHAIN,8,SECONDS,15},
         {CLOUD,3,SLIDES,35,STREAKS,4},
-        {METRES,12000,SECONDS,24,MAIL,16},
-        {ISLAND,7,CLOUD,5,SECONDS,28}
+        {METRES,12000,SECONDS,18,MAIL,16},
+        {ISLAND,7,CLOUD,5,SECONDS,21}
     };
     static final int COUNT=ROUTES.length;
     int rank;
@@ -37,7 +37,7 @@ final class Journal {
         switch(type(i)){
             case METRES:return f.meters()-baselineMeters;
             case STARS:return f.stars-baselineStars;
-            case SLIDES:return f.clean-baselineClean;
+            case SLIDES:return f.steered?f.clean-baselineClean:0;
             case MAIL:return f.letters-baselineMail;
             case CHAIN:return advanced?f.chain:f.maxChain;
             case ISLAND:return f.island();

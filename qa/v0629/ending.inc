@@ -44,7 +44,7 @@
     if(g.f.time!=0||g.f.clock!=Flight.DAY)throw new AssertionError("daylight during wake");
     g.simulate(1370);g.simulate(1590);
     if(!g.f.held||Math.abs(g.f.time-.07)>Flight.STEP)throw new AssertionError("wake hold");
-    g.f.stars=15;g.f.clean=3;g.f.travel=11000;
+    g.f.steered=true;g.f.stars=15;g.f.clean=3;g.f.travel=11000;
     g.collectGoals();g.collectGoals();
     if(g.noticeIn!=3||g.notices[0]!=-1||g.notices[1]!=-2||g.notices[2]!=-3||g.journal.rank!=1)throw new AssertionError("simultaneous goals");
     g.pause();g.simulate(4700);
@@ -58,10 +58,10 @@
             g.start(false,false);g.change(Game.RUN);g.f.time=20;
             g.f.onGround=false;g.f.vy=-300;g.f.cleanRelease=true;
             if(!g.speak(false,k))throw new AssertionError("missing call");
-            g.down=true;g.syncVoice();
+            g.down=true;g.syncVoice();if(k==Calls.CLOUD){if(g.fadeStart>=0)throw new AssertionError("early cut");g.f.time+=.17;g.syncVoice();}
             if(g.beak()!=0||g.fadeStart<0)throw new AssertionError("happy dive");
-            g.f.time+=.066;g.syncVoice();
+            g.f.time+=.11;g.syncVoice();
             if(g.voiceStream!=0)throw new AssertionError("late stop");
         }
     }
-    report("PASS 16 dive interruptions, closed mouth and stream stopped within 66ms simulated");
+    report("PASS 16 dive interruptions, closed mouth and stream stopped after short cloud protection and fade");

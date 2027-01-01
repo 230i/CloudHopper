@@ -13,7 +13,9 @@ final class Art {
     final Path path=new Path(), ridgeline=new Path();
     final RectF rect=new RectF();
     final Typeface hand,bold,cn;
-    final Bitmap dawn,night,friends,starcoin;
+    final Bitmap dawn,friends,starcoin;
+    Bitmap night;
+    float calm;
     final BitmapShader grain,feather;
     float t,nightMix,season,sea,amber,stars,ground,cloudTone;
     private final Shader sunset=new LinearGradient(0,0,0,1,
@@ -54,7 +56,14 @@ final class Art {
     }
     boolean rich=true;
 
-    Art(Context ctx,boolean lowRam){
+    static Bitmap nightImage(Context ctx,boolean lowRam){
+        BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=lowRam?2:1;
+        try(InputStream in=ctx.getAssets().open("night.png")){
+            return BitmapFactory.decodeStream(in,null,opts);
+        }catch(Exception e){return null;}
+    }
+    Art(Context ctx,boolean lowRam){this(ctx,lowRam,false);}
+    Art(Context ctx,boolean lowRam,boolean defer){
         for(int i=0;i<air.length;i++){
             int b=air[(i+1)%8];
             paintFront[i]=new LinearGradient(0,0,1,0,new int[]{air[i],mix(air[i],b,.13f),mix(air[i],b,.86f),b},null,Shader.TileMode.CLAMP);
@@ -66,8 +75,7 @@ final class Art {
         sky.inSampleSize=lowRam?2:1;
         try(InputStream in=ctx.getAssets().open("dawn.png")){dawn=BitmapFactory.decodeStream(in,null,sky);}
         catch(Exception e){throw new IllegalStateException(e);}
-        try(InputStream in=ctx.getAssets().open("night.png")){night=BitmapFactory.decodeStream(in,null,sky);}
-        catch(Exception e){throw new IllegalStateException(e);}
+        night=defer?null:nightImage(ctx,lowRam);
         try(InputStream in=ctx.getAssets().open("friends.png")){
             friends=BitmapFactory.decodeStream(in);
             friends.setHasMipMap(true);
@@ -76,14 +84,14 @@ final class Art {
             starcoin=BitmapFactory.decodeStream(in);
             starcoin.setHasMipMap(true);
         } catch(Exception e){throw new IllegalStateException(e);}
-        int[] pix=new int[256*256];
+        int[] pix=new int[128*128];
         Random r=new Random(11525);
         for(int k=0;k<pix.length;k++){
             float a=(float)r.nextGaussian();
             int alpha=(int)min(34,abs(a)*11);
             pix[k]=(alpha<<24)|(a>0?0xfffac7:0x1d514c);
         }
-        Bitmap tooth=Bitmap.createBitmap(pix,256,256,Bitmap.Config.ARGB_8888);
+        Bitmap tooth=Bitmap.createBitmap(pix,128,128,Bitmap.Config.ARGB_8888);
         grain=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
         feather=new BitmapShader(tooth,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
         Matrix fibers=new Matrix();fibers.setScale(.33f,.19f);feather.setLocalMatrix(fibers);
@@ -171,7 +179,7 @@ final class Art {
     final int[] light={0xffffed7c,0xff7189b9,0xffffcd73,0xffea9d58};
     void critter(float x,float y,float size,int i,float deg,float wing,float squeeze,boolean dive){
         c.save();c.translate(x,y);c.rotate(deg);
-        if(sleeping)squeeze=0;
+        if(sleeping)squeeze=0;else squeeze*=i==2?.60f:i==3?.73f:i==1?.76f:.89f;
         c.scale(size*(1+.40f*squeeze),size*(1-squeeze));
         Rect cell=cells[i];
         float k=24f/(base[i]-ay[i]);
@@ -179,12 +187,12 @@ final class Art {
         fill(Color.WHITE);c.drawBitmap(friends,cell,rect,p);
         // Add separate actions without deforming the body atlas.
         if(i==2&&!sleeping){
-            c.save();c.translate(-14,1);c.rotate(dive?-19:sn(t*5)*11+wing*.16f);
+            c.save();c.translate(-14,1);c.rotate(-6+sn(t*4.6f)*6+wing*.54f-squeeze*96);
             move(0,0);q(-6,1,-10,-3);q(-15,-8,-12,-11);
             edge(0xff864025,5.3f);edge(0xffffac48,3.8f);
             line(-12.3f,-10,-12.6f,-8.5f,3.7f,0xfffff2da);c.restore();
         }
-        if(i==3&&!sleeping&&!dive&&wing>36){
+        if(i==3&&!sleeping&&wing>36){
             float span=min(1,(wing-36)/35);
             move(-6,11);q(-16,3-6*span,-22,9-11*span);q(-16,13,-12,16);
             sticker(0xffedb678,0xff8f5535,.86f);
@@ -291,8 +299,11 @@ final class Art {
     }
     void sky(float w,float h,double dist,float lift,float dusk){
         skyRect(w,h,dist,lift);
-        if(nightMix<1){fill(Color.WHITE);c.drawBitmap(dawn,null,rect,p);}
-        if(nightMix>0){fill(alpha(Color.WHITE,nightMix));c.drawBitmap(night,null,rect,p);}
+        if(nightMix<1||night==null){fill(Color.WHITE);c.drawBitmap(dawn,null,rect,p);}
+        if(nightMix>0){
+            if(night!=null){fill(alpha(Color.WHITE,nightMix));c.drawBitmap(night,null,rect,p);}
+            else c.drawColor(alpha(0xff1d2553,.86f*nightMix));
+        }
         if(dayRoute && nightMix<1){
             Shader layer=paintFront[zone];
             drift.setScale(w*.48f,1);drift.postTranslate(front-w*.24f,0);layer.setLocalMatrix(drift);
@@ -304,7 +315,7 @@ final class Art {
             fill(alpha(Color.WHITE,dusk*.74f*(1-nightMix)));p.setShader(sunset);
             c.drawRect(0,0,w,h,p);p.setShader(null);
         }
-        if(nightMix>0&&dayRoute)c.drawColor(alpha(0xff253465,.21f*nightMix));
+        if(nightMix>.02f&&dayRoute)c.drawColor(alpha(0xff253465,.21f*nightMix));
         // One sky stays anchored across a crossing; the low waterline
         // replaces the foot of the hills as the cape drops out of view.
         if(sea>.001f){
@@ -352,7 +363,7 @@ final class Art {
         float bx=w*.677f-(float)((dist*.087+t*2)%(w+180));
         if(bx< -75)bx+=w+180;
         if(nightMix<.96f){
-            float k=1-Daylight.ease(nightMix);
+            float k=(1-Daylight.ease(nightMix))*(1-.48f*calm);
             if(k>.008f)balloon(bx,h*(.455f-.115f*sea)+sn(t*1.2f)*5+lift*.14f,(.395f-sea*.14f)*k);
         }
         if(nightMix>.01f)for(int i=-2;i<3;i++){
@@ -363,18 +374,19 @@ final class Art {
         for(int j=0;j<2;j++){
             float y0=h*(.69f+j*.087f+.32f*sea)+lift*.26f;
             float phase=(float)(dist*(j==0?.075:.154));
+            float wave=dayRoute?sn(season*1.3f+dayOffset*.5f):0;
             int ridge=mix(paintAt(j+1),mix(0xffffefcd,0xff8994d5,nightMix),j==0?.49f:.26f);
             move(-10,h);
             for(int i=-12;i<=w+24;i+=12){
                 float u=i+phase;
-                l(i,y0+sn(u*.012+j*2.6)*23+cs(u*.018-j)*13);
+                l(i,y0+sn(u*.012+j*2.6)*(23+8*wave)+cs(u*.018-j)*(13-6*wave));
             }
-            l(w+20,h);wash(alpha(ridge,(j==0?.49f:.62f)*(1-sea)));
+            l(w+20,h);wash(alpha(ridge,(j==0?.49f:.62f)*(1-sea)*(1-.36f*calm)));
             // Keep little pairs of round trees out of the flight path.
             if(rich&&j==1&&sea<1)for(int i=-1;i<=w/176+1;i++){
                 float x=i*176-(phase%176),u=x+phase;
-                float y=y0+sn(u*.012+j*2.6)*23+cs(u*.018-j)*13;
-                int ink=alpha(ridge,.56f*(1-sea));
+                float y=y0+sn(u*.012+j*2.6)*(23+8*wave)+cs(u*.018-j)*(13-6*wave);
+                int ink=alpha(ridge,.56f*(1-sea)*(1-.64f*calm));
                 oval(x,y-8,7,14+cs(u*.051)*4,ink);oval(x+10,y-5,5,9,ink);
             }
         }

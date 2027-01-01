@@ -148,7 +148,7 @@ public class Playback extends Instrumentation {
             snapshot(1330,"climb");
             if(g.f.clouds!=0||g.f.landedArcs!=2)throw new AssertionError("premature crossing");
             snapshot(1472,"cloud");
-            expect(2,"cloud");
+            if(g.played[Calls.CLOUD]!=0)throw new AssertionError("short skim should not start a second call");
             if(g.f.answers!=1||g.f.cloudAward!=30)throw new AssertionError("reply");
             snapshot(1680,"landing");
             if(g.f.landedArcs!=3||g.f.cloudArcs!=1||g.f.chain!=0)throw new AssertionError("cloud landing");
@@ -163,7 +163,7 @@ public class Playback extends Instrumentation {
             if(!g.f.crossing||g.f.clouds!=1)throw new AssertionError("sea");
             snapshot(6308,"island");
             if(!g.journal.advanced||g.journal.rank<1||g.f.factor!=100||g.prefs.getInt("roost",-1)!=g.journal.rank)throw new AssertionError("no roost");
-            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6109)throw new AssertionError("arrival");
+            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6113)throw new AssertionError("arrival");
             runOnMainSync(()->{g.pause();});
             snapshot(6308,"stats");
             runOnMainSync(()->g.tap(g.mx,g.my+29));

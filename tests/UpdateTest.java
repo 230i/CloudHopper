@@ -15,17 +15,17 @@ public class UpdateTest {
         f.reset(13,false);j.begin(f);f.time=1;f.stars=15;
         check(j.update(f)&&!j.update(f)&&j.best[0]==15,"dedup");
         Journal saved=new Journal();saved.load(j.rank,j.best[0],j.best[1],j.best[2]);
-        f.reset(22,false);saved.begin(f);f.time=3;f.clean=3;f.travel=11000;
+        f.reset(22,false);saved.begin(f);f.time=3;f.steered=true;f.clean=3;f.travel=11000;
         check(saved.update(f)&&saved.rank==1&&f.factor==100&&saved.update(f)&&saved.best[2]==1&&!saved.update(f),"new island progress and idempotence");
         f.reset(21,false);saved.begin(f);f.travel=1000;f.points=500;f.extra=100;
         check(f.factor==110&&f.score()==770,"next score");
         j.load(9,7,5,0);
-        f.reset(25,false);j.begin(f);f.time=51;f.doubleTime=41;f.longest=27.999;
-        check(j.update(f)&&j.rank==9&&j.best[2]==27,"cumulative leak");
-        f.longest=28;check(j.update(f)&&j.rank==10&&f.factor==190,"28 s");
+        f.reset(25,false);j.begin(f);f.time=51;f.doubleTime=41;f.longest=20.999;
+        check(j.update(f)&&j.rank==9&&j.best[2]==20,"cumulative leak");
+        f.longest=21;check(j.update(f)&&j.rank==10&&f.factor==190,"21 s");
         f.reset(27,false);j.begin(f);f.time=1;
         check(f.factor==200&&!j.update(f),"cap");
-        System.out.println("PASS classic only, personal best, restore, 28 s unbroken, next-run score, cap");
+        System.out.println("PASS classic only, personal best, restore, 21 s unbroken, next-run score, cap");
         Set<String> clips=new HashSet<>();
         for(int pet=0;pet<4;pet++)for(int i=0;i<5;i++){
             int clip=Calls.index(pet,i);

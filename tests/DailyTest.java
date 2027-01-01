@@ -46,9 +46,9 @@ public final class DailyTest {
         d.begin(DAY2,false);f.reset(735,false);
         f.clean=1;f.stars=11;d.step(f);
         f.crossing=true;f.stars++;d.step(f);d.step(f);
-        check(!d.won&&d.progress==11,"coastal coins belong to next island");
+        check(!d.won&&d.progress==1,"coastal coins belong to next island");
         f.crossing=false;f.gates++;f.stars++;d.step(f);
-        f.stars=23;f.over=true;d.step(f);
+        f.stars=23;d.step(f);check(!d.won&&!d.slide,"no carry across islands");f.clean++;f.over=true;d.step(f);
         check(d.won&&d.progress==12&&!d.failed,"early and final pickups both count");
         d.begin(DAY2,false);f.reset(735,false);f.stars=16;d.step(f);check(!d.won,"idle win");f.clean=1;d.step(f);
         check(d.won&&d.progress==12,"capped progress");

@@ -1,6 +1,6 @@
 # Android 兼容性回归
 
-本次 v0.6.38 使用 JDK 21、JUnit 4.13.2 和 Robolectric 的 Native Graphics 运行。每个 API 单独启动一个 JVM，测试使用本次 APK 的资源及同一份 Java 源代码。
+本次 v0.6.39 使用 JDK 21、JUnit 4.13.2 和 Robolectric 的 Native Graphics 运行。每个 API 单独启动一个 JVM，测试使用本次 APK 的资源及同一份 Java 源代码。
 
 | 测试环境 | Android API |
 | --- | --- |

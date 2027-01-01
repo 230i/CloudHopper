@@ -7,6 +7,8 @@ final class Daily {
     int day,type,progress,goal;
     boolean won,failed;
     private int section,baseline,previous;
+    int startSlides,prevSlides;
+    boolean slide;
 
     void begin(int day,boolean wonBefore){
         this.day=day;
@@ -16,7 +18,7 @@ final class Daily {
         won=wonBefore;
         failed=false;
         progress=won?goal:0;
-        section=baseline=previous=0;
+        section=baseline=previous=startSlides=prevSlides=0;slide=wonBefore;
     }
 
     void step(Flight f){
@@ -29,12 +31,15 @@ final class Daily {
             // The next coast can yield a coin before the landing tick increments gates.
             // Move the baseline on departure and include any pickup ON this step.
             int current=f.gates+(f.crossing?1:0);
-            if(current!=section){section=current;baseline=previous;}
+            if(current!=section){section=current;baseline=previous;startSlides=prevSlides;}
             previous=type==1?f.clean:f.stars;
-            progress=Math.max(progress,Math.min(goal,previous-baseline));
+            prevSlides=f.clean;
+            slide=f.clean>startSlides;
+            int local=Math.min(goal,previous-baseline);
+            progress=type==2?local:Math.max(progress,local);
         }
         // The sunset step can still contain a valid landing or pickup.
-        if(progress==goal&&(type!=2||f.clean>0))won=true;
+        if(progress==goal&&(type!=2||slide))won=true;
         else if(f.over)failed=true;
     }
 

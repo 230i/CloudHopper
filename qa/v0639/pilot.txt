@@ -1,0 +1,7 @@
+held=0 days31 island2=31 anyClean=5 won=0 rank=0 >=2seals=0 stars=92-106
+held=1 days31 island2=31 anyClean=0 won=0 rank=0 >=2seals=0 stars=123-125
+96 runs lengths 167.44166666659655 198.29999999990181 224.57499999987792 22s=7 28s=2 endsOnGround=38 clouds=707
+sea=522 pendingAtSea=0 hot=93 survive=59 stillHot1s=59 bumped=24 short=188 / 519; low highline=0 / 42720; timer realSecondsUnder10=981.57 rendered=920.26
+reward close/differentMultiplier/less120ms/sameLess85ms [1548, 69, 12, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+free sampled green per unchanged control history [410, 2039] pending [30, 2028] bad [0, 0] points [25, 1878] noPoints [5, 140]
+shores entered hot=93 survived=59 hard=24 ordinary=10

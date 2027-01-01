@@ -17,26 +17,28 @@ final class Pilot {
     final PilotNoise noise=new PilotNoise();
     final int skill;
     int wait;
+    int form;
     boolean dive,committed;
     Pilot(int level){skill=level;}
     void reset(long day){
-        runner.reset(day,false,true);wait=0;dive=committed=false;
+        runner.reset(day,false,true);wait=0;form=(int)Math.floorMod(day*37+skill*2,5L);dive=committed=false;
         noise.setSeed(day*13+skill);
     }
     void step(){
         Flight f=runner;
         if(f.over)return;
         if(--wait<=0){
-            wait=skill==0?32+noise.nextInt(17):25+noise.nextInt(10);
+            int style=f.race?form:0;
+            wait=skill==0?32+noise.nextInt(17)-style*2:25+noise.nextInt(10)+style;
             if(f.onGround){
                 committed=false;
                 double delay=skill==0?-.018+noise.nextDouble()*.21:-.01+noise.nextDouble()*.18;
                 dive=f.terrain.slope(f.x+f.vx*delay)>.01;
             }else if(!committed){
                 dive=false;
-                if((skill>0||noise.nextInt(3)==0)&&f.air>.23 && f.vy>-246){
+                if((skill>0||style>=3||noise.nextInt(3)==0)&&f.air>.23 && f.vy>-246){
                     double at=f.forecast(true);
-                    boolean early=noise.nextInt(skill==0?2:5)==0;
+                    boolean early=noise.nextInt(skill==0?2+style:5-style/2)==0;
                     if(f.terrain.slope(at)>.31||early)dive=committed=true;
                 }
             }else dive=true;

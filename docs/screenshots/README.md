@@ -1,22 +1,19 @@
-# 云跃 · v0.6.38
+# 云跃 v0.6.39 · 飞行图集
 
-[返回项目首页](../../README.md) · Android 14 渲染测试 · 2160 × 1080
+[返回项目首页](../../README.md) · 点击图片查看 2160 × 1080 原图
 
-截图来自自动操控的测试局，成绩和进度仅作展示。
+以下画面由 v0.6.39 在 Android 14 测试环境中渲染。成绩来自自动操控的测试局。
 
-| 云跃 | 飞行图集 |
+| 从云巢出发 | 一路飞到日落 |
 | :---: | :---: |
-| [![主页上的云巢](home.jpg)](home.jpg) | [![山顶等候唤醒](ready.jpg)](ready.jpg) |
-| [![离巢起跳](hop.jpg)](hop.jpg) | [![开始滑行](go.jpg)](go.jpg) |
-| [![沿坡滑行](slide.jpg)](slide.jpg) | [![云巢任务](goals.jpg)](goals.jpg) |
-| [![任务完成提示](notice.jpg)](notice.jpg) | [![双倍计分](combo.jpg)](combo.jpg) |
-| [![触云](clouds.jpg)](clouds.jpg) | [![跨海](islands.jpg)](islands.jpg) |
-| [![暮色](sunset.jpg)](sunset.jpg) | [![日落入眠](sleep.jpg)](sleep.jpg) |
-| [![特殊任务进度](special.jpg)](special.jpg) | [![云巢成长](nest.jpg)](nest.jpg) |
+| [![云巢主页](home.jpg)](home.jpg) | [![选择旅伴](friends.jpg)](friends.jpg) |
+| [![等候唤醒](ready.jpg)](ready.jpg) | [![离巢起跳](hop.jpg)](hop.jpg) |
+| [![滑向第一道坡](go.jpg)](go.jpg) | [![顺坡加速](slide.jpg)](slide.jpg) |
+| [![连续顺坡与双倍计分](combo.jpg)](combo.jpg) | [![飞向下一座岛](islands.jpg)](islands.jpg) |
+| [![过海触云](clouds.jpg)](clouds.jpg) | [![叠加奖励](pair.jpg)](pair.jpg) |
 | [![自由飞行](free.jpg)](free.jpg) | [![夜航竞速](race.jpg)](race.jpg) |
-| [![经典排行榜](board.jpg)](board.jpg) | [![双图标奖励](pair.jpg)](pair.jpg) |
-| [![夜航距离选择](long.jpg)](long.jpg) | [![日落前的滑行](timer.jpg)](timer.jpg) |
-
-### 选择旅伴
-
-[![选择旅伴](friends.jpg)](friends.jpg)
+| [![夜航选程](long.jpg)](long.jpg) | [![任务完成提示](notice.jpg)](notice.jpg) |
+| [![云巢任务](goals.jpg)](goals.jpg) | [![特殊星章](special.jpg)](special.jpg) |
+| [![云巢成长](nest.jpg)](nest.jpg) | [![暮色降临](sunset.jpg)](sunset.jpg) |
+| [![日落前的滑行](timer.jpg)](timer.jpg) | [![入眠与结算](sleep.jpg)](sleep.jpg) |
+| [![经典模式本机前20名](board.jpg)](board.jpg) | [![单局详情](detail.jpg)](detail.jpg) |

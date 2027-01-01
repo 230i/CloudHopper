@@ -25,7 +25,7 @@ public final class SlopeTest {
             if(tick==3598)check(f.doubled()&&f.landingValue==210,"next slide doubled");
         }
         check(f.boostLinks==1&&f.boosts==1&&f.hotCoast&&f.doubled()&&f.island()==2,"jet and coast");
-        check(f.clean==9&&f.chain==7&&f.score()==6109,"reference ledger");
+        check(f.clean==9&&f.chain==7&&f.score()==6113,"reference ledger");
     }
     static void jet(){
         Flight active=new Flight(),reference=new Flight();

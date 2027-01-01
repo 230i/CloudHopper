@@ -93,12 +93,12 @@ public class CompatibilityTest {
         assertEquals(Game.PAUSE,g.state);assertFalse(g.marathon);assertEquals(4800,g.f.finish);
         g.home();g.start(false,false);g.change(Game.RUN);
         g.f.time=1;g.f.chain=3;g.f.points=90;g.reward(Flight.SMOOTH,90);assertFalse(g.awardHot);
-        g.f.points+=100;g.f.extra+=100;g.reward(Flight.LETTER,200);assertTrue(g.awardHot);
-        int first=g.lastValue;
+        g.f.time+=.04;g.f.points+=100;g.f.extra+=100;g.reward(Flight.LETTER,200);assertTrue(g.awardHot);
+        assertEquals("+"+g.f.scaled(90),g.oldText);assertFalse(g.oldHot);g.pHead=19;int first=g.lastValue;
         g.f.points+=20;g.f.extra+=20;g.reward(Flight.GUST,40);
         assertEquals(first+g.lastValue,g.awardSum);assertEquals(Flight.LETTER,g.extraIcon);
         g.pause();prefs.edit().putInt("roost",7).putInt("seal2",1).putInt("card0",2).commit();
-        ResumeRun.restore(g);assertEquals(Game.PAUSE,g.state);assertEquals(7,g.journal.rank);
+        ResumeRun.restore(g);assertEquals(Game.PAUSE,g.state);assertEquals(7,g.journal.rank);assertEquals(19,g.pHead);assertEquals("+"+g.f.scaled(90),g.oldText);
         assertEquals(Flight.LETTER,g.extraIcon);assertTrue(g.special.best[2]>=1);
         g.back();g.pause();assertEquals(7,prefs.getInt("roost",0));g.home();
         prefs.edit().putString("paused.637","broken").commit();
@@ -177,6 +177,35 @@ public class CompatibilityTest {
         g.home();g.openBoard();g.tap(g.mx-100,g.my+166);assertEquals(3,g.boardPage);
         g.tap(g.mx+100,g.my+166);assertEquals(0,g.boardPage);g.back();
         System.out.println("PASS Classic top 20, order, ties, pause, duplicate save, paging and reload");
+        try{
+            byte[] bytes=g.board.exportData();
+            Leaderboard copy=Leaderboard.read(new java.io.ByteArrayInputStream(bytes));
+            assertEquals(20,copy.size);assertEquals(310,copy.rows[0].metres);
+            copy.merge(g.board,prefs);
+            assertArrayEquals(bytes,copy.exportData());
+            bytes[51]^=1;
+            try{Leaderboard.read(new java.io.ByteArrayInputStream(bytes));fail("invalid backup");}
+            catch(java.io.IOException expected){}
+            g.openBoard();g.tap(g.mx,g.my-84);assertEquals(0,g.boardDetail);g.back();
+            assertEquals(Game.BOARD,g.state);g.back();assertEquals(Game.HOME,g.state);
+            int leader=g.board.rows[0].score;
+            g.start(false,false,20270101);g.change(Game.RUN);g.f.time=50;g.f.points=leader+1000;
+            g.pause();g.finish();assertEquals(leader,g.maxScore);assertEquals(20,g.board.size);
+            for(int gap:new int[]{200,249,250,251,300}){
+                g.start(false,true,20270101);g.change(Game.RUN);g.simulate(g.lastSim+gap);
+                assertEquals(24,Math.round(g.f.time*240));assertEquals(Game.RUN,g.state);
+                for(int j=0;j<4;j++)g.simulate(g.lastSim+16);
+                assertEquals((long)Math.floor((gap+64)*.24+1e-7),Math.round(g.f.time*240));
+            }
+            g.start(false,true,20270101);g.change(Game.RUN);g.f.time=44;g.f.over=true;g.finish();
+            g.start(false,true,20270102);g.change(Game.RUN);g.pause();g.home();
+            g.start(false,true,20270101);assertEquals(44000,g.recordMs);
+            g.start(false,false,20270101);g.change(Game.RUN);g.f.time=10;g.f.points=41000;g.f.over=true;g.finish();
+            g.rest.age=.7;slide(0,-50,160);slide(1,-50,160);
+            assertTrue(g.rest.ready());assertEquals(Game.SLEEP,g.state);
+            g.home();
+        }catch(java.io.IOException fail){throw new AssertionError(fail);}
+        System.out.println("PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip");
         Art lite=new Art(host,true);
         assertTrue(lite.dawn.getWidth()<1000 && lite.night.getWidth()<1000);
         assertEquals(g.a.friends.getWidth(),lite.friends.getWidth());

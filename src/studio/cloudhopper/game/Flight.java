@@ -24,7 +24,8 @@ public final class Flight {
     int incomingChain;
     double impactLoss;
     int voicedJump;
-    boolean primed,cleanRelease;
+    boolean primed,cleanRelease,steered,pressed;
+    double trimInput;
     // Drive a brief call from the release that produced a strong climb.
     // Fired once, early, and only while the player is still gliding.
     private void vocalize(){
@@ -102,7 +103,7 @@ public final class Flight {
         freshBank=true;inCloudJump=celebrate=false;
         crossing=false;seaSteps=crossingTick=extra=paidMeters=entries=mailValue=landingValue=0;
         doubleTime=longest=currentDouble=0;
-        factor=100;first=0;finish=FINISH;heldRoll=0;free=endless;race=racing;held=over=false;onGround=true;
+        factor=100;first=0;finish=FINISH;heldRoll=trimInput=0;steered=pressed=false;free=endless;race=racing;held=over=false;onGround=true;
         x=START;y=terrain.height(x);speed=222;vx=speed/hypot(1,terrain.d);vy=vx*terrain.d;
         time=air=lastAir=flatTime=high=travel=peakSpeed=wind=brake=0;clock=DAY;
         jumps=clean=chain=maxChain=gates=bumps=points=stars=letters=streaks=0;
@@ -165,13 +166,27 @@ public final class Flight {
     double forecast(boolean down){
         guide=0;double a=x,b=y,u=vx,v=vy;
         if(onGround)return x;
-        double dt=STEP*4,pressure=held?diveBias:tuck(vy);
-        for(int i=0;i<345;i++){
+        double dt=free?STEP:STEP*4,pressure=held?diveBias:tuck(vy);
+        for(int i=0;i<(free?1380:345);i++){
             double ax=-.021*u, ay=gravity(down,v,pressure,b)-.028*v;
             a+=(u+.5*ax*dt)*dt;b+=(v+.5*ay*dt)*dt;
             u+=ax*dt;v+=ay*dt;
             if(b>=terrain.height(a) && v>terrain.d*u){
                 double back=bound((b-terrain.h)/max(.04,v/u-terrain.d),0,u*dt);
+                if(free){
+                    // The guide uses the same contact bisection as land().
+                    double lo=0,hi=dt;
+                    for(int n=0;n<8;n++){
+                        double mid=(lo+hi)*.5;
+                        if(b-mid*(v-.5*ay*mid)<terrain.height(a-mid*(u-.5*ax*mid)))hi=mid;
+                        else lo=mid;
+                    }
+                    double hit=a-lo*(u-.5*ax*lo),d=terrain.slope(hit),hu=u-ax*lo,hv=v-ay*lo;
+                    double align=(hu+hv*d)/hypot(1,d)/hypot(hu,hv);
+                    guide=validEntry(air+(i+1)*dt,d,hv,align)?2:
+                        (align<.49||d<-.15&&(hv-hu*d)/hypot(1,d)>316?0:1);
+                    return hit;
+                }
                 double slope=terrain.slope(a-back),speedAt=hypot(u,v);
                 double approach=(u+v*slope)/hypot(1,slope)/speedAt;
                 guide=validEntry(air+(i+1)*dt-back/u,slope,v,approach)?2:
@@ -189,7 +204,7 @@ public final class Flight {
         crossing=true;replyAt=-1;primed=false;crossingTick=0;
         if(pending)lifting=pending=false;
         rush=flatTime=brake=air=0;
-        seaTuck=0;seaStart=x;shore=terrain.coast(gates);
+        trimInput=seaTuck=0;seaStart=x;shore=terrain.coast(gates);
         double gap=terrain.height(x)-y;
         // Energy per unit mass relative to the water, including height at release.
         double head=(vx*vx+vy*vy)/(2*G)+max(0,175-y);
@@ -245,8 +260,11 @@ public final class Flight {
             double load=down?1:0;
             seaTuck=bound(seaTuck+dt*(down?1:-1.7),0,2.2);
             double folded=ease((seaTuck-.32)/1.32);
+            // Unfold gradually after an early tap. Carry its reduced lift
+            // into the approach even when the up-current has erased vy.
+            trimInput=bound(trimInput+dt*(down?4.8:-.30*trimInput),0,1);
             ax+=breeze*(current+20-(104+206*ease((vx-490)/295))*load-194*folded*ease((vx-408)/212));
-            double support=max(0,G+2.88*(y+trim)+2.92*vy);
+            double support=max(0,G+2.88*(y+trim-67*trimInput*(1-folded))+2.92*vy);
             double extra=down?(DIVE+diveBias-G):0;
             double catchWind=ease((.39-air)/.39)*ease((y+435)/350);
             ay=G-.028*vy-breeze*support+extra*(1-.819*breeze)-876*catchWind;
@@ -259,7 +277,7 @@ public final class Flight {
             double vFloor=(vy+90)*2.45;
             ay-=lift*ease(eta/.34)*(max(0,ay-G*.56)+max(0,380+vFloor));
             if(eta<.83){
-                double space=11+(.125-.109*folded)*(trim-120);
+                double space=11+(.125-.109*folded)*(trim-120)*(1-.88*trimInput*(1-folded));
                 double budget=2*(-y-space-vy*h)/(h*h);
                 ay=min(ay,max(-3000,budget));
             }
@@ -295,6 +313,7 @@ public final class Flight {
     public void step(boolean down) {
         if(over)return;
         time+=STEP;
+        if(down)pressed=true;else if(pressed)steered=true;
         if(doubled()){
             doubleTime+=STEP;currentDouble+=STEP;longest=max(longest,currentDouble);
         }
@@ -460,8 +479,11 @@ public final class Flight {
             if(hard)good=false;
             // A shallow, forward-facing touchdown may carry a streak,
             // but never gives a free slide or forgives a head-on strike.
-            if(!good&&!hard&&chain>0&&slope>-.085&&along>.64*impact&&into<585&&seaTuck<.9){
-                good=slope>0;
+            if(!good&&!hard&&chain>0&&slope>.082&&along>.676*impact&&into<640){
+                // Provisional coast link. The existing pending/crest guard
+                // still requires leaving this hollow before the crest.
+                good=true;
+                retained+=(impact-retained)*.26*(1-folded)*ease(slope/.18)*ease((.80-incidence)/.20);
             }
         }
         if(hard){brake=.085+.035*hit;wind=0;}
@@ -558,12 +580,14 @@ public final class Flight {
                 if(post[i])continue;
                 double x=ix[i];
                 double y=height(x)-37;
+                int centre=cursor;
                 for(int j=-8;j<=8;j++){
                     double dx=4*j;
                     y=min(y,height(x+dx)-sqrt(37*37-dx*dx));
                 }
                 // High lines reward real flight, while the first valley and jets stay reachable.
-                double lift=!gust[i]&&cursor>=8&&cursor%10==2?66+60*sin(PI*(x-edges[cursor])*1.0/(edges[cursor+1]-edges[cursor])):0;
+                int bank=legacy?cursor:centre;
+                double lift=!gust[i]&&bank>=8&&bank%10==2?66+60*sin(PI*(x-edges[bank])/(edges[bank+1]-edges[bank])):0;
                 iy[i]=y-1.0-lift;
             }
         }
@@ -584,6 +608,8 @@ public final class Flight {
         }
         int generation;
         private boolean valid,classicMap;
+        boolean legacy;
+        void layout(boolean old){if(legacy!=old){legacy=old;valid=false;}}
         private long cachedSeed;
         void prepare(long seed,boolean classic){
             if(!valid||classic!=classicMap||seed!=cachedSeed){
@@ -595,7 +621,8 @@ public final class Flight {
         }
         // Geometry is shared by value, pickup state and cursors are private.
         void copyCourse(Ridge source){
-            if(valid&&!classicMap&&cachedSeed==source.cachedSeed)return;
+            if(valid&&!classicMap&&legacy==source.legacy&&cachedSeed==source.cachedSeed)return;
+            legacy=source.legacy;
             if(source.classicMap||!source.valid)throw new IllegalArgumentException();
             generation++;
             System.arraycopy(source.edges,0,edges,0,N+1);
@@ -638,14 +665,25 @@ public final class Flight {
                     // One long run-in, then a shorter rising lip. Release timing stays live.
                     if(j==WAVES[island]*2-2)width=548+((mix>>>33)%70);
                     if(j==WAVES[island]*2-1)width=424+((mix>>>28)%42);
+                    if(!legacy&&island>0&&j>=3&&j<WAVES[island]*2-2){
+                        // Whole groups of valleys breathe together. Alternate long
+                        // descents, fast pairs and asymmetrical takeoff shoulders.
+                        double phase=2*PI*(j/2)/(3+island%5)+island*1.7;
+                        double group=sin(phase),skew=cos(phase*.5)*(down?1:-1);
+                        double strength=min(1,island*.28);
+                        if(down)level+=strength*13*group;
+                        width=bound(width*(1+strength*(.13*group+.10*skew)),
+                            max(203,abs(level-heights[i])*1.44),497);
+                    }
                     segment(i,width,level);
                 }
                 int end=i;
                 depart[island]=edges[i];
                 cape[island]=edges[i];
                 segment(i++,211,295);
-                segment(i++,1060,295);
-                segment(i++,1060,295);
+                double reach=legacy||island==0?0:128*sin(island*2.45+seed%17);
+                segment(i++,1060+reach,295);
+                segment(i++,1060+reach,295);
                 segment(i++,219,0);
                 shore[island]=edges[i];
                 for(int k=first;k<end;k+=2){

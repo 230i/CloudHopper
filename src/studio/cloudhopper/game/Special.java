@@ -56,6 +56,7 @@ final class Special {
         run[15]=f.island();run[16]=(int)(f.longest+1e-6);run[17]=f.entries;
         boolean dirty=false;
         for(int i=0;i<COUNT;i++){
+            if(!f.steered||((i==0||i==14)&&f.clean==0))continue;
             if(run[i]>best[i]&&best[i]<GOALS[i]){
                 restore(i,run[i]);dirty=true;earned|=mask&(1<<i);
             }

@@ -58,7 +58,7 @@ final class Records {
         for(int i=0;i<KEYS.length;i++){
             int n;
             switch(i){
-                case SCORE:n=f.score();break;
+                case SCORE:if(!f.over)continue;n=f.score();break;
                 case DISTANCE:n=f.meters();break;
                 case STREAK:n=(int)Math.min(Integer.MAX_VALUE,Math.round(f.longest/Flight.STEP));break;
                 case ISLAND:n=f.island();break;
@@ -90,13 +90,14 @@ final class Records {
             String[] text=LABELS[i];
             a.label(g.t(text[0],text[1],text[2]),x-59,y,17,INK);
             a.line(x+9,y-11,x+9,y+11,2,0x28186469);
-            String value=display[i];
+            String value=i==SCORE?(g.maxScore==0?"—":Integer.toString(g.maxScore)):display[i];
             a.p.setTypeface(a.bold);
             a.p.setTextSize(22);
             float width=a.p.measureText(value);
             float size=width>103?22*103/width:22;
             a.label(value,x+68,y,size,best[i]<0?0x86186469:featured?0xff9b4127:TEAL);
         }
+        if(best[SCORE]>g.maxScore)a.label(g.t("旧版历史分  ","舊版歷史分  ","Legacy best  ")+best[SCORE],mx+198,my+168,15,TEAL);
         a.button(mx,my+168,212,46,false,g.t("返回徽章 ‹","返回徽章 ‹","Badges ‹"),0);
     }
 }

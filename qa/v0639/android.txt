@@ -1,0 +1,99 @@
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 29 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 36.208
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 30 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 47.461
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 31 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 62.584
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 32 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 62.055
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 33 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 60.107
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 34 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 42.328
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 35 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 58.792
+
+OK (1 test)
+
+JUnit version 4.13.2
+.Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 36 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 44.696
+
+OK (1 test)
+
+JUnit version 4.13.2
+.01-01 19:57:51.522   358   395 I HWUI    : Using FreeType backend (prop=Auto)
+Invalid ID 0x00000000.
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS award layers, cursor, backups, unfinished scores, 5 stalls, night dates, rest skip
+PASS API 37 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+
+Time: 44.818
+
+OK (1 test)

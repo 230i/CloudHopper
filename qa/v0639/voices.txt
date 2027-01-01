@@ -1,0 +1,43 @@
+PASS classic bests, legacy migration, mode isolation, repeated saves, touch versus completed jump, streak time and reload
+MOCK: selected 0 sample finch1 stream 7
+MOCK: selected 1 sample gentoo1 stream 8
+MOCK: selected 2 sample cat1 stream 9
+MOCK: selected 3 sample glider1 stream 10
+MOCK: PASS 4 preview routes with mock streams
+MOCK: PASS mixer audition, per-pet switch, restore, repeatable map
+MOCK: lift expected cat1 heard request catalt1 stream 19
+MOCK: high expected cat2 heard request cat2 stream 22
+MOCK: streak expected cat4 heard request catalt4 stream 28
+MOCK: PASS roost saved, pause, next factor
+MOCK: PASS muted cloud
+MOCK: impact routing expected cat5 heard request catalt5 stream 45
+MOCK: PASS controls and calls
+MOCK: PASS failed stream retry, cooldown and disabled impact
+MOCK: PASS 4x5 manual previews, 20 saved switches and global mute
+MOCK: PASS pause/quit in all modes, 4 sleepers, frozen background clock, blocked inputs, score saved once, journal/replay/home and race finish
+MOCK: PASS nest wake, sunlight, held dive, simultaneous goals, pause, restart
+MOCK: PASS 16 dive interruptions, closed mouth and stream stopped after short cloud protection and fade
+pet 2 total 7653 hidden 0 nonclean after 1 0 water voice 149 clouds 707 sea 194
+[1599, 1980, 514, 527, 2552]
+[518, 1149, 350, 507, 855]
+[259, 602, 346, 507, 277]
+[0, 3, 121, 1, 0]
+[0, 0, 0, 0, 0]
+pet 0 total 7653 hidden 0 nonclean after 1 247 water voice 156 clouds 707 sea 194
+[1599, 1980, 514, 527, 2552]
+[734, 1247, 378, 527, 1148]
+[491, 667, 349, 279, 399]
+[0, 14, 118, 1, 0]
+[0, 0, 0, 0, 0]
+pet 1 total 7653 hidden 0 nonclean after 1 0 water voice 153 clouds 707 sea 194
+[1599, 1980, 514, 527, 2552]
+[499, 1248, 368, 524, 1168]
+[253, 641, 339, 278, 412]
+[0, 15, 79, 1, 0]
+[0, 0, 0, 0, 0]
+pet 3 total 7653 hidden 0 nonclean after 1 0 water voice 152 clouds 707 sea 194
+[1599, 1980, 514, 527, 2552]
+[505, 1265, 365, 527, 1134]
+[256, 650, 350, 279, 384]
+[0, 15, 134, 3, 0]
+[0, 0, 0, 0, 0]

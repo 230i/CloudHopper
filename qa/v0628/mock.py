@@ -48,7 +48,7 @@ class TestGame implements Flight.Listener {
        records.load(db);
     }
 '''+extract('    final Flight f=', '    final Choreographer')+extract('    SoundPool pool;', '    MediaPlayer musicPlayer;')+extract('    final Lens lens=', '    Game(Activity context)')+extract('    private void setLanguage','    void musicLevel(')+extract('    void savePrefs()', '    void dispose()')+extract('    void change(int next)','    void key(boolean press)')+method('    void key(boolean press)')+extract('    void beginChallenge(', '    @Override protected void onDraw')+'\n}\n'
-(out/'TestGame.java').write_text(src)
+(out/'TestGame.java').write_text(src.replace(method("    void transferBoard(boolean save)"), "    void transferBoard(boolean save){}"))
 records=(root/'qa/v0628/RecordsTest.java').read_text()
 store=records[records.index('    private static final class Store'):records.index('    public static void main')].replace('RecordsTest.class','MockTest.class').replace('if(m.getName().equals("putInt"))','if(m.getName().equals("putBoolean"))return obj;\n                if(m.getName().equals("putInt"))')
 qa=(root/'qa/Playback.java').read_text()

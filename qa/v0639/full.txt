@@ -1,0 +1,167 @@
+First landing t=3.0917 x=2077.02 peak clearance=388.48 clean=0
+ 24 Hz same input: x=26453.366024 y=83.057141 jumps=21
+ 30 Hz same input: x=26453.366024 y=83.057141 jumps=21
+ 60 Hz same input: x=26453.366024 y=83.057141 jumps=21
+ 90 Hz same input: x=26453.366024 y=83.057141 jumps=21
+120 Hz same input: x=26453.366024 y=83.057141 jumps=21
+144 Hz same input: x=26453.366024 y=83.057141 jumps=21
+PASS 3829175 simulation steps, 140 runs
+Tested 337 forecasts, largest opening error 0.000 world units
+PASS 62 deterministic rival replays
+pilot 0  today 70.50s / 26 jumps / 9 clean / 7 post / 77 stamps
+Average 66.04s, clean 13.4, winds 4.2, air 72.9%
+pilot 1  today 60.45s / 27 jumps / 16 clean / 8 post / 66 stamps
+Average 61.16s, clean 16.1, winds 5.6, air 75.7%
+pilot 2  today 89.98s / 30 jumps / 5 clean / 11 post / 93 stamps
+Average 91.18s, clean 5.2, winds 0.5, air 64.0%
+50 courses 0 905.37m, clean 0.00, bumps 0.00, jumps 0.00, air 0.0%, max clearance 0.00
+50 courses 1 806.97m, clean 0.04, bumps 1.60, jumps 3.48, air 9.5%, max clearance 66.49
+50 courses 2 1276.47m, clean 2.14, bumps 5.54, jumps 10.40, air 28.0%, max clearance 405.83
+50 courses 3 1623.00m, clean 2.24, bumps 5.70, jumps 9.74, air 64.9%, max clearance 570.07
+50 courses 4 1294.85m, clean 2.68, bumps 4.92, jumps 12.40, air 22.9%, max clearance 219.11
+PASS crossings=346 withDouble=60 activations=357 broken=353 maxIsle=8 extent_m=1.1..97.4 sea_s=2.56..5.77 linked=131 missed=58
+Double on at 12.958s, score=2047, previous score=1955
+tick=3160 island=1 atSea=false chain=3 score=2087 bonus=21 clock=75.767
+tick=5160 island=1 atSea=false chain=7 score=5119 bonus=1537 clock=75.392
+tick=5900 island=1 atSea=true chain=7 score=5691 bonus=1823 clock=75.351
+tick=6130 island=1 atSea=true chain=7 score=5861 bonus=1908 clock=75.351
+tick=6308 island=2 atSea=false chain=7 score=6113 bonus=2034 clock=77.989
+PASS combo sequence
+80232 positions, 0 centres buried, 0 discs intersect terrain, min vertical rim gap 27.500
+PASS 80232 coins (18678 steep), min edge clearance 27.10, min spacing 30.71, 2047 rolling pickups
+cloud tick=1419 jump=3 grant=30 wake=true vy=-146 lens=0.543
+Cloud entries 553 / 3365 launches (16.43%)
+PASS 96 routes, 553 clouds, 394 bank wakes, 134 x2, 20610 cloud points
+Clouds without earlier call on arc: 250
+PASS 514 replies, 0 zero-step launches
+PASS classic 96 replays: 487 / 7257 complete, 3579 call events, 96 cancelled first calls, late/early dive verified
+360 bottom 0.575/800 lift 0.879/560/37.2° air 1.879 gap 257 x1541 touch 539->472 zoom 0.756 -> 0.750 -
+400 bottom 0.562/861 lift 0.837/605/38.3° air 1.937 gap 292 x1653 touch 581->268 zoom 0.753 -> 0.733 hit
+440 bottom 0.554/914 lift 0.808/641/39.3° air 1.967 gap 320 x1738 touch 615->326 zoom 0.751 -> 0.712 hit
+460 bottom 0.550/941 lift 0.796/659/39.7° air 2.025 gap 333 x1807 touch 632->668 zoom 0.751 -> 0.698 -
+480 bottom 0.550/964 lift 0.787/677/39.8° air 2.129 gap 354 x1910 touch 648->766 zoom 0.750 -> 0.688 entry
+500 bottom 0.546/984 lift 0.779/693/39.9° air 2.267 gap 380 x2033 touch 660->782 zoom 0.751 -> 0.679 entry
+520 bottom 0.546/994 lift 0.775/701/39.9° air 2.342 gap 393 x2101 touch 667->812 zoom 0.751 -> 0.674 entry
+540 bottom 0.546/999 lift 0.775/704/39.9° air 2.367 gap 398 x2124 touch 670->824 zoom 0.751 -> 0.672 entry
+560 bottom 0.546/999 lift 0.775/704/39.9° air 2.363 gap 397 x2120 touch 670->822 zoom 0.751 -> 0.673 entry
+580 bottom 0.546/999 lift 0.775/698/40.0° air 2.321 gap 388 x2077 touch 665->800 zoom 0.751 -> 0.676 entry
+600 bottom 0.546/999 lift 0.779/686/39.9° air 2.208 gap 370 x1980 touch 655->770 zoom 0.750 -> 0.682 entry
+620 bottom 0.546/999 lift 0.783/675/39.9° air 2.113 gap 350 x1894 touch 646->764 zoom 0.750 -> 0.689 entry
+640 bottom 0.546/999 lift 0.787/659/39.8° air 2.025 gap 333 x1806 touch 631->663 zoom 0.750 -> 0.699 -
+680 bottom 0.546/999 lift 0.800/626/38.9° air 1.950 gap 309 x1699 touch 601->285 zoom 0.749 -> 0.721 hit
+710 bottom 0.546/999 lift 0.808/600/38.2° air 1.933 gap 289 x1642 touch 576->269 zoom 0.749 -> 0.734 hit
+750 bottom 0.546/999 lift 0.821/561/37.1° air 1.879 gap 257 x1542 touch 539->464 zoom 0.748 -> 0.739 -
+800 bottom 0.546/999 lift 0.833/508/36.4° air 1.271 gap 218 x1150 touch 495->253 zoom 0.747 -> 0.740 hit
+release 400..700 every 3 ms eligible=53 hit=38
+64 starts island1 length=2112.29m time=24.770s lifts=12.55 air=1.468 eligible=7.77 vx ratio=1.287 downhill=0.205s vx ratio=1.347
+hold(ms)   launch(s)   air(s)   distance(m)   contact
+     300       0.975    1.263        109.15   uphill
+     310       0.958    1.263        110.33   uphill
+     320       0.946    1.263        111.57   uphill
+     330       0.925    1.271        113.64   uphill
+     340       0.912    1.279        115.25   uphill
+     350       0.896    1.308        118.59   ordinary
+     360       0.887    1.854        149.18   ordinary
+     370       0.875    1.888        152.49   uphill
+     380       0.862    1.913        156.20   uphill
+     390       0.854    1.921        158.31   uphill
+     400       0.842    1.929        161.23   uphill
+     410       0.833    1.938        163.08   uphill
+     420       0.825    1.942        164.92   uphill
+     430       0.817    1.950        167.70   uphill
+     440       0.808    1.963        169.71   uphill
+     450       0.800    1.983        173.08   uphill
+     460       0.796    2.008        175.93   ordinary
+     470       0.792    2.042        179.57   ordinary
+     480       0.787    2.100        185.64   ordinary
+     490       0.783    2.154        190.39   ordinary
+     500       0.779    2.238        197.90   ordinary
+     510       0.779    2.283        202.20   ordinary
+     520       0.775    2.325        205.69   ordinary
+     530       0.775    2.354        208.63   ordinary
+     540       0.775    2.363        209.21   ordinary
+     550       0.775    2.363        209.28   ordinary
+     560       0.775    2.358        209.11   ordinary
+     570       0.775    2.354        208.48   ordinary
+     580       0.775    2.329        205.98   ordinary
+     590       0.775    2.300        203.04   ordinary
+     600       0.779    2.229        197.11   ordinary
+     610       0.779    2.179        192.72   ordinary
+     620       0.783    2.129        188.28   ordinary
+     630       0.783    2.071        182.53   ordinary
+     640       0.787    2.038        179.06   ordinary
+     650       0.792    1.992        174.52   uphill
+     660       0.792    1.975        172.28   uphill
+     670       0.796    1.963        170.29   uphill
+     680       0.796    1.954        167.68   uphill
+     690       0.800    1.946        166.01   uphill
+     700       0.804    1.938        163.58   uphill
+     710       0.804    1.938        161.98   uphill
+     720       0.808    1.929        160.31   uphill
+     730       0.812    1.917        157.68   uphill
+     740       0.812    1.913        155.78   uphill
+     750       0.817    1.888        152.45   uphill
+     760       0.821    1.858        149.58   ordinary
+     770       0.821    1.321        119.35   ordinary
+     780       0.825    1.283        115.99   uphill
+     790       0.829    1.271        114.46   uphill
+     800       0.833    1.267        112.53   uphill
+     810       0.837    1.263        111.37   uphill
+     820       0.837    1.263        110.31   uphill
+     830       0.846    1.258        108.78   uphill
+     840       0.846    1.263        107.81   uphill
+     850       0.854    1.258        106.40   uphill
+     860       0.862    1.254        105.46   uphill
+     870       0.871    1.250        104.54   uphill
+     880       0.883    1.242        103.16   uphill
+     890       0.892    1.238        102.24   uphill
+     900       0.904    1.225        100.86   uphill
+     910       0.912    1.221         99.93   uphill
+     920       0.921    1.213         98.98   uphill
+     930       0.933    1.196         97.54   uphill
+     940       0.942    1.188         96.55   uphill
+     950       0.954    1.171         95.01   uphill
+     960       0.962    1.154         93.94   uphill
+PASS Fixed ticks=4541605 samples60=1135364 scale=0.620..0.620 abs_zoom_per_min=0.0000 zoom_peak=0.0000 y130_abs_per_min=1277.05 y130_p95=118 y130_peak=325.00 reverse=0 clamps=0
+PASS Natural ticks=4541605 samples60=1135364 scale=0.543..0.770 abs_zoom_per_min=2.0934 zoom_peak=0.1590 y130_abs_per_min=800.19 y130_p95=77 y130_peak=268.00 reverse=0 clamps=0
+PASS 30 Hz model, 900 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 60 Hz model, 1800 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 90 Hz model, 2700 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 120 Hz model, 3600 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS 144 Hz model, 4320 displayed frames, 7200 ticks, phase clamp <= 0.000 ms
+PASS classic only, personal best, restore, 21 s unbroken, next-run score, cap
+PASS 20 action-specific animal clips
+actions before audio cooldown [1613, 2010, 521, 535, 2568]
+96 days and 1 endurance replay, independent maxima [19371, 293, 76, 26, 23, 8, 18, 51, 12] journal progression 10
+arrivals=528 max step in visual seconds at contact 0.00000000. 60Hz deltas island 0.01258 night 0.00573 mist 0.11610 veil 0.17028
+PASS daylight, bank, landfall and all 30 goals
+PASS daily rotation, mode isolation, repeated saves, arrival, final tick and 16 full runs [8, 15, 16]
+cat events old [1261, 1708, 105, 527, 1488] new [734, 1244, 499, 527, 1156] in 18923.35s
+cat events/min 16.14 -> 13.19; repeats within 5s 395 -> 0; voice occupancy in seconds 3425.58 -> 1831.77; streak skipped 0
+tick=249 kind=cat1 old=true new=true
+tick=1199 kind=cat2 old=true new=true
+tick=1437 kind=cat3 old=true new=true
+tick=2215 kind=cat1 old=true new=true
+tick=3110 kind=cat4 old=true new=true
+tick=3170 kind=cat2 old=false new=false
+tick=4165 kind=cat2 old=true new=true
+tick=5180 kind=cat2 old=true new=false
+PASS repeatable daily terrain, changed palette, 96-run cadence, muted actions
+PASS roost to slope, position, size and tangent at 24–240 Hz
+PASS finch1 [189, 314, 112, 144, 297]
+PASS gentoo1 [189, 314, 112, 144, 297]
+PASS cat1 [189, 314, 112, 144, 297]
+PASS glider1 [189, 314, 112, 144, 297]
+PASS 4 species, 96 days, 5 roles, no overlap: [756, 1256, 448, 576, 1188]
+PASS valley acceleration tick=2480 peak difference=107.6 over 80 ticks
+[96, 1, 95, 94, 96, 43, 25, 35, 26, 46, 96, 92, 62, 7, 5, 96, 7, 56]
+PASS 96 runs. Per-seal qualifying counts [96, 1, 95, 94, 96, 43, 25, 35, 26, 46, 96, 92, 62, 7, 5, 96, 7, 56] confirmed slides from a shore contact 249
+PASS nightfall at 24/30/60/90/120/144 fps. 60Hz peak night weight step at rate 2.14 = 0.0020577312
+PASS 96 complete runs: 707 clouds, 194 at sea, 7823 eligible flights, 96 next cards, 48 phrases
+PASS 31 held vs timed routes and both night distances
+PASS 163 approaches, 14 control patterns including 100 ms taps
+PASS first arc and 101 release times
+PASS 96 full days until sunset
+PASS continuous replays including contact and intervening slopes
+PASS 96 full-day per-arc camera, voice and cloud traces
+PASS momentum at landing and next takeoff

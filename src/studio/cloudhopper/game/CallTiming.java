@@ -29,16 +29,17 @@ final class CallTiming {
     // Personality gates apply before starting a stream. Short climbs can
     // keep their existing high call instead of starting a chopped reply.
     boolean character(Flight f,int pet,int kind){
-        if(kind==Calls.STREAK)return true;
+        if(kind==Calls.STREAK)return f.time-when[kind]>=(pet==2?7.5:pet==1?6:4.5);
         if(kind==Calls.CLOUD){
             double ascent=-f.vy;
-            double required=pet==0?78:pet==1?89:pet==2?103:96;
+            double required=pet==0?96:pet==1?115:pet==2?131:120;
             if(ascent<required)return false;
-            if(f.crossing&&ascent<required+30)return false;
+            if(f.crossing&&(ascent<required+45||f.terrain.coast(f.gates)-f.x<f.vx*.35))return false;
+            if(f.time-f.lastChirp<1.05&&ascent<230)return false;
         }
         if(kind==Calls.LIFT&&f.jumps>1&&!f.cleanRelease&&pet!=0)return false;
         if(kind==Calls.IMPACT&&f.incomingChain<3&&
-            f.impactLoss<(pet==2?870:pet==0?740:pet==1?650:790))return false;
+            f.impactLoss<(pet==2?1010:pet==0?812:pet==1?730:869))return false;
         double gap=pet==2?(kind==Calls.IMPACT?13:7.2):pet==1?6.0:pet==3?5.75:5.2;
         return f.time-when[kind]>=gap;
     }

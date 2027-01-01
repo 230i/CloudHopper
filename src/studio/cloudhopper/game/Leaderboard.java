@@ -1,6 +1,8 @@
 package studio.cloudhopper.game;
 
 import android.content.SharedPreferences;
+import java.io.*;
+import java.util.zip.CRC32;
 import static studio.cloudhopper.game.Art.*;
 
 /** Local, completed Classic runs. Old per-field bests may come from different runs. */
@@ -9,6 +11,7 @@ final class Leaderboard {
     private static final String PREFIX="topClassic.";
     static final class Run {
         final int score,metres,island,pet,date;
+        int slides=-1,clouds=-1,streak=-1,factor=-1,coins=-1,chain=-1;
         Run(int points,int distance,int area,int animal,int day){
             score=points;metres=distance;island=area;pet=animal;date=day;
         }
@@ -33,23 +36,90 @@ final class Leaderboard {
         int n=Math.min(LIMIT,Safe.number(p,PREFIX+"size",0));
         for(int i=0;i<n;i++){
             String k=PREFIX+i+".";
-            add(new Run(Safe.number(p,k+"score",-1),Safe.number(p,k+"m",-1),
-                    Safe.number(p,k+"island",-1),Safe.number(p,k+"pet",-1),Safe.number(p,k+"day",-1)));
+            Run r=new Run(Safe.number(p,k+"score",-1),Safe.number(p,k+"m",-1),
+                    Safe.number(p,k+"island",-1),Safe.number(p,k+"pet",-1),Safe.number(p,k+"day",-1));
+            r.slides=Safe.number(p,k+"slides",-1);r.clouds=Safe.number(p,k+"clouds",-1);
+            r.streak=Safe.number(p,k+"streak",-1);r.factor=Safe.number(p,k+"factor",-1);
+            r.coins=Safe.number(p,k+"coins",-1);r.chain=Safe.number(p,k+"chain",-1);add(r);
         }
     }
     int submit(Flight f,int pet,int date,SharedPreferences p){
         if(!f.over||!f.classic()||f.time<=0)return 0;
-        int rank=add(new Run(f.score(),f.meters(),f.island(),pet,date));
+        Run next=new Run(f.score(),f.meters(),f.island(),pet,date);
+        next.slides=f.clean;next.clouds=f.clouds;next.coins=f.stars;next.chain=f.maxChain;
+        next.streak=(int)Math.round(f.longest*1000);next.factor=f.factor;
+        int rank=add(next);
         if(rank==0)return 0;
+        persist(p,rank-1);
+        return rank;
+    }
+    private void persist(SharedPreferences p,int start){
         SharedPreferences.Editor e=p.edit().putInt(PREFIX+"size",size);
-        for(int i=rank-1;i<size;i++){
+        for(int i=start;i<size;i++){
             String k=PREFIX+i+".";
             Run r=rows[i];
             e.putInt(k+"score",r.score).putInt(k+"m",r.metres).putInt(k+"island",r.island)
-             .putInt(k+"pet",r.pet).putInt(k+"day",r.date);
+             .putInt(k+"pet",r.pet).putInt(k+"day",r.date)
+             .putInt(k+"slides",r.slides).putInt(k+"clouds",r.clouds)
+             .putInt(k+"coins",r.coins).putInt(k+"chain",r.chain)
+             .putInt(k+"streak",r.streak).putInt(k+"factor",r.factor);
         }
         e.apply();
-        return rank;
+    }
+    // A small, versioned local backup. Only score fields are exported.
+    byte[] exportData() throws IOException{
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        DataOutputStream out=new DataOutputStream(bytes);
+        out.writeInt(0x43483101);out.writeInt(size);
+        for(int i=0;i<size;i++){
+            Run r=rows[i];
+            for(int x:new int[]{r.score,r.metres,r.island,r.pet,r.date,r.slides,r.clouds,
+                    r.streak,r.factor,r.coins,r.chain})out.writeInt(x);
+        }
+        CRC32 crc=new CRC32();crc.update(bytes.toByteArray());out.writeLong(crc.getValue());
+        return bytes.toByteArray();
+    }
+    static Leaderboard read(InputStream stream)throws IOException{
+        if(stream==null)throw new IOException();
+        byte[] data=new byte[16+44*LIMIT];int len=0;
+        while(len<data.length){
+            int count=stream.read(data,len,data.length-len);
+            if(count<0)break;
+            if(count==0)throw new IOException();
+            len+=count;
+        }
+        if(stream.read()!=-1||len<16)throw new IOException();
+        DataInputStream in=new DataInputStream(new ByteArrayInputStream(data,0,len));
+        if(in.readInt()!=0x43483101)throw new IOException();
+        int n=in.readInt();
+        if(n<0||n>LIMIT||len!=16+44*n)throw new IOException();
+        CRC32 crc=new CRC32();crc.update(data,0,len-8);
+        Leaderboard result=new Leaderboard();
+        for(int i=0;i<n;i++){
+            Run r=new Run(in.readInt(),in.readInt(),in.readInt(),in.readInt(),in.readInt());
+            r.slides=in.readInt();r.clouds=in.readInt();r.streak=in.readInt();
+            r.factor=in.readInt();r.coins=in.readInt();r.chain=in.readInt();
+            if(result.add(r)!=i+1||r.factor!=-1&&(r.factor<100||r.factor>200)||
+               r.slides< -1||r.clouds< -1||r.streak< -1||r.coins< -1||r.chain< -1)throw new IOException();
+            try{DayRoute.first(r.date);}catch(RuntimeException bad){throw new IOException();}
+        }
+        if(in.readLong()!=crc.getValue())throw new IOException();
+        return result;
+    }
+    private static boolean same(Run a,Run b){
+        return a.score==b.score&&a.metres==b.metres&&a.date==b.date&&a.pet==b.pet&&
+            a.island==b.island&&a.clouds==b.clouds&&a.slides==b.slides&&a.coins==b.coins&&
+            a.chain==b.chain&&a.streak==b.streak&&a.factor==b.factor;
+    }
+    void merge(Leaderboard backup,SharedPreferences p){
+        // Preserve intentional ties, but importing the same file twice is idempotent.
+        for(int i=0;i<backup.size;i++){
+            Run r=backup.rows[i];int copies=1;
+            for(int j=0;j<i;j++)if(same(r,backup.rows[j]))copies++;
+            for(int j=0;j<size;j++)if(same(r,rows[j]))copies--;
+            if(copies>0)add(r);
+        }
+        persist(p,0);
     }
     static void trophy(Art a,float x,float y){
         int rim=0xffa9562d;
@@ -65,6 +135,24 @@ final class Leaderboard {
         Art a=g.a;float x=g.mx,y=g.my;
         g.panel(642,435);a.close(x+278,y-174);
         trophy(a,x-170,y-170);
+        if(g.boardDetail>=0&&g.boardDetail<size){
+            int n=g.boardDetail;Run r=rows[n];
+            a.label("#"+(n+1)+"     "+r.date/10000+" / "+r.date/100%100+" / "+r.date%100,x,y-172,23,INK);
+            a.critter(x-132,y-110,.89f,r.pet,0,9,0,false);
+            a.label(Integer.toString(r.score),x,y-110,38,TEAL);
+            String[] keys={g.t("岛屿","島嶼","Island"),g.t("距离","距離","Distance"),
+                g.t("顺坡","順坡","Slides"),g.t("触云","觸雲","Clouds"),g.t("最长双倍","最長雙倍","Best ×2"),
+                g.t("倍率","倍率","Factor"),g.t("星币","星幣","Coins"),g.t("最长连击","最長連擊","Chain")};
+            int[] values={r.island,r.metres,r.slides,r.clouds,r.streak,r.factor,r.coins,r.chain};
+            for(int i=0;i<8;i++){
+                float u=x+(i%2==0?-137:137),v=y-41+i/2*52;
+                a.pill(u,v,264,44,13,0x15136469);
+                a.label(keys[i],u-62,v,18,INK);
+                String s=values[i]<0?"—":i==4?Game.seconds(r.streak):i==5?"×"+(r.factor/100f):""+values[i]+(i==1?" m":"");
+                a.label(s,u+58,v,20,TEAL);
+            }
+            a.label(g.t("轻点返回","輕點返回","Tap to return"),x,y+169,18,TEAL);return;
+        }
         a.label(g.t("经典 · 本机前 20 名","經典 · 本機前 20 名","Classic · Local top 20"),x,y-170,27,INK);
         a.label(g.t("名次","名次","Rank"),x-247,y-122,16,TEAL);
         a.label(g.t("旅伴","旅伴","Pet"),x-169,y-122,16,TEAL);
@@ -91,10 +179,16 @@ final class Leaderboard {
             a.label(r.date/100%100+"/"+r.date%100,x+245,v,16,TEAL);
             if(active)a.star(x-204,v,8,RED);
         }
+        if(g.boardParent==Game.HOME){
+            a.pill(x-216,y+166,96,42,19,0x19136469);
+            a.pill(x+216,y+166,96,42,19,0x19136469);
+            a.label(g.t("导出","匯出","Export"),x-216,y+166,17,TEAL);
+            a.label(g.t("导入","匯入","Import"),x+216,y+166,17,TEAL);
+        }
         if(size>5){
             a.chip(x-100,y+166,78,42,2);a.chip(x+100,y+166,78,42,2);
             a.label("‹",x-100,y+164,30,TEAL);a.label("›",x+100,y+164,30,TEAL);
             a.label((g.boardPage+1)+" / "+pages(),x,y+166,19,INK);
-        }else a.label(g.t("按得分排名，同分时距离优先","按得分排名，同分時距離優先","Higher score first, then distance"),x,y+169,17,TEAL);
+        }else a.label(g.t("轻点成绩查看详情","輕點成績查看詳情","Tap a score for details"),x,y+169,17,TEAL);
     }
 }

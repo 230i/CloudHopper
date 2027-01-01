@@ -49,7 +49,7 @@ public final class RecordsTest {
         check(db.writes==1&&labels[0].equals("17500")&&labels[1].equals("1250 m"));
         check(labels[2].equals("10.3 s")&&labels[3].equals("3")&&labels[4].equals("19"));
         check(labels[5].equals("6")&&labels[6].equals("3")&&labels[7].equals("52"));
-        f.travel=19100;f.points=20000;f.stars+=1;f.longest=34-1e-10;
+        f.over=true;f.travel=19100;f.points=20000;f.stars+=1;f.longest=34-1e-10;
         r.save(f,db.prefs);r.save(f,db.prefs);
         check(db.writes==2&&db.values.get("classic.coins")==53&&db.values.get("classic.streakTicks")==8160);
         r=new Records();r.load(db.prefs);

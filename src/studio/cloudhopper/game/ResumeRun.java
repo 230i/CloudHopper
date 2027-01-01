@@ -46,7 +46,7 @@ final class ResumeRun {
         if(finish!=Flight.FINISH&&(!g.f.race||finish!=Flight.LONG_FINISH))throw new IOException();
         if(c.in!=null&&g.f.race){
             g.raceLength(finish==Flight.LONG_FINISH);
-            if(g.daily!=g.mapDay){g.daily=g.mapDay;g.recordMs=0;}
+            if(g.daily!=g.mapDay){g.daily=g.mapDay;g.recordMs=Safe.number(g.prefs,g.nightKey()+"."+g.mapDay,0);}
             g.setDistance(finish);
         }
         g.f.heldRoll=c.value(g.f.heldRoll);
@@ -72,14 +72,33 @@ final class ResumeRun {
             g.special.restore(i,Math.max(g.special.best[i],Safe.number(g.prefs,"seal"+i,0)));
         if(g.f.classic()&&Safe.number(g.prefs,"dailyStamp",0)==g.mapDay)g.challenge.begin(g.mapDay,true);
     }
+    private static void extra(Game g,Checkpoint c)throws IOException{
+        g.pHead=c.value(g.pHead);if(g.pHead<0||g.pHead>=g.px.length)throw new IOException();g.oldTime=c.value(g.oldTime);g.oldIcon=c.value(g.oldIcon);
+        g.oldExtra=c.value(g.oldExtra);g.oldHot=c.value(g.oldHot);g.oldSum=c.value(g.oldSum);
+        g.slipTime=c.value(g.slipTime);g.cloudDepth=c.value(g.cloudDepth);
+        g.f.trimInput=c.value(g.f.trimInput);
+        g.f.pressed=c.value(g.f.pressed);g.f.steered=c.value(g.f.steered);
+        g.challenge.slide=c.value(g.challenge.slide);
+        g.challenge.startSlides=c.value(g.challenge.startSlides);
+        g.challenge.prevSlides=c.value(g.challenge.prevSlides);
+        if(c.in!=null){
+            if(g.pHead<0||g.cloudDepth<0||g.f.trimInput<0||g.f.trimInput>1)throw new IOException();
+            g.oldText="+"+g.oldSum;
+        }
+    }
+    static final class Buffer extends ByteArrayOutputStream{
+        Buffer(){super(40960);}
+        long sum(){CRC32 crc=new CRC32();crc.update(buf,0,count);return crc.getValue();}
+        String encode(){return Base64.encodeToString(buf,0,count,Base64.NO_WRAP);}
+    }
     static void save(Game g){
         try{
-            ByteArrayOutputStream bytes=new ByteArrayOutputStream(40960);
+            Buffer bytes=new Buffer();
             DataOutputStream out=new DataOutputStream(bytes);
-            Checkpoint c=new Checkpoint(null,out);transfer(g,c);details(g,c);
-            CRC32 crc=new CRC32();crc.update(bytes.toByteArray());
-            out.writeLong(crc.getValue());
-            g.prefs.edit().putString(KEY,Base64.encodeToString(bytes.toByteArray(),Base64.NO_WRAP)).apply();
+            out.writeInt(-639);out.writeBoolean(g.f.terrain.legacy);
+            Checkpoint c=new Checkpoint(null,out);transfer(g,c);details(g,c);extra(g,c);
+            out.writeLong(bytes.sum());
+            g.prefs.edit().putString(KEY,bytes.encode()).apply();
         }catch(IOException invalid){clear(g.prefs);}
     }
     static void restore(Game g){
@@ -93,12 +112,22 @@ final class ResumeRun {
             DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes));
             if(crc.getValue()!=new DataInputStream(new ByteArrayInputStream(bytes,bytes.length-8,8)).readLong())throw new IOException();
             Checkpoint c=new Checkpoint(in,null);
+            in.mark(8);boolean current=in.readInt()==-639;
+            if(!current)in.reset();
+            g.restoringLegacy=!current||in.readBoolean();
             g.restoring=true;
             try{
                 transfer(g,c);
                 if(in.available()>8)details(g,c);
                 else if(g.f.race)g.setDistance(Flight.FINISH);
-            }finally{g.restoring=false;}
+                if(current)extra(g,c);
+                else if(g.f.classic()){
+                    // Pre-639 runs had no per-island slide baseline.
+                    g.challenge.prevSlides=g.f.clean;
+                    g.challenge.startSlides=g.f.gates==0&&!g.f.crossing?0:g.f.clean;
+                    g.challenge.slide=g.f.clean>g.challenge.startSlides;
+                }
+            }finally{g.restoring=g.restoringLegacy=false;}
             permanent(g);
             if(in.available()!=8)throw new IOException();
             g.lens.setFixed(g.fixedLens,g.f);g.scene.reset(g.f,g.lens);
