@@ -580,21 +580,78 @@ final class Art {
         }
         ring(x,y,8.3f,5,INK);
     }
+    // Glazed quadrant. The horizon continues into the two screen edges.
     void dial(float x,float y,float phase,float night){
-        int sky=mix(0xff348f9c,0xff23375d,night);
-        dot(x,y+2,39,0x50224450);dot(x,y,38,PAPER);dot(x,y,35,sky);
-        for(int i=0;i<=12;i++){
-            double a=PI+i*PI/12.;
-            dot(x+30*cs(a),y+30*sn(a),i%3==0?1.9f:.94f,0xdafff7d6);
+        c.save();c.translate(x,y);
+        int blue=mix(0xff58b5c3,0xff343d73,night);
+        int deep=mix(0xff2a8b98,0xff192d55,night);
+        c.clipRect(0,-75,75,0);
+        dot(0,0,73,0x50123342);dot(0,0,70,PAPER);dot(0,0,67,blue);
+        for(int i=0;i<14;i++){
+            double theta=-i*PI/26;
+            line(8*cs(theta),8*sn(theta),66*cs(theta),66*sn(theta),1.1f,0x35fff7d6);
         }
-        c.save();c.translate(x,y);c.rotate(180*phase);
-        dot(-20,0,14,0x41ffdf73);sun(-20,0,11,0xffffd64a);
-        dot(20,0,8,0xfffff6c1);dot(23,-3,7,sky);
+        dot(0,0,33,deep);ring(0,0,54,1.4f,0x61fff7eb);
+        float dusk=Daylight.ease((phase-.73)/.20);
+        for(int i=1;i<12;i++){
+            double t=-i*PI/24;
+            dot(61*cs(t),61*sn(t),i%3==0?1.8f:1,0xfaffefbd);
+        }
+        double angle=-1.61+phase*1.8;
+        float u=48*cs(angle),v=48*sn(angle);
+        dot(u,v,16,alpha(0xffffe277,.29f*(1-dusk)));
+        if(dusk<1)sun(u,v,13,alpha(0xffffdf69,1-dusk));
+        if(dusk>0){
+            float q=-1.48f+dusk*.36f;
+            float a=47*cs(q),b=47*sn(q);
+            dot(a,b,8,alpha(PAPER,dusk));dot(a+3,b-3,7,alpha(blue,dusk));
+        }
+        move(0,-29);q(10,-20,19,-23);q(29,-19,33,0);l(0,0);wash(0x6834627a);
         c.restore();
-        move(x-34,y+6);q(x-17,y-7,x-2,y+4);q(x+11,y+11,x+33,y+6);
-        q(x+25,y+34,x,y+35);q(x-28,y+33,x-34,y+6);wash(mix(0xff155964,0xff182646,night));
-        line(x-16,y+14,x+13,y+14,2,0xa6fff0ac);
-        line(x-7,y+20,x+6,y+20,1.6f,0x74ffedb5);
+    }
+    void award(float x,float y,int kind,String text,float v,float pop,boolean hot){
+        c.save();c.translate(x,y);c.scale(pop,pop);
+        int ink=alpha(0xff583245,.84f*v),milk=alpha(0xfffff8db,v);
+        int lemon=alpha(hot?0xffffcf4a:0xff92eadf,v);
+        c.rotate(-3);
+        p.setTextSize(28);p.setTypeface(bold);p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSkewX(-.105f);
+        pen(ink,4.3f);c.drawText(text,0,10,p);
+        pen(milk,1.1f);c.drawText(text,0,8.5f,p);
+        fill(hot?alpha(0xffffe07a,v):milk);c.drawText(text,0,8.5f,p);
+        p.setTextSkewX(0);
+        c.translate(0,-26);
+        if(kind==Flight.CLOUD){
+            move(-11,6);b(-22,5,-19,-6,-11,-6);b(-8,-16,6,-15,8,-6);
+            b(20,-9,23,7,11,7);l(-11,6);sticker(milk,ink,2.5f);
+            line(-8,2,9,2,2,lemon);
+        }else if(kind==Flight.LETTER){
+            pill(0,0,30,20,5,ink);pill(0,-1,26,16,3,milk);
+            move(-11,-6);l(0,1);l(11,-6);edge(ink,2);dot(0,1,3,lemon);
+        }else if(kind==Flight.GUST){
+            for(int i=0;i<4;i++){
+                move(0,0);q(-4,-7,4,-15);l(10,-7);l(0,0);sticker(i%2==0?milk:lemon,ink,1.8f);c.rotate(90);
+            }dot(0,0,3,ink);
+        }else{
+            move(-19,-4);q(-3,9,6,-6);l(0,-9);l(17,-13);l(15,4);l(11,0);
+            q(-3,18,-19,-4);sticker(milk,ink,2.6f);
+            star(-11,-7,5,lemon);
+        }
+        star(23,-7,4,lemon);star(-24,5,3,milk);c.restore();
+    }
+    void flare(float x,float y,float scale,float remaining){
+        c.save();c.translate(x,y);c.scale(scale,scale);
+        float phase=1-remaining/1.17f;
+        for(int i=0;i<7;i++){
+            double a=t*2.6+i*2*PI/7;
+            float r=35+sn(a*3+t*3)*3;
+            star(r*cs(a),r*sn(a),3+2*sn(i+5*t),i%2==0?0xffffe277:0xfffff1c1);
+        }
+        if(phase<.45){
+            float k=phase/.45f;
+            ring(0,0,30+47*k,3*(1-k),alpha(GOLD,.75f*(1-k)));
+        }
+        c.restore();
     }
     void sun(float x,float y,float r,int color){
         dot(x,y,r*.6f,color);

@@ -4,8 +4,17 @@ import java.util.Random;
 /** The competitors read slopes and occasionally misjudge their dives.
  * They have no extra acceleration or teleportation. */
 final class Pilot {
-    final Flight runner=new Flight();
-    final Random noise=new Random();
+    final Flight runner=new Flight(true);
+    // Java Random's 48-bit sequence, with an explicit checkpoint position.
+    static final class PilotNoise extends Random {
+        long position;
+        @Override public void setSeed(long seed){position=(seed^0x5deece66dL)&((1L<<48)-1);}
+        @Override protected int next(int bits){
+            position=(position*0x5deece66dL+11)&((1L<<48)-1);
+            return (int)(position>>>(48-bits));
+        }
+    }
+    final PilotNoise noise=new PilotNoise();
     final int skill;
     int wait;
     boolean dive,committed;
@@ -33,5 +42,14 @@ final class Pilot {
             }else dive=true;
         }
         f.step(dive);
+    }
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        wait=c.value(wait);
+        dive=c.value(dive);
+        committed=c.value(committed);
+        noise.position=c.value(noise.position);
+        runner.checkpoint(c);
     }
 }

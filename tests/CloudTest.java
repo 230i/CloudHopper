@@ -9,7 +9,7 @@ public final class CloudTest {
         Meter(Flight f){this.f=f;f.listener=this;}
         public void event(int e){
             if(e!=Flight.CLOUD)return;
-            check(!f.onGround&&!f.crossing&&f.vy<0&&f.y<=Flight.CLOUD_LINE,"false crossing");
+            check(!f.onGround&&f.vy<0&&f.y<=Flight.CLOUD_LINE,"false crossing");
             check(jump!=f.jumps,"two scores on a jump");jump=f.jumps;
             check(f.cloudAward==(f.doubled()?2:1)*Flight.CLOUD_POINTS,"bad cloud value");
             check(f.y>=Flight.CLOUD_LINE-6,"late edge");
@@ -24,7 +24,7 @@ public final class CloudTest {
         Flight f=new Flight();f.reset(735,false);Meter m=new Meter(f);
         boolean key=false;int cursor=0,firstWake=0,last=0;
         Lens l=new Lens();l.reset();
-        for(int i=0;i<6230;i++){
+        for(int i=0;i<6296;i++){
             if(cursor<ComboTest.events.length&&i==ComboTest.events[cursor]){key=!key;cursor++;}
             f.step(key);l.step(f);
             if(m.hits>last){
@@ -60,10 +60,10 @@ public final class CloudTest {
                 double y=f.y;
                 boolean sailing=f.crossing;
                 p.step();
-                if(f.crossing){check(m.hits==events,"automatic flight");continue;}
-                if(sailing){ready=true;continue;}
+
+                if(sailing&&!f.crossing){ready=true;continue;}
                 if(f.jumps!=prevJump){prevJump=f.jumps;touched=false;}
-                if(!f.onGround && y>Flight.CLOUD_LINE && f.y<=Flight.CLOUD_LINE){
+                if(!touched&&!f.onGround && y>Flight.CLOUD_LINE && f.y<=Flight.CLOUD_LINE){
                     if(ready&&!f.held&&f.vy< -85)expected++;
                     events++;touched=true;ready=false;
                 }

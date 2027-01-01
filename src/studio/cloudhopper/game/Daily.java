@@ -37,4 +37,17 @@ final class Daily {
         if(progress==goal)won=true;
         else if(f.over)failed=true;
     }
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        day=c.value(day);
+        type=c.value(type);
+        progress=c.value(progress);
+        goal=c.value(goal);
+        won=c.value(won);
+        failed=c.value(failed);
+        section=c.value(section);
+        baseline=c.value(baseline);
+        previous=c.value(previous);
+    }
 }

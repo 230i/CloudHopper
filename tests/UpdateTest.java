@@ -16,7 +16,7 @@ public class UpdateTest {
         check(j.update(f)&&!j.update(f)&&j.best[0]==8,"dedup");
         Journal saved=new Journal();saved.load(j.rank,j.best[0],j.best[1],j.best[2]);
         f.reset(22,false);saved.begin(f);f.time=3;f.clean=2;f.travel=5000;
-        check(saved.update(f)&&saved.rank==1&&f.factor==100&&!saved.update(f),"split goals");
+        check(saved.update(f)&&saved.rank==1&&f.factor==100&&saved.update(f)&&saved.best[2]==1&&!saved.update(f),"new island progress and idempotence");
         f.reset(21,false);saved.begin(f);f.travel=1000;f.points=500;f.extra=100;
         check(f.factor==110&&f.score()==770,"next score");
         j.load(9,7,5,0);
@@ -38,7 +38,7 @@ public class UpdateTest {
         Journal jo=new Journal();
         for(int trial=0;trial<=96;trial++){
             // Additional control replay for the final unbroken-streak objective.
-            int seed=trial<96?trial:357;
+            int seed=trial<96?trial:753;
             Pilot p=new Pilot(seed%2);p.reset(seed);Flight r=p.runner;r.reset(seed,false);jo.begin(r);
             r.listener=(e)->{
                 if(e==Flight.CHIRP)actions[Calls.launch(r)]++;

@@ -28,11 +28,11 @@ final class Records {
     void load(SharedPreferences p){
         active=null;
         for(int i=0;i<KEYS.length;i++){
-            int n=Math.max(-1,p.getInt(KEYS[i],-1));
+            int n=Math.max(-1,Safe.number(p,KEYS[i],-1));
             // Legacy stars, chain and areas combine modes. Only these two
             // previous highs belonged exclusively to Classic.
             if(i==SCORE||i==DISTANCE){
-                int legacy=p.getInt(i==SCORE?"score":"best",0);
+                int legacy=Safe.number(p,i==SCORE?"score":"best",0);
                 if(legacy>n && legacy>0)n=legacy;
             }
             set(i,n);

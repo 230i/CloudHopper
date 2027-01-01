@@ -16,17 +16,20 @@ import java.util.*;
 import static java.lang.Math.*;
 class TestGame implements Flight.Listener {
     static int GOLD,PAPER;
+    static float sn(double n){return (float)Math.sin(n);}
+    static class ResumeRun{static void save(TestGame g){}static void clear(SharedPreferences p){}}
     static final class Art{boolean rich=true;int dayOffset;}
     static final class SystemClock {static long uptimeMillis(){return 0;}}
     static class SoundPool{
         int played=0; int last=-1;boolean fail;
         int play(int id,float l,float r,int pr,int loop,float rate){
-            if(l!=r || l<0 || l>1 || loop!=0 || rate!=1)throw new AssertionError();
+            if(l!=r || l<0 || l>1 || loop!=0 || !(rate>=.90f&&rate<=1.12f))throw new AssertionError();
             if(fail)return 0;
             last=id;
             return ++played;
         }
         void stop(int i){}
+        void setVolume(int stream,float a,float b){if(a!=b||a<0||a>1)throw new AssertionError();}
     }
     static class HapticFeedbackConstants{static int CLOCK_TICK,VIRTUAL_KEY;}
     void performHapticFeedback(int x){}
@@ -70,7 +73,7 @@ class MockTest {
         g.state=TestGame.HOME;
 '''+q('            snapshot(0,"home")','            // SoundPool')+q('            for(int n=0;n<4;n++){','            runOnMainSync(()->{g.stopVoice();g.journal.load')+'''
     g.start(false,false);
-    g.f.launchUp=670;
+    g.f.launchUp=670;g.f.cleanRelease=true;
     g.loaded[Calls.index(2,Calls.LIFT)]=false;
     if(g.speak(false,Calls.LIFT)||!g.waitingCall||g.lastVoice>=0)throw new AssertionError("unloaded sample counted");
     g.loaded[Calls.index(2,Calls.LIFT)]=true;
@@ -104,4 +107,4 @@ class MockTest {
     }
 }
 '''
-(out/'MockTest.java').write_text(test.replace('20 distinct clips loaded, 4 previews','4 preview routes with mock streams').replace('Game.', 'TestGame.').replace('TestTestGame.','TestGame.'))
+(out/'MockTest.java').write_text(test.replace('48 distinct clips loaded, 4 previews','4 preview routes with mock streams').replace('Game.', 'TestGame.').replace('TestTestGame.','TestGame.'))

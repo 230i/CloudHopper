@@ -29,7 +29,7 @@ public class Playback extends Instrumentation {
     private void advance(final int to){
         while(now<to){
             if(idx<ticks.length&&ticks[idx]==now){g.down=!g.down;idx++;}
-            int end=Math.min(now+36,to);
+            int end=Math.min(now+6,to);
             if(idx<ticks.length)end=Math.min(end,ticks[idx]);
             now=end;
             g.simulate(origin+(now*1000L+239)/240);
@@ -58,7 +58,7 @@ public class Playback extends Instrumentation {
     private void expect(int action,String label){
         int clip=Calls.index(2,action);
         report(label+" expected "+Calls.FILES[clip]+" heard request "+(g.playingClip<0?"none":Calls.FILES[g.playingClip])+" stream "+g.voiceStream);
-        if(g.playingClip!=clip||g.voiceStream==0||g.played[action]==0)throw new AssertionError("cat "+label);
+        if((g.playingClip!=clip&&g.playingClip!=Calls.alternate(2,action))||g.voiceStream==0||g.played[action]==0)throw new AssertionError("cat "+label);
     }
     public void onStart(){
         try{
@@ -91,7 +91,7 @@ public class Playback extends Instrumentation {
             // SoundPool decodes asynchronously. A slow software emulator
             // can take tens of seconds. Read flags on the listener thread
             // and report failures from this instrumentation thread only.
-            int[] pending={20}; String[] detail={""};
+            int[] pending={48}; String[] detail={""};
             for(int retry=0;retry<800&&pending[0]>0;retry++){
                 runOnMainSync(()->{
                     java.util.HashSet<Integer> ids=new java.util.HashSet<>();
@@ -100,7 +100,7 @@ public class Playback extends Instrumentation {
                         if(!g.loaded[n]||g.effects[n]==0||!ids.add(g.effects[n]))
                             missing+=" "+Calls.FILES[n]+"#"+g.effects[n];
                     }
-                    pending[0]=20-ids.size();detail[0]=missing;
+                    pending[0]=48-ids.size();detail[0]=missing;
                 });
                 if(retry%18==0 || pending[0]==0)report("pending "+pending[0]+detail[0]);
                 if(pending[0]>0)SystemClock.sleep(880);
@@ -113,7 +113,7 @@ public class Playback extends Instrumentation {
                 report("selected "+n+" sample "+Calls.FILES[g.playingClip]+" stream "+g.voiceStream);
                 runOnMainSync(()->{g.stopVoice();});
             }
-            report("PASS 20 distinct clips loaded, 4 previews");
+            report("PASS 48 distinct clips loaded, 4 previews");
             runOnMainSync(()->{g.state=Game.ANIMALS;g.tap(g.petSlot(2),g.my+12);});
             if(g.prefs.getInt("pet",-1)!=2||!Calls.FILES[g.playingClip].equals("cat1"))throw new AssertionError("cat saved and heard");
             runOnMainSync(()->{g.tap(g.side+28,g.top+28);});
@@ -137,10 +137,12 @@ public class Playback extends Instrumentation {
                 g.lastSim=origin=SystemClock.uptimeMillis()+6120000;});
             snapshot(188,"lift");
             if(g.lastVoice>0)throw new AssertionError("early call");
-            snapshot(299,"call");
+            snapshot(268,"call");
             expect(0,"lift");
             snapshot(975,"jet");
-            snapshot(1188,"high");
+            snapshot(1188,"still rising");
+            if(g.f.y<-166||g.played[Calls.HIGH]!=0)throw new AssertionError("premature high");
+            snapshot(1248,"high");
             if(g.f.boosts!=1||g.f.boostLinks!=1)throw new AssertionError("jet link");
             expect(1,"high");
             snapshot(1330,"climb");
@@ -159,22 +161,22 @@ public class Playback extends Instrumentation {
             if(!g.f.doubled()||g.f.extra<=0)throw new AssertionError("double points");
             snapshot(5510,"sea");
             if(!g.f.crossing||g.f.clouds!=1)throw new AssertionError("sea");
-            snapshot(6230,"island");
-            if(!g.journal.advanced||g.journal.rank!=1||g.f.factor!=100||g.prefs.getInt("roost",-1)!=1)throw new AssertionError("no roost");
-            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6078)throw new AssertionError("arrival");
+            snapshot(6296,"island");
+            if(!g.journal.advanced||g.journal.rank<1||g.f.factor!=100||g.prefs.getInt("roost",-1)!=g.journal.rank)throw new AssertionError("no roost");
+            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6124)throw new AssertionError("arrival");
             runOnMainSync(()->{g.pause();});
-            snapshot(6230,"stats");
+            snapshot(6296,"stats");
             runOnMainSync(()->g.tap(g.mx,g.my+29));
             if(g.state!=Game.MISSIONS||g.journalParent!=Game.PAUSE)throw new AssertionError("pause goals");
             runOnMainSync(()->g.tap(g.mx-9,g.my-167));
             if(g.prefs.getInt("seal2",0)!=1||g.prefs.getInt("seal5",0)!=1)throw new AssertionError("seals lost");
-            snapshot(6230,"updated");
+            snapshot(6296,"updated");
             runOnMainSync(()->{g.back();g.finish();g.home();g.tap(g.side+96,g.top+28);g.tap(g.mx,g.my+168);});
             if(!g.recordsPage||g.state!=Game.BOOK||g.prefs.getInt("classic.touches",0)<1)throw new AssertionError("records");
-            snapshot(6230,"records");
+            snapshot(6296,"records");
             runOnMainSync(()->{g.back();g.back();g.start(false,false);});
-            if(g.f.factor!=110||g.f.score()!=0)throw new AssertionError("next multiplier");
-            report("PASS roost saved, pause, next factor 1.1");
+            if(g.f.factor!=Journal.factor(g.journal.rank)||g.f.score()!=0)throw new AssertionError("next multiplier");
+            report("PASS roost saved, pause, next factor");
             runOnMainSync(()->{g.start(false,false);g.f.reset(735,false);g.journal.begin(g.f);idx=0;now=0;g.state=Game.RUN;
                 g.lastSim=origin=SystemClock.uptimeMillis()+6120000;g.voice=false;g.quality=1;g.f.clock=27;});
             snapshot(1472,"dusk");

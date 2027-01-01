@@ -87,7 +87,7 @@ final class Lens {
         double t=min(.63,up/Flight.G);
         // Start settling on descent, before a steep dive reaches the valley.
         double peak=-f.cy+up*t-.5*Flight.G*t*t-.115*max(0,f.vy);
-        double goal=positive(79+peak*scale-rest());
+        double goal=positive(74+peak*scale-rest());
         double k=5.25+.95*Flight.bound(f.vy/1100,0,1);
         double acceleration=(goal-pan)*k*k-2*k*panRate;
         panRate=Flight.bound(panRate+Flight.bound(acceleration,-2860,2860)*dt,-325,325);
@@ -97,4 +97,17 @@ final class Lens {
         constrain(f);
     }
     double size(Flight f){return 1.0;}
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        scale=c.value(scale);
+        origin=c.value(origin);
+        scaleRate=c.value(scaleRate);
+        hold=c.value(hold);
+        limit=c.value(limit);
+        pan=c.value(pan);
+        panRate=c.value(panRate);
+        previousX=c.value(previousX);
+        fixed=c.value(fixed);
+    }
 }

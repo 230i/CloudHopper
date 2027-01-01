@@ -63,4 +63,25 @@ final class Special {
         return dirty;
     }
     int total(){return Integer.bitCount(mask);}
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        c.array(best);
+        c.array(run);
+        mask=c.value(mask);
+        earned=c.value(earned);
+        island=c.value(island);
+        stars=c.value(stars);
+        letters=c.value(letters);
+        boosts=c.value(boosts);
+        clouds=c.value(clouds);
+        clean=c.value(clean);
+        gates=c.value(gates);
+        mailHere=c.value(mailHere);
+        slidesHere=c.value(slidesHere);
+        hotLandings=c.value(hotLandings);
+        jet=c.value(jet);
+        letter=c.value(letter);
+        cloud=c.value(cloud);
+    }
 }

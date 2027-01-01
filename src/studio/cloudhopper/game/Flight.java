@@ -24,13 +24,16 @@ public final class Flight {
     int incomingChain;
     double impactLoss;
     int voicedJump;
-    boolean primed;
+    boolean primed,cleanRelease;
     // Drive a brief call from the release that produced a strong climb.
     // Fired once, early, and only while the player is still gliding.
     private void vocalize(){
         if(!primed||air<callAt)return;
+        // Wait for real altitude, not a steep launch that the player cuts short.
+        if(launchUp>=685 && y>-166 && vy<-285)return;
         primed=false;
-        if(held||vy>=-335||time-lastChirp<1.76||time-lastAnswer<1.8||terrain.h-y<18)return;
+        if(held||vy>=-230||time-lastChirp<1.76||time-lastAnswer<1.8||terrain.h-y<14)return;
+        if(launchUp>=685 && y>-166)return;
         // A comparable second launch belongs to the same gesture.
         // Leave a gap unless the new ascent is markedly stronger.
         if(jumps==voicedJump+1 && time-lastChirp<3.35 && launchUp<voicedUp+95)return;
@@ -74,16 +77,25 @@ public final class Flight {
         cx=x+BODY*sin(tilt);cy=y-BODY*cos(tilt);
     }
     int first;
-    public Flight() {reset(901,true);}
+    public Flight() {this(false);}
+    Flight(boolean lazy){if(!lazy)reset(901,true);}
+    int eligibleArcs;
+    boolean eligible;
+    private void countArc(){
+        if(!eligible && (air+1e-9>=MIN_ARC||inCloudJump)){
+            eligible=true;eligibleArcs++;
+        }
+    }
     public void reset(long seed,boolean endless){reset(seed,endless,false);}
     public void reset(long seed,boolean endless,boolean racing){
-        if(endless||racing)terrain.make(seed);else terrain.archipelago(seed);
+        terrain.prepare(seed,!endless&&!racing);
+        eligibleArcs=0;eligible=false;
         clouds=cloudAward=cloudRuns=landedArcs=cloudArcs=0;
         lifting=pending=boostedSlide=cleanCoast=hotCoast=soloCloud=false;
         boosts=links=boostLinks=0;
         rush=spent=recovered=slideAt=valley=crest=0;pace=222;
         incomingChain=0;impactLoss=0;
-        chirps=voiceKind=answers=0;voicedJump=-5;voicedUp=0;lastAnswer=lastChirp=-10;callAt=0;replyAt=-1;launchUp=diveBias=0;primed=false;
+        chirps=voiceKind=answers=0;voicedJump=-5;voicedUp=0;lastAnswer=lastChirp=-10;callAt=0;replyAt=-1;launchUp=diveBias=0;primed=cleanRelease=false;
         freshBank=true;inCloudJump=celebrate=false;
         crossing=false;seaSteps=crossingTick=extra=paidMeters=entries=mailValue=landingValue=0;
         doubleTime=longest=currentDouble=0;
@@ -165,6 +177,7 @@ public final class Flight {
     // Neither the next downhill nor a landing coordinate enters the model.
     private static double ease(double t){t=bound(t,0,1);return t*t*(3-2*t);}
     private void embark(){
+        if(onGround){eligible=false;inCloudJump=false;jumps++;}
         crossing=true;replyAt=-1;primed=false;crossingTick=0;
         if(pending)lifting=pending=false;
         rush=flatTime=brake=air=0;
@@ -180,8 +193,31 @@ public final class Flight {
             vx*=1-.20*incidence*incidence*ease((240-gap)/220);
             vy*=1-.86*ease((395-gap)/330);
         }
-        onGround=false;inCloudJump=celebrate=false;held=false;diveBias=0;
+        onGround=false;celebrate=false;held=false;diveBias=0;
         event(DEPART);
+    }
+    private void cloudEdge(double oy,double gap){
+            countArc();
+            if(!inCloudJump && oy>CLOUD_LINE && y<=CLOUD_LINE && vy<0){
+                inCloudJump=true;
+                if(!doubled())soloCloud=true;
+                countArc();clouds++;cloudAward=award(CLOUD_POINTS);
+                // Only the first clean entry in a bank can get a reply.
+                celebrate=freshBank && !held && vy < -85;
+                if(freshBank)cloudRuns++;
+                freshBank=false;
+                event(CLOUD);
+                if(celebrate && time-lastAnswer>5.0){
+                    // Do not answer on a skim that is already about to turn.
+                    if(-vy>96)replyAt=time+bound(.093+.00013*vy,.048,.082);
+                }
+            }
+            if(replyAt>0 && time>=replyAt){
+                replyAt=-1;
+                if(!held && vy<0 && y<=CLOUD_LINE && gap>0){
+                    answers++;lastAnswer=time;voiceKind=Calls.CLOUD;event(ANSWER);
+                }
+            }
     }
     private void sail(boolean down){
         final double dt=STEP;
@@ -224,6 +260,7 @@ public final class Flight {
         vx+=ax*dt;vy+=ay*dt;
         terrain.at(x);
         speed=hypot(vx,vy);
+        cloudEdge(oy,terrain.h-y);
         if(x>=shore && y>=terrain.h && vy>vx*terrain.d){
             // Exactly the same swept contact, velocity loss and tangent as
             // every other jump. Only a subsequent completed slide pays.
@@ -294,13 +331,14 @@ public final class Flight {
                     if(x>valley&&x<crest)lifting=true;
                     else loseChain();
                 }
-                // A glide needs to open up before the call. Faster launches
-                // reach the same separation earlier, within a short window.
-                callAt=bound(155/launchUp,.220,.277);
+                cleanRelease=lifting||(!classic()&&chain>0);
+                // Let a confirmed slide speak earlier. A climb has its own
+                // altitude gate. Diving cancels either pending response.
+                callAt=launchUp>=685?.32:cleanRelease?.175:bound(155/launchUp,.220,.277);
                 // Keep the first departure audible. Soft reconnects stay quiet.
                 double minUp=jumps==0?510:565;
                 primed=launchUp>=minUp && speed>=815 && slope<-.38;
-                inCloudJump=celebrate=false;jumps++;event(LIFT);
+                eligible=inCloudJump=celebrate=false;jumps++;event(LIFT);
             }else{
                 // Use the actual height change, not the starting slope, to
                 // transfer energy. The pitch change on release preserves speed.
@@ -319,6 +357,8 @@ public final class Flight {
                 // A paired descent carries the draft while it is in progress.
                 boolean drafting=wind>0||(pending&&(chain&1)!=0);
                 double engine=(drafting?123*bound((1270-speed)/260,0,1):0)+max(0,325-speed)*.87;
+                if(classic() && down && slope>0 && terrain.departure(gates)-x<1045)
+                    engine+=210*ease(slope*2)*ease((LIMIT-speed)/280);
                 if(rush>0)engine+=920*ease(rush/PULSE)*bound((LIMIT-speed)/374,0,1);
                 double next=bound(speed+(g*slope*inv+engine-drag)*STEP,175,LIMIT);
                 double ds=(speed+next)*.5*STEP;
@@ -342,26 +382,7 @@ public final class Flight {
             terrain.at(x);double gap=terrain.h-y;high=max(high,gap);
             if(lifting&&air+1e-9>=CONFIRM&&gap>0)creditSlide();
             if(gap>0)vocalize();
-            if(!inCloudJump && oy>CLOUD_LINE && y<=CLOUD_LINE && vy<0){
-                inCloudJump=true;
-                if(!doubled())soloCloud=true;
-                clouds++;cloudAward=award(CLOUD_POINTS);
-                // Only the first clean entry in a bank can get a reply.
-                celebrate=freshBank && !held && vy < -85;
-                if(freshBank)cloudRuns++;
-                freshBank=false;
-                event(CLOUD);
-                if(celebrate && lastChirp>time-air && time-lastChirp>=.82 && time-lastAnswer>5.0){
-                    // Do not answer on a skim that is already about to turn.
-                    if(-vy>115)replyAt=time+bound(.132+.00014*vy,.088,.118);
-                }
-            }
-            if(replyAt>0 && time>=replyAt){
-                replyAt=-1;
-                if(!held && vy<0 && y<=CLOUD_LINE && gap>0){
-                    answers++;lastAnswer=time;voiceKind=Calls.CLOUD;event(ANSWER);
-                }
-            }
+            cloudEdge(oy,gap);
             if(gap<=0 && vy>vx*terrain.d){
                 land(ox,oy,ux,uy,ax,ay,false);
             }else speed=hypot(vx,vy);
@@ -534,6 +555,30 @@ public final class Flight {
         private void segment(int i,double width,double end){
             edges[i+1]=edges[i]+width;heights[i+1]=end;ks[i]=PI/width;
         }
+        private boolean valid,classicMap;
+        private long cachedSeed;
+        void prepare(long seed,boolean classic){
+            if(!valid||classic!=classicMap||seed!=cachedSeed){
+                if(classic)archipelago(seed);else make(seed);
+                valid=true;classicMap=classic;cachedSeed=seed;
+            }else{
+                cursor=0;java.util.Arrays.fill(taken,0,count,-1);
+            }
+        }
+        // Geometry is shared by value, pickup state and cursors are private.
+        void copyCourse(Ridge source){
+            if(valid&&!classicMap&&cachedSeed==source.cachedSeed)return;
+            if(source.classicMap||!source.valid)throw new IllegalArgumentException();
+            System.arraycopy(source.edges,0,edges,0,N+1);
+            System.arraycopy(source.heights,0,heights,0,N+1);
+            System.arraycopy(source.ks,0,ks,0,N);
+            count=source.count;
+            System.arraycopy(source.ix,0,ix,0,count);
+            System.arraycopy(source.iy,0,iy,0,count);
+            System.arraycopy(source.post,0,post,0,count);
+            java.util.Arrays.fill(gust,false);
+            valid=true;classicMap=false;cachedSeed=source.cachedSeed;
+        }
         void archipelago(long seed){
             generate(seed,true);
             Random rnd=new Random(seed^91373L);
@@ -551,7 +596,8 @@ public final class Flight {
                     if(style==3){level+=down?-14:16;spread-=.10;}
                     if(j%12==7)level=56+rnd.nextInt(23);
                     if(j==0)level=149+(((seed*7919L+island*65537L)>>>5)%42);
-                    if(j==WAVES[island]*2-1)level=-22;
+                    if(j==WAVES[island]*2-2)level=216+(island%3)*4;
+                    if(j==WAVES[island]*2-1)level=-32;
                     double width=bound(abs(level-heights[i])*spread+22+rnd.nextInt(45),200,438);
                     // Several approaches are possible, from landing on the
                     // first downhill to clearing the hollow and next crest.
@@ -559,6 +605,9 @@ public final class Flight {
                     if(j==0)width=249+((mix>>>30)%110);
                     else if(j==1)width=max(abs(level-heights[i])*1.66,216+((mix>>>20)%85));
                     else if(j==2)width=299+((mix>>>36)%107);
+                    // One long run-in, then a shorter rising lip. Release timing stays live.
+                    if(j==WAVES[island]*2-2)width=548+((mix>>>33)%70);
+                    if(j==WAVES[island]*2-1)width=424+((mix>>>28)%42);
                     segment(i,width,level);
                 }
                 int end=i;
@@ -641,5 +690,103 @@ public final class Flight {
         }
         public double height(double x){at(x);return h;}
         public double slope(double x){at(x);return d;}
+    }
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        rush=c.value(rush);
+        pace=c.value(pace);
+        spent=c.value(spent);
+        recovered=c.value(recovered);
+        slideAt=c.value(slideAt);
+        valley=c.value(valley);
+        crest=c.value(crest);
+        lifting=c.value(lifting);
+        pending=c.value(pending);
+        boostedSlide=c.value(boostedSlide);
+        cleanCoast=c.value(cleanCoast);
+        hotCoast=c.value(hotCoast);
+        soloCloud=c.value(soloCloud);
+        boosts=c.value(boosts);
+        links=c.value(links);
+        boostLinks=c.value(boostLinks);
+        clouds=c.value(clouds);
+        cloudAward=c.value(cloudAward);
+        cloudRuns=c.value(cloudRuns);
+        landedArcs=c.value(landedArcs);
+        cloudArcs=c.value(cloudArcs);
+        chirps=c.value(chirps);
+        voiceKind=c.value(voiceKind);
+        answers=c.value(answers);
+        lastAnswer=c.value(lastAnswer);
+        callAt=c.value(callAt);
+        replyAt=c.value(replyAt);
+        lastChirp=c.value(lastChirp);
+        launchUp=c.value(launchUp);
+        voicedUp=c.value(voicedUp);
+        incomingChain=c.value(incomingChain);
+        impactLoss=c.value(impactLoss);
+        voicedJump=c.value(voicedJump);
+        primed=c.value(primed);
+        cleanRelease=c.value(cleanRelease);
+        inCloudJump=c.value(inCloudJump);
+        celebrate=c.value(celebrate);
+        freshBank=c.value(freshBank);
+        x=c.value(x);
+        y=c.value(y);
+        vx=c.value(vx);
+        vy=c.value(vy);
+        speed=c.value(speed);
+        time=c.value(time);
+        air=c.value(air);
+        clock=c.value(clock);
+        high=c.value(high);
+        travel=c.value(travel);
+        peakSpeed=c.value(peakSpeed);
+        wind=c.value(wind);
+        lastAir=c.value(lastAir);
+        jumps=c.value(jumps);
+        clean=c.value(clean);
+        chain=c.value(chain);
+        maxChain=c.value(maxChain);
+        gates=c.value(gates);
+        bumps=c.value(bumps);
+        points=c.value(points);
+        stars=c.value(stars);
+        letters=c.value(letters);
+        streaks=c.value(streaks);
+        extra=c.value(extra);
+        paidMeters=c.value(paidMeters);
+        entries=c.value(entries);
+        mailValue=c.value(mailValue);
+        landingValue=c.value(landingValue);
+        doubleTime=c.value(doubleTime);
+        longest=c.value(longest);
+        currentDouble=c.value(currentDouble);
+        crossingTick=c.value(crossingTick);
+        seaSteps=c.value(seaSteps);
+        crossing=c.value(crossing);
+        seaStart=c.value(seaStart);
+        shore=c.value(shore);
+        trim=c.value(trim);
+        seaTuck=c.value(seaTuck);
+        onGround=c.value(onGround);
+        held=c.value(held);
+        free=c.value(free);
+        over=c.value(over);
+        race=c.value(race);
+        flatTime=c.value(flatTime);
+        brake=c.value(brake);
+        cx=c.value(cx);
+        cy=c.value(cy);
+        tilt=c.value(tilt);
+        grabX=c.value(grabX);
+        grabY=c.value(grabY);
+        first=c.value(first);
+        eligibleArcs=c.value(eligibleArcs);
+        eligible=c.value(eligible);
+        factor=c.value(factor);
+        diveBias=c.value(diveBias);
+        c.array(terrain.taken);
     }
 }

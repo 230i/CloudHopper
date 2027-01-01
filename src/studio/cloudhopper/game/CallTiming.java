@@ -5,7 +5,7 @@ package studio.cloudhopper.game;
 final class CallTiming {
     static final int ALL=(1<<Calls.PER_PET)-1;
     private final double[] when=new double[Calls.PER_PET];
-    private static final double[] REPEAT={5.5,5.5,7,0,22};
+    private static final double[] REPEAT={5.2,5.4,5.4,0,8.5};
     double last,until;
     int prior;
     CallTiming(){ reset(); }
@@ -18,18 +18,23 @@ final class CallTiming {
         if(f.time<until+.12)return false;
         double gap=f.time-last;
         if(kind==Calls.STREAK)return gap>=.65;
-        if(kind==Calls.CLOUD){
-            if(gap<.92)return false;
-            return last<f.time-f.air||prior<=Calls.HIGH;
-        }
-        if(gap<2.55)return false;
+        if(kind==Calls.CLOUD)return gap>=.70;
         if(kind==Calls.IMPACT){
-            return !f.crossing&&f.lastAir>.62&&
-                   (f.incomingChain>=3||(f.lastAir>1.65&&f.impactLoss>1100));
+            return gap>=1.22&&!f.crossing&&f.lastAir>.62&&
+                   (f.incomingChain>=3||f.impactLoss>=650);
         }
-        return f.jumps<=1||f.launchUp>=615;
+        if(gap<(f.cleanRelease?2.08:2.60))return false;
+        return f.jumps<=1||f.cleanRelease||f.launchUp>=645;
     }
     void accepted(Flight f,int kind,int clip){
-        prior=kind;when[kind]=last=f.time;until=last+Calls.duration(clip);
+        prior=kind;when[kind]=last=f.time;until=last+Calls.duration(clip)/Calls.rate(f,kind);
+    }
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        c.array(when);
+        last=c.value(last);
+        until=c.value(until);
+        prior=c.value(prior);
     }
 }

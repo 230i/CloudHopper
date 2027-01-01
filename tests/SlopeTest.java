@@ -7,7 +7,7 @@ public final class SlopeTest {
     static void trace(boolean hold){
         Flight f=new Flight();f.reset(735,false);
         int cursor=0,contacts=0,lift=0;boolean button=false;
-        for(int tick=1;tick<=6230;tick++){
+        for(int tick=1;tick<=6296;tick++){
             if(cursor<ComboTest.events.length&&tick-1==ComboTest.events[cursor]){cursor++;button=!button;}
             int n=f.clean;
             boolean ground=f.onGround;
@@ -25,7 +25,7 @@ public final class SlopeTest {
             if(tick==3598)check(f.doubled()&&f.landingValue==210,"next slide doubled");
         }
         check(f.boostLinks==1&&f.boosts==1&&f.hotCoast&&f.doubled()&&f.island()==2,"jet and coast");
-        check(f.clean==9&&f.chain==7&&f.score()==6078,"reference ledger");
+        check(f.clean==9&&f.chain==7&&f.score()==6124,"reference ledger");
     }
     static void jet(){
         Flight active=new Flight(),reference=new Flight();

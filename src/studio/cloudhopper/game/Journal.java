@@ -20,6 +20,12 @@ final class Journal {
     final int[] best=new int[3];
     int startRank,earned;
     boolean advanced;
+    int baselineStars,baselineClean,baselineClouds,baselineEntries,baselineMail,baselineMeters;
+    int changeRank,completed;
+    private void anchor(Flight f){
+        baselineStars=f.stars;baselineClean=f.clean;baselineClouds=f.clouds;
+        baselineEntries=f.entries;baselineMail=f.letters;baselineMeters=f.meters();
+    }
     void load(int saved,int a,int b,int c){
         rank=Math.min(COUNT,Math.max(0,saved));
         best[0]=a;best[1]=b;best[2]=c;
@@ -29,35 +35,54 @@ final class Journal {
     int goal(int i){return ROUTES[Math.min(COUNT-1,rank)][2*i+1];}
     int value(Flight f,int i){
         switch(type(i)){
-            case METRES:return f.meters();
-            case STARS:return f.stars;
-            case SLIDES:return f.clean;
-            case MAIL:return f.letters;
-            case CHAIN:return f.maxChain;
+            case METRES:return f.meters()-baselineMeters;
+            case STARS:return f.stars-baselineStars;
+            case SLIDES:return f.clean-baselineClean;
+            case MAIL:return f.letters-baselineMail;
+            case CHAIN:return advanced?f.chain:f.maxChain;
             case ISLAND:return f.island();
-            case CLOUD:return f.clouds;
-            case SECONDS:return (int)(f.longest+1e-6);
-            default:return f.entries;
+            case CLOUD:return f.clouds-baselineClouds;
+            case SECONDS:return (int)((advanced?f.currentDouble:f.longest)+1e-6);
+            default:return f.entries-baselineEntries;
         }
     }
     static int factor(int r){return 100+10*r;}
     void begin(Flight f){
-        advanced=false;startRank=rank;earned=0;
+        advanced=false;startRank=rank;earned=completed=0;
+        baselineStars=baselineClean=baselineClouds=baselineEntries=baselineMail=baselineMeters=0;
         f.factor=f.classic()?factor(rank):100;
     }
     boolean update(Flight f){
-        if(!f.classic()||advanced||rank==COUNT||f.time<=0)return false;
+        completed=0;if(!f.classic()||rank==COUNT||f.time<=0)return false;
+        changeRank=rank;
         boolean dirty=false,complete=true;
         for(int i=0;i<3;i++){
             int next=Math.min(goal(i),value(f,i));
-            if(best[i]<next){best[i]=next;dirty=true;if(next==goal(i))earned|=1<<i;}
+            if(best[i]<next){best[i]=next;dirty=true;if(next==goal(i)){earned|=1<<i;completed|=1<<i;}}
             if(best[i]<goal(i))complete=false;
         }
         if(complete){
-            advanced=true;
+            advanced=true;anchor(f);earned=0;
             if(++rank<COUNT)java.util.Arrays.fill(best,0);
             return true;
         }
         return dirty;
+    }
+
+    // Fixed field order for the versioned, app-private pause checkpoint.
+    void checkpoint(Checkpoint c) throws java.io.IOException {
+        rank=c.value(rank);
+        c.array(best);
+        startRank=c.value(startRank);
+        earned=c.value(earned);
+        advanced=c.value(advanced);
+        baselineStars=c.value(baselineStars);
+        baselineClean=c.value(baselineClean);
+        baselineClouds=c.value(baselineClouds);
+        baselineEntries=c.value(baselineEntries);
+        baselineMail=c.value(baselineMail);
+        baselineMeters=c.value(baselineMeters);
+        changeRank=c.value(changeRank);
+        completed=c.value(completed);
     }
 }

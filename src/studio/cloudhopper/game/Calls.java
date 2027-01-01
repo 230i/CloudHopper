@@ -9,35 +9,100 @@ final class Calls {
         "finch1","finch2","finch3","finch4","finch5",
         "gentoo1","gentoo2","gentoo3","gentoo4","gentoo5",
         "cat1","cat2","cat3","cat4","cat5",
-        "glider1","glider2","glider3","glider4","glider5"
+        "glider1","glider2","glider3","glider4","glider5",
+        // Alternate
+        "finchalt1", "finchalt2", "finchalt3", "finchalt4", "finchalt5", "finchwake", "finchrest", "gentooalt1", "gentooalt2", "gentooalt3", "gentooalt4", "gentooalt5", "gentoowake", "gentoorest", "catalt1", "catalt2", "catalt3", "catalt4", "catalt5", "catwake", "catrest", "glideralt1", "glideralt2", "glideralt3", "glideralt4", "glideralt5", "gliderwake", "gliderrest"
     };
     static final int[][] LEVELS={
-        {12,17,25,52,29,55,58,93,25,19,16,17,31,94,99,49,28,11,5,0,0}, // finch1
-        {9,30,50,33,16,19,40,58,45,99,68,28,20,15,27,25,12,4,0,0}, // finch2
-        {20,31,68,62,69,99,97,45,32,29,42,75,22,1,0}, // finch3
-        {12,40,37,34,47,56,22,18,15,17,24,58,40,19,17,18,33,42,36,47,73,99,44,11,2,0}, // finch4
-        {33,52,99,68,54,50,48,41,24,2,0}, // finch5
-        {4,74,90,99,89,45,70,10,10,1,0}, // gentoo1
-        {39,76,27,24,92,98,46,10,6,5,5,54,77,78,99,96,63,35,4,0,0}, // gentoo2
-        {4,64,83,98,99,80,49,50,3,0,0}, // gentoo3
-        {6,50,13,40,30,15,41,6,25,14,4,5,61,84,94,99,96,84,60,8,31,3,0,0}, // gentoo4
-        {10,68,80,73,99,48,83,30,70,40,24,45,2,0,0}, // gentoo5
-        {4,30,59,80,93,86,87,87,87,87,94,88,93,91,98,99,93,86,80,77,69,59,39,14,2,0,0}, // cat1
-        {5,29,48,93,84,99,78,86,82,86,89,94,93,92,93,88,86,85,80,86,73,71,47,27,9,1,0,0}, // cat2
-        {4,16,20,61,73,84,86,92,93,97,92,97,98,99,94,94,90,79,67,55,19,13,4,0,0}, // cat3
-        {7,27,48,67,61,84,84,87,99,88,88,80,76,68,74,94,85,79,74,69,59,81,84,71,42,39,33,26,14,3,0,0}, // cat4
-        {6,41,43,43,61,62,82,72,87,82,78,81,82,86,87,99,86,98,76,73,64,47,33,14,2,0,0}, // cat5
-        {9,69,75,28,85,74,58,81,27,99,66,63,75,82,56,49,45,45,27,9,0,0}, // glider1
-        {5,42,53,55,12,80,51,69,58,99,64,54,65,61,54,45,41,47,42,38,26,21,21,14,3,0,0}, // glider2
-        {19,13,33,87,85,93,61,96,73,99,61,77,80,63,59,10,1,0}, // glider3
-        {24,99,60,78,43,16,77,60,75,34,49,60,56,59,65,46,32,32,45,46,38,27,26,37,31,12,5,1,0}, // glider4
-        {42,67,56,62,82,99,74,67,68,84,91,75,69,59,55,29,5,0}, // glider5
+        {9,15,27,60,28,61,98,95,18,9,2,0,0}, // finch1
+        {4,17,39,37,12,10,22,34,51,35,98,65,23,14,9,14,21,8,1,0,0}, // finch2
+        {11,34,65,37,50,0,0,0,8,22,44,62,53,89,98,39,23,20,30,39,2,0,0}, // finch3
+        {6,30,33,24,37,54,18,13,10,10,14,41,48,14,12,10,20,30,36,23,63,98,60,8,1,0,0}, // finch4
+        {28,49,98,89,52,55,46,36,16,0,0}, // finch5
+        {2,69,88,98,77,53,46,5,0,0,0}, // gentoo1
+        {20,66,18,10,54,98,51,10,3,2,2,3,64,61,75,94,55,28,1,0,0}, // gentoo2
+        {42,68,75,51,23,1,0,0,0,42,69,92,98,88,24,53,2,0,0}, // gentoo3
+        {2,42,8,23,30,3,34,3,9,17,2,2,40,72,89,95,98,84,68,11,19,3,0,0,0}, // gentoo4
+        {3,45,70,37,98,48,51,56,7,0,0}, // gentoo5
+        {20,57,87,94,92,89,91,90,98,91,77,36,7,0}, // cat1
+        {2,21,39,90,81,98,78,83,84,79,90,92,92,92,92,85,86,80,78,86,62,58,30,6,0,0,0}, // cat2
+        {17,50,77,81,82,70,28,0,0,0,11,39,58,77,83,87,92,94,89,97,98,93,93,89,84,67,59,25,9,2,0,0,0}, // cat3
+        {3,5,32,58,54,68,81,82,83,98,86,87,77,69,68,58,77,91,80,71,69,62,52,73,73,77,48,32,28,22,16,5,0,0,0}, // cat4
+        {23,38,38,60,55,86,66,98,75,61,14,0,0}, // cat5
+        {5,70,76,15,98,66,68,70,37,71,7,0}, // glider1
+        {2,34,42,62,9,72,59,54,65,82,98,48,55,71,52,46,33,41,40,37,22,16,13,7,1,0,0}, // glider2
+        {44,65,10,87,49,14,0,0,0,12,6,34,79,86,78,70,82,67,98,25,82,65,42,11,0,0}, // glider3
+        {13,98,56,65,53,9,69,52,62,51,10,62,45,51,49,56,29,22,34,39,32,24,15,27,27,10,2,0,0,0}, // glider4
+        {31,61,50,50,75,90,98,45,17,0,0}, // glider5
+        // Alternate
+        {29,25,10,15,35,51,49,98,38,5,0,0}, // finchalt1
+        {22,29,49,82,79,25,20,17,19,33,98,47,22,18,25,46,53,24,23,12,1,0}, // finchalt2
+        {11,43,64,55,94,98,37,24,21,33,47,4,0,0}, // finchalt3
+        {19,45,14,11,33,49,52,98,97,32,17,11,20,16,4,0,0,0}, // finchalt4
+        {98,74,57,53,48,35,15,2,0,0}, // finchalt5
+        {9,11,32,52,23,56,68,98,14,6,2,0,0}, // finchwake
+        {37,98,59,47,43,38,27,11,1,0,0}, // finchrest
+        {35,20,11,59,98,45,6,3,2,1,0,0}, // gentooalt1
+        {9,28,6,39,5,23,27,3,19,4,2,22,62,87,97,98,75,45,11,1,0,0}, // gentooalt2
+        {22,62,86,98,94,42,55,8,0,0,0}, // gentooalt3
+        {20,17,10,33,98,53,11,3,2,2,18,65,62,81,78,34,10,0,0,0}, // gentooalt4
+        {3,82,42,98,58,30,38,2,0,0}, // gentooalt5
+        {3,70,86,98,91,31,68,6,3,0,0,0}, // gentoowake
+        {2,91,62,86,98,43,89,28,19,51,4,2,0,0}, // gentoorest
+        {29,95,83,98,78,84,82,80,54,12,0}, // catalt1
+        {10,42,61,56,82,81,84,98,84,84,74,69,57,71,81,52,25,7,0,0}, // catalt2
+        {2,14,48,65,81,84,89,96,91,93,98,84,52,17,1,0}, // catalt3
+        {8,58,98,85,84,78,82,79,84,91,90,90,94,85,82,80,64,52,23,8,1,0}, // catalt4
+        {38,45,64,67,98,52,24,1,0}, // catalt5
+        {14,29,62,96,98,95,79,54,22,3,0}, // catwake
+        {11,43,33,60,54,88,63,98,57,54,20,5,0,0}, // catrest
+        {35,47,9,77,45,62,61,98,36,16,1,0}, // glideralt1
+        {22,53,98,30,24,94,70,88,26,62,61,64,64,75,48,28,27,27,14,3,0,0}, // glideralt2
+        {2,8,78,74,91,49,92,64,98,40,73,70,42,23,1,0,0}, // glideralt3
+        {9,55,17,69,68,59,68,98,93,53,63,69,57,47,37,47,40,32,17,9,5,1,0,0}, // glideralt4
+        {33,54,78,98,79,56,26,7,0,0}, // glideralt5
+        {41,73,63,9,98,67,56,78,14,40,12,1,0}, // gliderwake
+        {26,47,58,77,98,71,63,53,61,51,29,6,1,0}, // gliderrest
     };
     static int index(int pet,int take){
         if(pet<0||pet>=4||take<0||take>=PER_PET)throw new IllegalArgumentException();
         return START+PER_PET*pet+take;
     }
+    static final int WAKE=5, REST=6;
+    static int alternate(int pet,int kind){return START+4*PER_PET+7*pet+kind;}
+    static int choose(Flight f,int pet,int k,int count){
+        boolean shortAnswer=k==CLOUD&&-f.vy<245;
+        boolean lightTap=k==IMPACT&&f.impactLoss<775;
+        boolean alternate=shortAnswer||lightTap||(count%3==1)||(k==LIFT&&!f.cleanRelease);
+        return alternate?alternate(pet,k):index(pet,k);
+    }
+    static boolean interrupted(Flight f,int k,boolean press){
+        if(k==IMPACT)return false;
+        if(f.onGround&&!f.classic()&&k==STREAK)return false;
+        return press||f.onGround||(k==CLOUD&&f.vy>12)||(k==HIGH&&f.vy>80);
+    }
     static int launch(Flight f){return f.launchUp>=685?HIGH:LIFT;}
+    // Use the actual arc for phrasing. Small playback changes preserve the
+    // natural formants and leave the species-specific recordings recognizable.
+    static float rate(Flight f,int kind){
+        float rise=(float)Flight.bound((f.launchUp-580)/270,0,1);
+        switch(kind){
+            case LIFT:return (f.cleanRelease?1.055f:.985f)+.052f*rise;
+            case HIGH:return 1.062f-.124f*rise;
+            case CLOUD:return 1.062f-.096f*(float)Flight.bound((-f.vy-48)/240,0,1);
+            case STREAK:return f.rush>0?1.045f:1.0f;
+            default:return 1.028f-.119f*(float)Flight.bound((f.impactLoss-310)/890,0,1);
+        }
+    }
+    static float gain(Flight f,int kind){
+        switch(kind){
+            case LIFT:return f.cleanRelease?.44f:.35f;
+            case HIGH:return .38f+.075f*(float)Flight.bound((f.launchUp-685)/160,0,1);
+            case CLOUD:return .43f;
+            case STREAK:return .45f;
+            default:return .28f+.095f*(float)Flight.bound((f.impactLoss-310)/890,0,1);
+        }
+    }
     static double duration(int clip){return (LEVELS[clip-START].length-1)*.02;}
     static float envelope(int sound,double seconds){
         if(sound<START||sound>=FILES.length||seconds<0)return 0;

@@ -12,6 +12,7 @@ public final class MainActivity extends Activity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         if(Build.VERSION.SDK_INT<30)immersive();
         game=new Game(this);setContentView(game);
+        ResumeRun.restore(game);
         if(Build.VERSION.SDK_INT>=30)immersive();
     }
     private void immersive(){

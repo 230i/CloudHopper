@@ -9,9 +9,9 @@ final class Roost {
     private Roost(){}
 
     static void draw(Art a,float x,float y,float size,int rank,float t){
-        draw(a,x,y,size,rank,t,-1,0,0);
+        draw(a,x,y,size,rank,t,-1,null);
     }
-    static void draw(Art a,float x,float y,float size,int rank,float t,int pet,float feet,float wake){
+    static void draw(Art a,float x,float y,float size,int rank,float t,int pet,Departure pose){
         if(!(size>0))return;
         boolean fine=size>=112 && a.rich;
         float breeze=sn(2.7*t);
@@ -38,15 +38,15 @@ final class Roost {
             a.move(-42,-6);a.q(-33,-11,-26,-5);a.q(-19,-16,-9,-13);a.q(-25,-5,-22,0);a.wash(0xffeff294);
         }
         if(rank>=9&&pet==-1)gem(a,rank==10,breeze);
-        if(pet>=0){
-            float z=1.54f;
-            a.sleeping=wake==0;
-            a.critter(1,feet-24*z-5*wake,z,pet,-6+8*wake,3+2*sn(t*2.42)+24*wake,0,false);
+        if(pose!=null&&pose.inside){
+            a.sleeping=pose.sleep>.45f;
+            float z=Departure.SCALE;
+            a.critter((pose.x+Departure.LEFT)/z,(pose.y+Departure.UP-pose.recoil)/z,
+                    pose.size/z,pet,pose.angle,pose.wing,0,false);
             a.sleeping=false;
-            if(wake==0)for(int j=0;j<2;j++){
+            if(pose.sleep>0)for(int j=0;j<2;j++){
                 float v=(t*.62f+j*.5f)%1;
-                float dx=41+v*18,dy=-50-32*v;
-                a.text("z",dx,dy,17+6*v,alpha(INK,sn(v*Math.PI)*.82f),a.hand);
+                a.text("z",41+v*18,-50-32*v,17+6*v,alpha(INK,sn(v*Math.PI)*.82f*pose.sleep),a.hand);
             }
         }
         basket(a,fine);

@@ -48,7 +48,7 @@ public final class VoiceTest {
             if(!accept){if(k==Calls.STREAK)missed++;return;}
             if(cadence.prior==k&&f.time-cadence.last<5)shortCount++;
             check(f.time>cadence.until+.119,"overlap");
-            current[k]++;busy+=Calls.duration(clip);
+            current[k]++;busy+=Calls.duration(clip)/Calls.rate(f,k);
             cadence.accepted(f,k,clip);
             check(!cadence.allow(f,k,CallTiming.ALL),"double fire");
         }
@@ -66,7 +66,8 @@ public final class VoiceTest {
         System.out.printf("cat events old %s new %s in %.2fs%n",Arrays.toString(model.old),Arrays.toString(model.current),model.seconds);
         System.out.printf("cat events/min %.2f -> %.2f; repeats within 5s %d -> %d; voice occupancy in seconds %.2f -> %.2f; streak skipped %d%n",a*60/model.seconds,b*60/model.seconds,model.legacyShort,model.shortCount,model.oldBusy,model.busy,model.missed);
         check(a>4000 && model.old[4]>1000, "unexpected baseline");
-        check(b<a*.75&&model.current[4]<model.old[4]*.30&&model.shortCount==0,"density");
+        check(model.seconds>10000&&b*60/model.seconds<14&&model.shortCount==0,"voice density");
+        check(model.busy<model.seconds*.115,"voice crowding");
         check(model.current[3]>400&&model.missed==0 && model.current[2]>60 && model.current[4]>0,"significant sounds lost");
         Flight f=new Flight();f.reset(735,false);
         new Check(true).begin(f);boolean down=false;int k=0;

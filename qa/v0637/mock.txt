@@ -1,0 +1,19 @@
+MOCK: selected 0 sample finch1 stream 7
+MOCK: selected 1 sample gentoo1 stream 8
+MOCK: selected 2 sample cat1 stream 9
+MOCK: selected 3 sample glider1 stream 10
+MOCK: PASS 4 preview routes with mock streams
+MOCK: PASS mixer audition, per-pet switch, restore, repeatable map
+MOCK: lift expected cat1 heard request catalt1 stream 19
+MOCK: high expected cat2 heard request cat2 stream 21
+MOCK: cloud expected cat3 heard request catalt3 stream 22
+MOCK: streak expected cat4 heard request cat4 stream 28
+MOCK: PASS roost saved, pause, next factor
+MOCK: PASS muted cloud
+MOCK: impact routing expected cat5 heard request catalt5 stream 44
+MOCK: PASS controls and calls
+MOCK: PASS failed stream retry, cooldown and disabled impact
+MOCK: PASS 4x5 manual previews, 20 saved switches and global mute
+MOCK: PASS pause/quit in all modes, 4 sleepers, frozen background clock, blocked inputs, score saved once, journal/replay/home and race finish
+MOCK: PASS nest wake, sunlight, held dive, simultaneous goals, pause, restart
+MOCK: PASS 16 dive interruptions, closed mouth and stream stopped within 66ms simulated

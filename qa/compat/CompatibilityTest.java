@@ -33,11 +33,58 @@ public class CompatibilityTest {
         g.onTouchEvent(e);e.recycle();
     }
     private void render(Canvas canvas){g.draw(canvas);}
+    private void slide(int a,float x,float y){
+        MotionEvent e=MotionEvent.obtain(1000,1000+a*70,a,(g.mx+x)*g.unit,(g.my+y)*g.unit,0);
+        g.onTouchEvent(e);e.recycle();
+    }
+    private void regression(MainActivity host,SharedPreferences prefs){
+        for(int mode=0;mode<3;mode++){
+            g.start(mode==1,mode==2);g.wake(1000);g.down=true;
+            for(int i=0;i<8;i++)g.simulate(g.lastSim+120);
+            double t=g.f.time;
+            g.simulate(g.lastSim+500);
+            assertEquals(.5,g.f.time-t,.0043);
+            g.pause();
+            slide(0,0,-90);slide(2,35,0);slide(1,97,143);
+            assertEquals(Game.PAUSE,g.state);
+            slide(0,-105,77);slide(1,105,77);assertEquals(Game.PAUSE,g.state);
+            slide(0,11,143);slide(1,13,143);assertEquals(Game.PAUSE,g.state);
+            assertTrue(prefs.contains("paused.637"));
+            double x=g.f.x,y=g.f.y,clock=g.f.clock;int sum=g.savedStars,score=g.f.score();
+            Flight reference=new Flight();reference.reset(mode==2?g.daily:mode==1?719L:DayRoute.seed(g.mapDay),mode==1,mode==2);
+            reference.factor=mode==0?Journal.factor(g.journal.startRank):100;
+            for(int i=0;i<Math.round(g.f.time*240);i++)reference.step(true);
+            Pilot opponent=new Pilot(0);opponent.reset(g.daily);
+            if(mode==2)for(int i=0;i<Math.round(g.f.time*240);i++)opponent.step();
+            String snapshot=prefs.getString("paused.637",null);g.home();
+            // Use the actual snapshot after evicting in-memory state.
+            assertFalse(prefs.contains("paused.637"));
+            prefs.edit().putString("paused.637",snapshot).commit();
+            ResumeRun.restore(g);
+            assertEquals(Game.PAUSE,g.state);assertEquals(x,g.f.x,0);assertEquals(y,g.f.y,0);
+            assertEquals(clock,g.f.clock,0);assertEquals(score,g.f.score());assertFalse(g.down);
+            g.back();g.pause();assertEquals(sum,g.savedStars);
+            g.back();
+            for(int i=0;i<30;i++){
+                g.simulate(g.lastSim+100);
+                for(int j=0;j<24;j++){reference.step(false);if(mode==2)opponent.step();}
+                assertEquals(reference.x,g.f.x,1e-6);assertEquals(reference.score(),g.f.score());
+                if(mode==2)assertEquals(opponent.runner.x,g.rivals[0].runner.x,1e-6);
+            }
+            g.simulate(g.lastSim+1400);assertEquals(Game.PAUSE,g.state);
+            g.finish();assertFalse(prefs.contains("paused.637"));
+        }
+        prefs.edit().putString("paused.637","broken").commit();
+        ResumeRun.restore(g);assertEquals(Game.HOME,g.state);assertFalse(prefs.contains("paused.637"));
+        assertEquals(2,Game.divisor(120,90));assertEquals(2,Game.divisor(90,60));
+        assertEquals(1,Game.divisor(119.88f,120));assertEquals(2,Game.divisor(60,30));
+        System.out.println("PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing");
+    }
     @Test public void launchPlayResumeAndExit(){
         Context app=org.robolectric.RuntimeEnvironment.getApplication();
         SharedPreferences prefs=app.getSharedPreferences("cloud.hopper.preferences",0);
         prefs.edit().clear().putInt("fps",900).putInt("quality",-2).putString("locale","bad")
-            .putInt("seal0",3).putInt("seal5",1).putInt("pet",2).putInt("roost",2).commit();
+            .putString("seal1","bad").putString("effect","oops").putString("classic.touches","x").putInt("seal0",3).putInt("seal5",1).putInt("pet",2).putInt("roost",2).commit();
         org.robolectric.android.controller.ActivityController<MainActivity> life=
             Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity host=life.get();
@@ -62,6 +109,7 @@ public class CompatibilityTest {
             finger(MotionEvent.ACTION_UP,5);
             finger(MotionEvent.ACTION_DOWN,4);finger(MotionEvent.ACTION_CANCEL,4);assertFalse(g.down);
             g.simulate(g.lastSim+200);assertEquals(0,g.f.time,0);
+            g.simulate(g.lastSim+200);assertEquals(0,g.f.time,0);
             g.simulate(g.lastSim+200);assertTrue(g.f.time>0);
             render(canvas);
             double clock=g.f.time;host.onWindowFocusChanged(false);
@@ -78,6 +126,7 @@ public class CompatibilityTest {
             }
             g.home();image.recycle();
         }
+        regression(host,prefs);
         Art lite=new Art(host,true);
         assertTrue(lite.dawn.getWidth()<1000 && lite.night.getWidth()<1000);
         assertEquals(g.a.friends.getWidth(),lite.friends.getWidth());

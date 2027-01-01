@@ -2,7 +2,7 @@
 
 Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
 
-[下载 v0.6.35 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.35/CloudHopper-0.6.35.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.35) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+[下载 v0.6.37 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.37/CloudHopper-0.6.37.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.37) · [源码 ZIP](https://github.com/230i/CloudHopper/archive/refs/tags/v0.6.37.zip) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
@@ -13,6 +13,10 @@ Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 
 | 轻点唤醒 | 完成任务 |
 | :---: | :---: |
 | [![在山顶的云巢等待出发](docs/screenshots/ready.jpg)](docs/screenshots/ready.jpg) | [![飞行中的短提示](docs/screenshots/notice.jpg)](docs/screenshots/notice.jpg) |
+| **双倍计分** | **跨海触云** |
+| [![连续顺坡起飞，点亮双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![跨海触云加分](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
+| **自由飞行** | **夜航冲线** |
+| [![自由飞行](docs/screenshots/free.jpg)](docs/screenshots/free.jpg) | [![夜航冲线](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
 | **特殊任务** | **日落入眠** |
 | [![查看星章进度](docs/screenshots/special.jpg)](docs/screenshots/special.jpg) | [![花猫在山坡上睡着](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
 
@@ -21,10 +25,10 @@ Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 
 ## 怎么玩
 
 - **出发**　直接点主页的旅伴，或选经典模式后点一下画面。按住可接着俯冲，等候和唤醒期间不消耗日照。点左上角爪印更换旅伴。
-- **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。
+- **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。弯箭头表示顺坡起飞，云朵表示触云，风轮和信封表示相应道具。离开前按住长下坡，在谷底附近松手。
 - **自由飞行和夜航**　不受日落限制的练习与 4.8 公里竞速。可在设置中选择镜头与画质。
-- **云巢**　完成任务提升基础倍率。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
-- **旅伴**　四种动物各有五种动作叫声，可分别试听和开关。
+- **云巢**　完成任务后立即累计下一组进度，新的基础倍率从下一局生效。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
+- **旅伴**　四种动物各有五种动作叫声，可在爪印 → 当前旅伴叫声里试听和单独开关。每种动作有两种剪辑，另有唤醒和入眠的轻声。进入俯冲时，欢叫会淡出。
 
 ## 兼容性测试
 
@@ -60,7 +64,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-产物位于 `build/CloudHopper-0.6.35.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+产物位于 `build/CloudHopper-0.6.37.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
 
 ## 项目结构
 

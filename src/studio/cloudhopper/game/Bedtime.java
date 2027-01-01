@@ -80,7 +80,7 @@ final class Bedtime {
         a.stamp(-158,15,.57f,false);a.label(""+f.stars,-127,15,16,PAPER);
         a.stamp(-72,15,.44f,true);a.label(""+f.letters,-42,15,16,PAPER);
         a.label("×2  "+g.tenths(f.doubleTime)+"   +"+f.scaled(f.extra),84,15,15,honey);
-        a.label(g.t("最长双倍  ","最長雙倍  ","Best streak  ")+g.tenths(f.longest)+"    ·    "+g.t("触云  ","觸雲  ","Cloud jumps  ")+f.cloudArcs+"/"+f.landedArcs,0,42,15,soft);
+        a.label(g.t("最长双倍  ","最長雙倍  ","Best streak  ")+g.tenths(f.longest)+"    ·    "+g.t("触云  ","觸雲  ","Cloud jumps  ")+f.clouds+"/"+f.eligibleArcs,0,42,15,soft);
         a.pill(0,79,238,35,18,0xff274969);
         a.label((g.special.earned!=0?g.t("新星章","新星章","New seal"):g.journal.advanced?g.t("已升级","已升級","Level up"):g.t("任务","任務","Goals"))+"   "+g.factor(g.journal.rank)+"    ›",0,79,18,honey);
     }
