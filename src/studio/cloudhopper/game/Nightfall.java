@@ -27,11 +27,10 @@ final class Nightfall {
         double t=Flight.bound(age/land,0,1);
         return (float)(t*(.13+.87*t));
     }
-    float tuck(){
-        double t=age-land;
-        if(t<=0)return 0;
-        return .133f*Daylight.ease(t/.19)+.016f*(float)sin(t*2.42)*Daylight.ease(t/.43)
-                +.13f*(float)(sin(PI*min(t/.24,1))*exp(-3*t))*Daylight.ease(land/.42);
+    // Breathe by lifting the folded wing. No body-axis scaling at rest.
+    float foldedWing(){
+        double sec=max(0,age-land);
+        return 4+2.2f*(float)sin(sec*2.42)*Daylight.ease(sec/.43);
     }
     // Height relative to contact. A short hop must never be extended artificially.
     float y(float start,float target){

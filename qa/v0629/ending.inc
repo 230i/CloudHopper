@@ -38,3 +38,17 @@
     g.finish();int wins=g.won;g.saveRun();g.finish();
     if(g.state!=Game.STATS||g.won!=wins)throw new AssertionError("race");
     report("PASS pause/quit in all modes, 4 sleepers, frozen background clock, blocked inputs, score saved once, journal/replay/home and race finish");
+    g.home();g.journal.load(0,0,0,0);
+    g.start(false,false);g.wake(1000);g.down=true;
+    g.simulate(1160);
+    if(g.f.time!=0||g.f.clock!=Flight.DAY)throw new AssertionError("daylight during wake");
+    g.simulate(1370);
+    if(!g.f.held||Math.abs(g.f.time-.07)>Flight.STEP)throw new AssertionError("wake hold");
+    g.f.stars=8;g.f.clean=2;g.f.travel=5000;
+    g.collectGoals();g.collectGoals();
+    if(g.noticeIn!=3||g.notices[0]!=0||g.notices[1]!=1||g.notices[2]!=2||g.journal.rank!=1)throw new AssertionError("simultaneous goals");
+    g.pause();g.simulate(4700);
+    if(g.noticeOut!=0)throw new AssertionError("paused notices");
+    g.start(false,false);
+    if(g.noticeIn!=0||g.waking!=0)throw new AssertionError("stale wake/notice");
+    report("PASS nest wake, sunlight, held dive, simultaneous goals, pause, restart");

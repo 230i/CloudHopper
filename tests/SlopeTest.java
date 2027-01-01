@@ -55,13 +55,13 @@ public final class SlopeTest {
     public static void main(String[] args){
         trace(false);trace(true);jet();
         Special seals=new Special();int won=0;
-        int[] counts=new int[6];
+        int[] counts=new int[Special.COUNT];
         for(int seed=0;seed<96;seed++){
             Pilot p=new Pilot(seed%2);p.reset(seed);Flight f=p.runner;f.reset(seed,false);
-            double prior=f.clock;int entries=0;seals.begin();boolean seaCandidate=false;
+            double prior=f.clock;int entries=0;Special one=new Special();one.begin();seals.begin();boolean seaCandidate=false;
             while(!f.over){
                 boolean sea=f.crossing;int c=f.clean;double old=f.clock;int gates=f.gates;
-                p.step();
+                p.step();one.observe(f);seals.observe(f);
                 if(sea&&!f.crossing){seaCandidate=f.pending;check(f.clean==c,"free coast credit");}
                 if(seaCandidate&&!f.pending){if(f.clean>c)won++;seaCandidate=false;}
                 if(f.doubled())entries++;
@@ -73,12 +73,13 @@ public final class SlopeTest {
                 check(abs(Daylight.left(f)-prior)<.10,"sun flicker");
                 prior=Daylight.left(f);
             }
-            Special one=new Special();one.update(f);seals.update(f);
+            one.update(f);seals.update(f);
             for(int i=0;i<counts.length;i++)if((one.mask&(1<<i))!=0)counts[i]++;
         }
-        check(seals.total()==6&&won>0,"special coverage");
-        Special back=new Special();for(int i=0;i<6;i++)back.restore(i,seals.best[i]);
-        check(back.total()==6,"restore");back.begin();check(back.earned==0&&back.total()==6,"reset cap");
+        System.out.println(java.util.Arrays.toString(counts));
+        check(seals.total()==Special.COUNT&&won>0,"special coverage");
+        Special back=new Special();for(int i=0;i<Special.COUNT;i++)back.restore(i,seals.best[i]);
+        check(back.total()==Special.COUNT,"restore");back.begin();check(back.earned==0&&back.total()==Special.COUNT,"reset cap");
         Special other=new Special();Flight free=new Flight();free.reset(999,true);
         free.boosts=20;free.hotCoast=free.soloCloud=true;free.time=1;
         check(!other.update(free)&&other.total()==0,"free seal leak");

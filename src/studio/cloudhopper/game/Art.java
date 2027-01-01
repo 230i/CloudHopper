@@ -54,7 +54,7 @@ final class Art {
     }
     boolean rich=true;
 
-    Art(Context ctx){
+    Art(Context ctx,boolean lowRam){
         for(int i=0;i<air.length;i++){
             int b=air[(i+1)%8];
             paintFront[i]=new LinearGradient(0,0,1,0,new int[]{air[i],mix(air[i],b,.13f),mix(air[i],b,.86f),b},null,Shader.TileMode.CLAMP);
@@ -62,9 +62,11 @@ final class Art {
         hand=Typeface.createFromAsset(ctx.getAssets(),"caveat.ttf");
         bold=Typeface.createFromAsset(ctx.getAssets(),"nunito.ttf");
         cn=Typeface.create("sans-serif-medium",Typeface.BOLD);
-        try(InputStream in=ctx.getAssets().open("dawn.png")){dawn=BitmapFactory.decodeStream(in);}
+        BitmapFactory.Options sky=new BitmapFactory.Options();
+        sky.inSampleSize=lowRam?2:1;
+        try(InputStream in=ctx.getAssets().open("dawn.png")){dawn=BitmapFactory.decodeStream(in,null,sky);}
         catch(Exception e){throw new IllegalStateException(e);}
-        try(InputStream in=ctx.getAssets().open("night.png")){night=BitmapFactory.decodeStream(in);}
+        try(InputStream in=ctx.getAssets().open("night.png")){night=BitmapFactory.decodeStream(in,null,sky);}
         catch(Exception e){throw new IllegalStateException(e);}
         try(InputStream in=ctx.getAssets().open("friends.png")){
             friends=BitmapFactory.decodeStream(in);
@@ -169,6 +171,7 @@ final class Art {
     final int[] light={0xffffed7c,0xff7189b9,0xffffcd73,0xffea9d58};
     void critter(float x,float y,float size,int i,float deg,float wing,float squeeze,boolean dive){
         c.save();c.translate(x,y);c.rotate(deg);
+        if(sleeping)squeeze=0;
         c.scale(size*(1+.40f*squeeze),size*(1-squeeze));
         Rect cell=cells[i];
         float k=24f/(base[i]-ay[i]);

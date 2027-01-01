@@ -19,7 +19,7 @@ public final class NightfallTest {
                 else check(n.card()==0);
                 if(!n.ready())check(n.hit(-53,151)==0);
                 if(n.actions()>0)check(n.card()==1);
-                check(n.tuck()>=0 && n.tuck()<.27 && n.volume()>.10 && n.volume()<.33);
+                check(n.foldedWing()>=1.7 && n.foldedWing()<=6.3 && n.volume()>.10 && n.volume()<.33);
                 prev=here;sky=n.sky();buttons=n.actions();
             }
             check(n.ready()&&n.hit(-53,151)==2&&n.hit(133,151)==3&&n.hit(40,79)==1&&n.hit(-211,71)==0);

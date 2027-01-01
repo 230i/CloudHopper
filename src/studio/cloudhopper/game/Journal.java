@@ -18,7 +18,7 @@ final class Journal {
     static final int COUNT=ROUTES.length;
     int rank;
     final int[] best=new int[3];
-    int startRank;
+    int startRank,earned;
     boolean advanced;
     void load(int saved,int a,int b,int c){
         rank=Math.min(COUNT,Math.max(0,saved));
@@ -42,7 +42,7 @@ final class Journal {
     }
     static int factor(int r){return 100+10*r;}
     void begin(Flight f){
-        advanced=false;startRank=rank;
+        advanced=false;startRank=rank;earned=0;
         f.factor=f.classic()?factor(rank):100;
     }
     boolean update(Flight f){
@@ -50,7 +50,7 @@ final class Journal {
         boolean dirty=false,complete=true;
         for(int i=0;i<3;i++){
             int next=Math.min(goal(i),value(f,i));
-            if(best[i]<next){best[i]=next;dirty=true;}
+            if(best[i]<next){best[i]=next;dirty=true;if(next==goal(i))earned|=1<<i;}
             if(best[i]<goal(i))complete=false;
         }
         if(complete){

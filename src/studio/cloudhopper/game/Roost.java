@@ -11,7 +11,7 @@ final class Roost {
     static void draw(Art a,float x,float y,float size,int rank,float t){
         draw(a,x,y,size,rank,t,-1,0,0);
     }
-    static void draw(Art a,float x,float y,float size,int rank,float t,int pet,float feet,float tuck){
+    static void draw(Art a,float x,float y,float size,int rank,float t,int pet,float feet,float wake){
         if(!(size>0))return;
         boolean fine=size>=112 && a.rich;
         float breeze=sn(2.7*t);
@@ -19,7 +19,7 @@ final class Roost {
         a.c.translate(x,y);a.c.scale(size/200,size/200);
         // Raise the early silhouettes so the empty space above the
         // branches doesn't shift the optical centre away from the menu title.
-        if(pet<0)a.c.translate(0,rank==0?-17:rank<=2?-11:rank<7?-6:0);
+        if(pet==-1)a.c.translate(0,rank==0?-17:rank<=2?-11:rank<7?-6:0);
         cloud(a,fine);
         if(rank>=7)flag(a,-1,breeze);
         if(rank>=8)flag(a,1,-breeze);
@@ -37,14 +37,17 @@ final class Roost {
             a.sticker(0xffb3ca57,STEM,2);
             a.move(-42,-6);a.q(-33,-11,-26,-5);a.q(-19,-16,-9,-13);a.q(-25,-5,-22,0);a.wash(0xffeff294);
         }
-        if(rank>=9&&pet<0)gem(a,rank==10,breeze);
+        if(rank>=9&&pet==-1)gem(a,rank==10,breeze);
         if(pet>=0){
-            // Sleep behind the front weave. The same pivot stays on the
-            // same vertical through free fall, compression and breathing.
-            float z=1.47f;
-            a.sleeping=true;
-            a.critter(0,feet-24*z*(1-tuck),z,pet,0,-16,tuck,false);
+            float z=1.54f;
+            a.sleeping=wake==0;
+            a.critter(1,feet-24*z-5*wake,z,pet,-6+8*wake,3+2*sn(t*2.42)+24*wake,0,false);
             a.sleeping=false;
+            if(wake==0)for(int j=0;j<2;j++){
+                float v=(t*.62f+j*.5f)%1;
+                float dx=41+v*18,dy=-50-32*v;
+                a.text("z",dx,dy,17+6*v,alpha(INK,sn(v*Math.PI)*.82f),a.hand);
+            }
         }
         basket(a,fine);
         if(rank>=5)ribbon(a,rank>=6,fine);
@@ -53,7 +56,7 @@ final class Roost {
             bloom(a,55,-4,.96f,0xffffedba,fine);
             bloom(a,69,-15,.70f,0xfff48d51,fine);
         }
-        if(rank>=9 && pet<0){
+        if(rank>=9 && pet==-1){
             a.star(-26,-32,6+breeze,0xffe99125);
             a.star(26,-27,6-breeze,0xffe99125);
         }

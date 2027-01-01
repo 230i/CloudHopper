@@ -15,8 +15,8 @@ final class Bedtime {
         float size=(float)g.lens.size(g.f);
         float radius=24*size;
         float target=g.f.onGround?start:surface-radius/(float)cos(slope);
-        float tuck=n.tuck(),q=Daylight.ease(n.age/n.land);
-        float y=zero+g.zoom*(n.y(start,target)+radius*tuck/(float)cos(slope));
+        float q=Daylight.ease(n.age/n.land);
+        float y=zero+g.zoom*n.y(start,target);
         float angle=g.angle+q*((float)toDegrees(slope)*.65f-g.angle);
         float scale=size*g.zoom;
         a.sleeping=n.age>=min(.12,n.land);
@@ -25,7 +25,7 @@ final class Bedtime {
         a.c.rotate((float)toDegrees(slope));
         a.oval(0,1,28*scale,5*scale,alpha(0xff091537,q*.54f));
         a.c.restore();
-        a.critter(x,y,scale,g.animal,angle,g.wingPose*(1-q)+5*q,tuck+(1-q)*g.squash,false);
+        a.critter(x,y,scale,g.animal,angle,g.wingPose*(1-q)+n.foldedWing()*q,0,false);
         a.sleeping=false;
         float t=(float)(n.age-n.land);
         for(int i=0;i<3;i++){

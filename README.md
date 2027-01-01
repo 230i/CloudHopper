@@ -2,30 +2,33 @@
 
 Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
 
-[下载 v0.6.33 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.33/CloudHopper-0.6.33.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.33) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+[下载 v0.6.35 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.35/CloudHopper-0.6.35.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.35) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
-[![云跃主界面，小雀站在晨光里的绿色山坡上](docs/screenshots/home.jpg)](docs/screenshots/README.md)
+[![小雀在云巢里熟睡](docs/screenshots/home.jpg)](docs/screenshots/README.md)
 
 ## 游戏截图
 
-| 连续滑行 · 双倍计分 | 穿过云层 |
+| 轻点唤醒 | 完成任务 |
 | :---: | :---: |
-| [![花猫从山谷起飞，进入双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![花猫飞上云端](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
-| **跨海飞往薄荷岛** | **夜航竞速** |
-| [![飞向第三座岛，帆船从下方经过](docs/screenshots/islands.jpg)](docs/screenshots/islands.jpg) | [![三位旅伴在月下冲向终点](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
-| **选择旅伴** | **日落归巢** |
-| [![小雀、企鹅、花猫和飞鼠](docs/screenshots/friends.jpg)](docs/screenshots/friends.jpg) | [![花猫在山坡入睡，显示本局成绩](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
+| [![在山顶的云巢等待出发](docs/screenshots/ready.jpg)](docs/screenshots/ready.jpg) | [![飞行中的短提示](docs/screenshots/notice.jpg)](docs/screenshots/notice.jpg) |
+| **特殊任务** | **日落入眠** |
+| [![查看星章进度](docs/screenshots/special.jpg)](docs/screenshots/special.jpg) | [![花猫在山坡上睡着](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
 
-[查看全部 12 张高清截图](docs/screenshots/README.md) · v0.6.32 中文版（v0.6.33 游戏画面相同） · Android 14 测试环境 · 2160 × 1080
+[查看全部截图](docs/screenshots/README.md) · Android 14 测试环境 · 2160 × 1080
 
 ## 怎么玩
 
+- **出发**　直接点主页的旅伴，或选经典模式后点一下画面。按住可接着俯冲，等候和唤醒期间不消耗日照。点左上角爪印更换旅伴。
 - **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。
 - **自由飞行和夜航**　不受日落限制的练习与 4.8 公里竞速。可在设置中选择镜头与画质。
-- **云巢**　完成任务提升基础倍率。收集谷底风轮和空中的信，挑战特殊星章。
+- **云巢**　完成任务提升基础倍率。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
 - **旅伴**　四种动物各有五种动作叫声，可分别试听和开关。
+
+## 兼容性测试
+
+[测试范围与复现说明](qa/compat/README.md) · Android 10 至 17 · 5 种横屏及方形窗口
 
 ## 桌面图标
 
@@ -57,7 +60,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-产物位于 `build/CloudHopper-0.6.33.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+产物位于 `build/CloudHopper-0.6.35.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
 
 ## 项目结构
 

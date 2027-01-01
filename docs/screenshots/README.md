@@ -1,35 +1,14 @@
-# 云跃 · 游戏截图
+# 云跃 · v0.6.35
 
-[返回项目首页](../../README.md) · [下载 v0.6.33](https://github.com/230i/CloudHopper/releases/tag/v0.6.33)
+[返回项目首页](../../README.md) · Android 14 渲染测试 · 2160 × 1080
 
-点击任意截图可查看 2160 × 1080 原图。
+截图来自自动操控的测试局，成绩和进度仅作展示。
 
-[![主界面上，小雀站在山顶，下方可选经典、自由和夜航模式](home.jpg)](home.jpg)
-
-## 从下坡到日落
-
-顺着坡面俯冲，再迎着上坡起飞。连续三次顺坡滑行后，左下角会亮起双倍计分标记。飞得够高，就能碰到云层。
-
-| 顺坡俯冲 | 连续滑行，分数翻倍 |
+| 起飞与滑行 | 旅途与任务 |
 | :---: | :---: |
-| [![花猫沿草坡向下俯冲](slide.jpg)](slide.jpg) | [![花猫带着金色尾迹飞出山谷，左下角显示双倍计分](combo.jpg)](combo.jpg) |
-| **触碰云层** | **跨海飞往薄荷岛** |
-| [![花猫飞到云层下缘，下方是山坡、星币和风之信](clouds.jpg)](clouds.jpg) | [![飞越帆船和海面，画面下方标出第三座岛](islands.jpg)](islands.jpg) |
-| **暮色中的最后几跳** | **日落后在山坡入睡** |
-| [![暮色下的山谷和金色飞行轨迹](sunset.jpg)](sunset.jpg) | [![花猫在第八座岛的山坡睡着，画面显示本局成绩](sleep.jpg)](sleep.jpg) |
-
-## 自由飞行与夜航
-
-| 自由飞行 · 飞鼠越过风车 | 夜航竞速 · 距终点 118 米 |
-| :---: | :---: |
-| [![飞鼠在风车上方滑翔](free.jpg)](free.jpg) | [![企鹅与两位对手在月光下冲向终点旗](race.jpg)](race.jpg) |
-
-## 旅伴与云巢
-
-| 选择旅伴 | 云巢任务 |
-| :---: | :---: |
-| [![小雀、企鹅、花猫和飞鼠四位旅伴](friends.jpg)](friends.jpg) | [![云巢任务目标与今日挑战进度](goals.jpg)](goals.jpg) |
-
-[![云巢成长页预览第十级云巢](nest.jpg)](nest.jpg)
-
-截图取自 [v0.6.32](https://github.com/230i/CloudHopper/tree/v0.6.32) 的中文界面。使用 Robolectric 原生图形模式在 Android 14 测试环境中运行游戏视图，加载发布版 APK 资源，通过自动操作回放截取不同场景。截图保留游戏原有界面，未添加宣传文字。
+| [![主页上的云巢](home.jpg)](home.jpg) | [![山顶等候唤醒](ready.jpg)](ready.jpg) |
+| [![离巢起跳](hop.jpg)](hop.jpg) | [![开始滑行](go.jpg)](go.jpg) |
+| [![任务完成提示](notice.jpg)](notice.jpg) | [![双倍计分](combo.jpg)](combo.jpg) |
+| [![触云](clouds.jpg)](clouds.jpg) | [![跨海](islands.jpg)](islands.jpg) |
+| [![暮色](sunset.jpg)](sunset.jpg) | [![日落入眠](sleep.jpg)](sleep.jpg) |
+| [![特殊任务进度](special.jpg)](special.jpg) | [![云巢成长](nest.jpg)](nest.jpg) |
