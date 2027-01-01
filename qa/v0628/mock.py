@@ -36,6 +36,7 @@ class TestGame implements Flight.Listener {
     void invalidate(){}
     void setKeepScreenOn(boolean x){}
     void requestRate(){}
+    void refreshLoop(){}
     void syncMusic(){}
 """+extract('    static final int HOME','    final Activity app;')+'''
     final SharedPreferences prefs;

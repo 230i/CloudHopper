@@ -4,7 +4,7 @@ package studio.cloudhopper.game;
 final class Journal {
     static final int METRES=0,STARS=1,SLIDES=2,MAIL=3,CHAIN=4,ISLAND=5,CLOUD=6,SECONDS=7,STREAKS=8;
     static final int[][] ROUTES={
-        {STARS,8,SLIDES,2,METRES,500},
+        {STARS,15,SLIDES,3,METRES,1100},
         {MAIL,2,CHAIN,3,ISLAND,2},
         {SECONDS,5,STARS,35,SLIDES,9},
         {CLOUD,1,CHAIN,5,ISLAND,3},
@@ -13,7 +13,7 @@ final class Journal {
         {ISLAND,5,CHAIN,8,SECONDS,15},
         {CLOUD,3,SLIDES,35,STREAKS,4},
         {METRES,12000,SECONDS,24,MAIL,16},
-        {ISLAND,7,CLOUD,5,SECONDS,34}
+        {ISLAND,7,CLOUD,5,SECONDS,28}
     };
     static final int COUNT=ROUTES.length;
     int rank;
@@ -22,7 +22,7 @@ final class Journal {
     boolean advanced;
     int baselineStars,baselineClean,baselineClouds,baselineEntries,baselineMail,baselineMeters;
     int changeRank,completed;
-    private void anchor(Flight f){
+    void anchor(Flight f){
         baselineStars=f.stars;baselineClean=f.clean;baselineClouds=f.clouds;
         baselineEntries=f.entries;baselineMail=f.letters;baselineMeters=f.meters();
     }

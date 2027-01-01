@@ -24,7 +24,7 @@ public final class CloudTest {
         Flight f=new Flight();f.reset(735,false);Meter m=new Meter(f);
         boolean key=false;int cursor=0,firstWake=0,last=0;
         Lens l=new Lens();l.reset();
-        for(int i=0;i<6296;i++){
+        for(int i=0;i<6308;i++){
             if(cursor<ComboTest.events.length&&i==ComboTest.events[cursor]){key=!key;cursor++;}
             f.step(key);l.step(f);
             if(m.hits>last){

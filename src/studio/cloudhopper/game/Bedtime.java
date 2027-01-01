@@ -66,11 +66,16 @@ final class Bedtime {
         String title=g.t("第 "+f.island()+" 岛","第 "+f.island()+" 島","Island "+f.island());
         a.label(title+"   ·   "+f.meters()+" m",0,-167,20,soft);
         a.label(""+f.score(),0,-119,52,0x990f1b3e);a.label(""+f.score(),0,-122,52,honey);
-        String best=f.meters()>g.prevBest?g.t("新距离纪录","新距離紀錄","New distance record"):
+        String best=g.personalBest?g.t("新得分纪录","新得分紀錄","New high score"):f.meters()>g.prevBest?g.t("新距离纪录","新距離紀錄","New distance record"):
             g.t("最远 ","最遠 ","Best ")+g.best+" m";
         int extra=g.medalCount()-g.medals;
         if(extra>0)best+=g.t("   徽章 +","   徽章 +","   Badges +")+extra;
-        a.label(best,0,-82,16,soft);
+        String rank=g.lastRank>0?g.t("本机 #","本機 #","Local #")+g.lastRank:g.t("排行榜","排行榜","Top 20");
+        a.label(best+"    ·    "+rank+"  ›",0,-82,15,g.personalBest?honey:soft);
+        if(g.personalBest){
+            float r=6+1.4f*sn(g.rest.age*4);
+            a.star(-139,-123,r,honey);a.star(139,-123,r,honey);
+        }
         a.line(-165,-61,165,-61,1,0x425899cb);
         for(int i=0;i<3;i++){
             float x=(i-1)*115;

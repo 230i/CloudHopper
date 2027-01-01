@@ -1,4 +1,4 @@
-# 云跃 · v0.6.37
+# 云跃 · v0.6.38
 
 [返回项目首页](../../README.md) · Android 14 渲染测试 · 2160 × 1080
 
@@ -13,7 +13,9 @@
 | [![触云](clouds.jpg)](clouds.jpg) | [![跨海](islands.jpg)](islands.jpg) |
 | [![暮色](sunset.jpg)](sunset.jpg) | [![日落入眠](sleep.jpg)](sleep.jpg) |
 | [![特殊任务进度](special.jpg)](special.jpg) | [![云巢成长](nest.jpg)](nest.jpg) |
-| [![自由飞行](free.jpg)](free.jpg) | [![夜航冲线](race.jpg)](race.jpg) |
+| [![自由飞行](free.jpg)](free.jpg) | [![夜航竞速](race.jpg)](race.jpg) |
+| [![经典排行榜](board.jpg)](board.jpg) | [![双图标奖励](pair.jpg)](pair.jpg) |
+| [![夜航距离选择](long.jpg)](long.jpg) | [![日落前的滑行](timer.jpg)](timer.jpg) |
 
 ### 选择旅伴
 

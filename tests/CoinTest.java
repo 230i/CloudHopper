@@ -45,6 +45,7 @@ public final class CoinTest {
             int rewards=0;
             for(int i=0;i<r.count&&r.itemX(i)<f.x-55;i++){
                 if(r.post[i])continue;
+                if(r.height(r.itemX(i))-r.iy[i]>80){check(r.taken[i]<0,"grounded player took aerial coin");continue;}
                 check(r.taken[i]==i,"missed a ground pickup");
                 passed++;rewards++;
             }

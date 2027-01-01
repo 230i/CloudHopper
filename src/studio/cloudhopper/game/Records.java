@@ -16,7 +16,7 @@ final class Records {
         {"最远距离","最遠距離","Distance"},
         {"最长双倍","最長雙倍","Longest ×2"},
         {"最远岛屿","最遠島嶼","Island"},
-        {"顺坡落地","順坡落地","Smooth slides"},
+        {"顺坡起飞","順坡起飛","Smooth slides"},
         {"最长连击","最長連擊","Best chain"},
         {"触碰云层","觸碰雲層","Cloud touches"},
         {"收集星币","收集星幣","Coins"}

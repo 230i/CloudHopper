@@ -177,6 +177,18 @@ final class Art {
         float k=24f/(base[i]-ay[i]);
         rect.set((cell.left-ax[i])*k,(cell.top-ay[i])*k,(cell.right-ax[i])*k,(cell.bottom-ay[i])*k);
         fill(Color.WHITE);c.drawBitmap(friends,cell,rect,p);
+        // Add separate actions without deforming the body atlas.
+        if(i==2&&!sleeping){
+            c.save();c.translate(-14,1);c.rotate(dive?-19:sn(t*5)*11+wing*.16f);
+            move(0,0);q(-6,1,-10,-3);q(-15,-8,-12,-11);
+            edge(0xff864025,5.3f);edge(0xffffac48,3.8f);
+            line(-12.3f,-10,-12.6f,-8.5f,3.7f,0xfffff2da);c.restore();
+        }
+        if(i==3&&!sleeping&&!dive&&wing>36){
+            float span=min(1,(wing-36)/35);
+            move(-6,11);q(-16,3-6*span,-22,9-11*span);q(-16,13,-12,16);
+            sticker(0xffedb678,0xff8f5535,.86f);
+        }
         float ex=(eyeX[i]-ax[i])*k,ey=(eyeY[i]-ay[i])*k;
         if(sleeping||(t+i*.64f)%4.3f>4.18f||singing||squeeze>.145f){
             float width=(i==0?55:i==1?46:49)*k;
@@ -377,13 +389,28 @@ final class Art {
         move(-32,0);q(0,11,32,0);edge(0xe1ecae5d,4);line(-9,30,9,30,4,0xff975942);
         c.restore();
     }
+    // Reuse height samples in world space as the viewport slides. A
+    // generation change invalidates all slots even when a Ridge is reused.
+    private final int[] sampleX=new int[4096];
+    private final double[] sampleY=new double[4096];
+    private Flight.Ridge lastRidge;
+    private int generation;
+    private float terrainY(Flight.Ridge r,int x){
+        int slot=x&4095;
+        if(sampleX[slot]!=x){sampleX[slot]=x;sampleY[slot]=r.height(x);}
+        return (float)sampleY[slot];
+    }
     void meadow(Flight.Ridge ridge, float left, float right, float floor, float scale) {
+        if(lastRidge!=ridge||generation!=ridge.generation){
+            generation=ridge.generation;lastRidge=ridge;
+            java.util.Arrays.fill(sampleX,Integer.MIN_VALUE);
+        }
         int step=rich?6:10;
         int from=(int)Math.floor(left/step)*step-step,to=(int)Math.ceil(right/step)*step+step;
         move(from,floor);
         ridgeline.rewind();
         for(int i=from;i<=to;i+=step){
-            float y=(float)ridge.height(i);
+            float y=terrainY(ridge,i);
             l(i,y);
             if(i==from)ridgeline.moveTo(i,y);else ridgeline.lineTo(i,y);
         }
@@ -401,7 +428,10 @@ final class Art {
             float depth=k==0?14:k==1?37:k==2?82:k==3?101:175;
             move(from-3,-72);l(to+3,-72);
             for(int i=to;i>=from-18;i-=rich?9:15){
-                float d=(float)ridge.height(i-u*(style==1?-23:style==2?10:34));
+                float at=i-u*(style==1?-23:style==2?10:34);
+                int tick=(int)floor(at);
+                float d=terrainY(ridge,tick);
+                if(at!=tick)d+=(terrainY(ridge,tick+1)-d)*(at-tick);
                 float edge=depth+(2+u*16)*sn(.013*i+style+u*2)+(1+u*8)*cs(.021*i-u);
                 if(style==1)edge+=7*u*cs(i*.011+u*4);
                 if(style==2)edge-=u*16;
@@ -412,8 +442,8 @@ final class Art {
             wash(k==0?upper:k==1?mix(upper,leaf,.62f):k==2?leaf:k==3?mix(leaf,shade,.45f):shade);
         }
         if(rich){
-            for(int i=(int)floor(left/36);i<=right/36;i++){
-                float x=i*36f+8*sn(i*7.5),y=(float)ridge.height(x)+36+98*abs(sn(i*6.865));
+            for(int i=(int)floor(left/54);i<=right/54;i++){
+                float x=i*54f+8*sn(i*7.5),y=(float)ridge.height(x)+36+98*abs(sn(i*6.865));
                 int color=i%2==0?alpha(upper,.22f):0x31fffaac;
                 if(style==1){
                     dot(x,y,2.6f,color);dot(x+9,y+9,1.7f,color);
@@ -433,7 +463,7 @@ final class Art {
         c.restore();
         pen(mix(dark,shade,.3f),5.3f);c.drawPath(ridgeline,p);
         pen(mix(upper,PAPER,.81f),3.5f);c.drawPath(ridgeline,p);
-        int stride=rich?106:158;
+        int stride=rich?139:198;
         for(int i=(int)floor(left/stride);i<right/stride+1;i++){
             float x=i*stride+12*cs(i*21.56), y=(float)ridge.height(x);
             if(abs(x-34)<40||y>211)continue;
@@ -609,7 +639,7 @@ final class Art {
         move(0,-29);q(10,-20,19,-23);q(29,-19,33,0);l(0,0);wash(0x6834627a);
         c.restore();
     }
-    void award(float x,float y,int kind,String text,float v,float pop,boolean hot){
+    void award(float x,float y,int kind,int companion,String text,float v,float pop,boolean hot){
         c.save();c.translate(x,y);c.scale(pop,pop);
         int ink=alpha(0xff583245,.84f*v),milk=alpha(0xfffff8db,v);
         int lemon=alpha(hot?0xffffcf4a:0xff92eadf,v);
@@ -621,6 +651,12 @@ final class Art {
         fill(hot?alpha(0xffffe07a,v):milk);c.drawText(text,0,8.5f,p);
         p.setTextSkewX(0);
         c.translate(0,-26);
+        if(companion!=0){c.translate(-19,0);awardIcon(companion,ink,milk,lemon);c.translate(38,0);}
+        awardIcon(kind,ink,milk,lemon);
+        star(23,-7,4,lemon);if(companion==0)star(-24,5,3,milk);c.restore();
+    }
+    void awardIcon(int kind,int ink,int milk,int lemon){
+        c.save();
         if(kind==Flight.CLOUD){
             move(-11,6);b(-22,5,-19,-6,-11,-6);b(-8,-16,6,-15,8,-6);
             b(20,-9,23,7,11,7);l(-11,6);sticker(milk,ink,2.5f);
@@ -637,13 +673,18 @@ final class Art {
             q(-3,18,-19,-4);sticker(milk,ink,2.6f);
             star(-11,-7,5,lemon);
         }
-        star(23,-7,4,lemon);star(-24,5,3,milk);c.restore();
+        c.restore();
     }
-    void flare(float x,float y,float scale,float remaining){
+    void flare(float x,float y,float scale,float remaining,float duration){
         c.save();c.translate(x,y);c.scale(scale,scale);
         float phase=1-remaining/1.17f;
         for(int i=0;i<7;i++){
+            float heat=Daylight.ease(duration/12);
             double a=t*2.6+i*2*PI/7;
+            if(duration>3&&i%2==0){
+                float r=39+heat*6;
+                star(r*cs(-a),r*sn(-a),2.4f+1.6f*heat,alpha(0xffaceffa,Daylight.ease((duration-3)/2)));
+            }
             float r=35+sn(a*3+t*3)*3;
             star(r*cs(a),r*sn(a),3+2*sn(i+5*t),i%2==0?0xffffe277:0xfffff1c1);
         }

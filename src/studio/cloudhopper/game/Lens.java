@@ -3,7 +3,7 @@ import static java.lang.Math.*;
 
 /** Framing only. World physics and touch events never use camera coordinates. */
 final class Lens {
-    static final double FIXED=.62, NEAR=.792, FAR=.543;
+    static final double FIXED=.62, NEAR=.770, FAR=.543;
     static final double TOP=58, BOTTOM=472;
     // Ground at y=130 is invariant under zoom, for the default floating lens.
     private static final double ANCHOR=130, SCREEN=393;
@@ -44,16 +44,17 @@ final class Lens {
         double reach=smooth((height-32)/535);
         double cruise=smooth((f.vx-480)/610);
         double desired=NEAR-(NEAR-FAR)*max(reach,.27*cruise);
-        if(!f.onGround && f.vy<0 && desired<scale-.025)hold=.35;
+        if(!f.onGround && f.vy<0 && desired<scale-.025)hold=.67;
         else hold=max(0,hold-dt);
         // Let several connected jumps share a wider view without parking
         // it there for the entire run. Retreat smoothly before the peak,
         // then breathe back in on descent. Do not reverse the terrain.
         double direction=desired-limit;
-        double relaxation=direction<0?8.5:2.8;
+        double relaxation=direction<0?8.1:1.85;
         if(direction<0||hold<=0)limit+=direction*relaxation*dt;
-        double safe=max(.008,min(.064,.72*f.vx*scale*scale/1240));
-        double target=Flight.bound((limit-scale)*3.18,-.179,safe);
+        double safe=max(.008,min(.047,.72*f.vx*scale*scale/1240));
+        if(abs(panRate)>58)safe*=.57;
+        double target=Flight.bound((limit-scale)*3.06,-.159,safe);
         double rate=(target-scaleRate)*(target<scaleRate?10.2:7.5);
         scaleRate+=Flight.bound(rate,-.74,.60)*dt;
         scaleRate=min(safe,scaleRate);

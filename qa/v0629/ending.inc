@@ -44,7 +44,7 @@
     if(g.f.time!=0||g.f.clock!=Flight.DAY)throw new AssertionError("daylight during wake");
     g.simulate(1370);g.simulate(1590);
     if(!g.f.held||Math.abs(g.f.time-.07)>Flight.STEP)throw new AssertionError("wake hold");
-    g.f.stars=8;g.f.clean=2;g.f.travel=5000;
+    g.f.stars=15;g.f.clean=3;g.f.travel=11000;
     g.collectGoals();g.collectGoals();
     if(g.noticeIn!=3||g.notices[0]!=-1||g.notices[1]!=-2||g.notices[2]!=-3||g.journal.rank!=1)throw new AssertionError("simultaneous goals");
     g.pause();g.simulate(4700);

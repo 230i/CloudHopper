@@ -7,7 +7,7 @@ public final class SlopeTest {
     static void trace(boolean hold){
         Flight f=new Flight();f.reset(735,false);
         int cursor=0,contacts=0,lift=0;boolean button=false;
-        for(int tick=1;tick<=6296;tick++){
+        for(int tick=1;tick<=6308;tick++){
             if(cursor<ComboTest.events.length&&tick-1==ComboTest.events[cursor]){cursor++;button=!button;}
             int n=f.clean;
             boolean ground=f.onGround;
@@ -25,7 +25,7 @@ public final class SlopeTest {
             if(tick==3598)check(f.doubled()&&f.landingValue==210,"next slide doubled");
         }
         check(f.boostLinks==1&&f.boosts==1&&f.hotCoast&&f.doubled()&&f.island()==2,"jet and coast");
-        check(f.clean==9&&f.chain==7&&f.score()==6124,"reference ledger");
+        check(f.clean==9&&f.chain==7&&f.score()==6109,"reference ledger");
     }
     static void jet(){
         Flight active=new Flight(),reference=new Flight();
@@ -77,6 +77,10 @@ public final class SlopeTest {
             for(int i=0;i<counts.length;i++)if((one.mask&(1<<i))!=0)counts[i]++;
         }
         System.out.println(java.util.Arrays.toString(counts));
+        // Exercise back-to-back hot landings on a separate, deterministic course.
+        Pilot extra=new Pilot(1);extra.reset(173);Flight route=extra.runner;route.reset(173,false);seals.begin();
+        while(!route.over&&route.time<600){extra.step();seals.observe(route);}
+        seals.update(route);check(route.over&&(seals.mask&(1<<13))!=0,"two consecutive hot shores");
         check(seals.total()==Special.COUNT&&won>0,"special coverage");
         Special back=new Special();for(int i=0;i<Special.COUNT;i++)back.restore(i,seals.best[i]);
         check(back.total()==Special.COUNT,"restore");back.begin();check(back.earned==0&&back.total()==Special.COUNT,"reset cap");
@@ -84,7 +88,7 @@ public final class SlopeTest {
         free.boosts=20;free.hotCoast=free.soloCloud=true;free.time=1;
         check(!other.update(free)&&other.total()==0,"free seal leak");
         check(Daylight.rate(230,5)>Daylight.rate(920,5)&&Daylight.rate(920,5)>Daylight.rate(920,4),"forward rate");
-        check(Daylight.rate(1100,0)<0&&Daylight.rate(1100,1)>0&&Daylight.bonus(2)<Daylight.bonus(1),"island pressure");
+        check(Daylight.rate(1100,0)>0&&Daylight.rate(1100,1)>0&&Daylight.bonus(2)<Daylight.bonus(1),"island pressure");
         System.out.println("PASS 96 runs. Per-seal qualifying counts "+java.util.Arrays.toString(counts)+" confirmed slides from a shore contact "+won);
     }
 }

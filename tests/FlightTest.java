@@ -32,7 +32,7 @@ public final class FlightTest {
         while(f.jumps<1&&f.time<3)f.step(false);
         double ascent=f.vy;
         while(!f.onGround&&f.time<5)f.step(false);
-        check(f.clean==1&&f.high>150&&ascent < -480,"Clean first launch");
+        check(f.clean==0&&f.pending&&f.high>150&&ascent < -480,"Clean first launch");
         System.out.printf("First landing t=%.4f x=%.2f peak clearance=%.2f clean=%d%n",f.time,f.x,f.high,f.clean);
         f.reset(111,true);
         while(f.time<.39)f.step(true);

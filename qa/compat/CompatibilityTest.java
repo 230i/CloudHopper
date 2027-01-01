@@ -43,7 +43,7 @@ public class CompatibilityTest {
             for(int i=0;i<8;i++)g.simulate(g.lastSim+120);
             double t=g.f.time;
             g.simulate(g.lastSim+500);
-            assertEquals(.5,g.f.time-t,.0043);
+            assertEquals(t,g.f.time,0);assertEquals(Game.PAUSE,g.state);
             g.pause();
             slide(0,0,-90);slide(2,35,0);slide(1,97,143);
             assertEquals(Game.PAUSE,g.state);
@@ -74,6 +74,33 @@ public class CompatibilityTest {
             g.simulate(g.lastSim+1400);assertEquals(Game.PAUSE,g.state);
             g.finish();assertFalse(prefs.contains("paused.637"));
         }
+        g.raceLength(false);g.start(false,true);
+        slide(0,71,-179);slide(1,71,-179);
+        assertEquals(Game.READY,g.state);assertEquals(9600,g.f.finish);
+        assertEquals(9600,g.rivals[0].runner.finish);
+        g.wake(100);g.simulate(250);g.pause();ResumeRun.restore(g);
+        assertEquals(Game.PAUSE,g.state);assertTrue(g.marathon);assertEquals(9600,g.f.finish);
+        g.home();g.raceLength(false);g.start(false,true);g.wake(100);g.simulate(250);g.pause();
+        try{
+            java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+            java.io.DataOutputStream out=new java.io.DataOutputStream(bytes);
+            ResumeRun.transfer(g,new Checkpoint(null,out));
+            java.util.zip.CRC32 check=new java.util.zip.CRC32();check.update(bytes.toByteArray());
+            out.writeLong(check.getValue());
+            prefs.edit().putString("paused.637",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP)).commit();
+        }catch(java.io.IOException e){throw new AssertionError(e);}
+        g.raceLength(true);ResumeRun.restore(g);
+        assertEquals(Game.PAUSE,g.state);assertFalse(g.marathon);assertEquals(4800,g.f.finish);
+        g.home();g.start(false,false);g.change(Game.RUN);
+        g.f.time=1;g.f.chain=3;g.f.points=90;g.reward(Flight.SMOOTH,90);assertFalse(g.awardHot);
+        g.f.points+=100;g.f.extra+=100;g.reward(Flight.LETTER,200);assertTrue(g.awardHot);
+        int first=g.lastValue;
+        g.f.points+=20;g.f.extra+=20;g.reward(Flight.GUST,40);
+        assertEquals(first+g.lastValue,g.awardSum);assertEquals(Flight.LETTER,g.extraIcon);
+        g.pause();prefs.edit().putInt("roost",7).putInt("seal2",1).putInt("card0",2).commit();
+        ResumeRun.restore(g);assertEquals(Game.PAUSE,g.state);assertEquals(7,g.journal.rank);
+        assertEquals(Flight.LETTER,g.extraIcon);assertTrue(g.special.best[2]>=1);
+        g.back();g.pause();assertEquals(7,prefs.getInt("roost",0));g.home();
         prefs.edit().putString("paused.637","broken").commit();
         ResumeRun.restore(g);assertEquals(Game.HOME,g.state);assertFalse(prefs.contains("paused.637"));
         assertEquals(2,Game.divisor(120,90));assertEquals(2,Game.divisor(90,60));
@@ -100,6 +127,8 @@ public class CompatibilityTest {
             Bitmap image=Bitmap.createBitmap(s[0],s[1],Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(image);
             g.home();render(canvas);
+            g.tap(g.side+279,g.top+28);assertEquals(Game.BOARD,g.state);render(canvas);
+            g.back();assertEquals(Game.HOME,g.state);int entries=g.board.size;
             assertTrue((image.getPixel(s[0]/2,s[1]/2)>>>24)>0);
             g.openJournal();g.bookTab=1;g.sealPage=2;render(canvas);g.back();
             g.start(false,false);render(canvas);
@@ -120,6 +149,10 @@ public class CompatibilityTest {
             g.f.clock=.001;g.simulate(g.lastSim+80);assertEquals(Game.SLEEP,g.state);
             for(int i=0;i<48;i++)g.tickRest(.07f);
             assertTrue(g.rest.ready());render(canvas);
+            g.saveRun();assertEquals(entries+1,g.board.size);
+            g.tap(g.mx+Nightfall.X*g.resultScale(),g.my-82*g.resultScale());
+            assertEquals(Game.BOARD,g.state);render(canvas);
+            g.back();assertEquals(Game.SLEEP,g.state);assertEquals(entries+1,g.board.size);
             for(int m=0;m<2;m++){
                 g.start(m==0,m==1);g.wake(100);g.simulate(250);render(canvas);
                 g.pause();g.finish();assertEquals(Game.STATS,g.state);render(canvas);
@@ -127,6 +160,23 @@ public class CompatibilityTest {
             g.home();image.recycle();
         }
         regression(host,prefs);
+        assertEquals(5,g.board.size);
+        for(int i=0;i<25;i++){
+            g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=10000+i*100;
+            g.f.travel=3000;g.f.over=true;g.finish();g.saveRun();
+            assertEquals(1,g.lastRank);
+        }
+        assertEquals(20,g.board.size);assertEquals(4,g.board.pages());
+        g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=12400;
+        g.f.travel=3000;g.f.over=true;g.finish();assertEquals(2,g.lastRank);
+        g.start(false,false);g.change(Game.RUN);g.f.time=5;g.f.points=12390;
+        g.f.travel=3100;g.f.over=true;g.finish();assertEquals(1,g.lastRank);
+        Leaderboard again=new Leaderboard();again.load(prefs);
+        assertEquals(20,again.size);assertEquals(310,again.rows[0].metres);
+        for(int i=1;i<20;i++)assertFalse(again.rows[i].ahead(again.rows[i-1]));
+        g.home();g.openBoard();g.tap(g.mx-100,g.my+166);assertEquals(3,g.boardPage);
+        g.tap(g.mx+100,g.my+166);assertEquals(0,g.boardPage);g.back();
+        System.out.println("PASS Classic top 20, order, ties, pause, duplicate save, paging and reload");
         Art lite=new Art(host,true);
         assertTrue(lite.dawn.getWidth()<1000 && lite.night.getWidth()<1000);
         assertEquals(g.a.friends.getWidth(),lite.friends.getWidth());

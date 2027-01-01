@@ -71,15 +71,15 @@ final class Calls {
     static final int WAKE=5, REST=6;
     static int alternate(int pet,int kind){return START+4*PER_PET+7*pet+kind;}
     static int choose(Flight f,int pet,int k,int count){
-        boolean shortAnswer=k==CLOUD&&-f.vy<245;
-        boolean lightTap=k==IMPACT&&f.impactLoss<775;
-        boolean alternate=shortAnswer||lightTap||(count%3==1)||(k==LIFT&&!f.cleanRelease);
+        boolean shortAnswer=k==CLOUD&&-f.vy<(pet==2?338:pet==3?290:256);
+        boolean lightTap=k==IMPACT&&f.impactLoss<(pet==2?1030:775);
+        boolean alternate=shortAnswer||lightTap||(count%(pet==2?2:3)==1)||(k==LIFT&&!f.cleanRelease);
         return alternate?alternate(pet,k):index(pet,k);
     }
     static boolean interrupted(Flight f,int k,boolean press){
         if(k==IMPACT)return false;
         if(f.onGround&&!f.classic()&&k==STREAK)return false;
-        return press||f.onGround||(k==CLOUD&&f.vy>12)||(k==HIGH&&f.vy>80);
+        return press||f.onGround||(k==CLOUD&&f.vy>68)||(k==HIGH&&f.vy>80);
     }
     static int launch(Flight f){return f.launchUp>=685?HIGH:LIFT;}
     // Use the actual arc for phrasing. Small playback changes preserve the

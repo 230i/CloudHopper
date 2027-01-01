@@ -24,7 +24,7 @@ final class Daily {
         if(type==0){
             // Entries survive both a broken chain and a rough shore landing.
             if(f.entries>0||f.doubled())failed=true;
-            else if(f.gates>=1)progress=goal;
+            else if(f.gates>=1){if(f.clean>0)progress=goal;else failed=true;}
         }else{
             // The next coast can yield a coin before the landing tick increments gates.
             // Move the baseline on departure and include any pickup ON this step.
@@ -34,7 +34,7 @@ final class Daily {
             progress=Math.max(progress,Math.min(goal,previous-baseline));
         }
         // The sunset step can still contain a valid landing or pickup.
-        if(progress==goal)won=true;
+        if(progress==goal&&(type!=2||f.clean>0))won=true;
         else if(f.over)failed=true;
     }
 

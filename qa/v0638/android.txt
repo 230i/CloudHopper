@@ -1,0 +1,27 @@
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 29 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 30 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 31 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 32 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 33 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 34 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 35 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 36 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences
+PASS 3 snapshot continuations, score & rival equivalence, menu, gaps, pacing
+PASS Classic top 20, order, ties, pause, duplicate save, paging and reload
+PASS API 37 launches, 5 viewports, gestures, modes, sleep, lifecycle and preferences

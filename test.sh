@@ -9,7 +9,7 @@ if [[ -n "${ECJ:-}" ]]; then
 else
     javac -encoding UTF-8 -d "$T" "$G"/{Checkpoint,Flight,Departure,Pilot,Lens,SceneFrame,Calls,Journal,Daylight,CallTiming,DayRoute,Daily,Special,Nightfall}.java tests/*.java
 fi
-for name in FlightTest RouteTest PilotTest Pack IslandTest ComboTest Clearance CoinTest CloudTest TimingTest Benchmark LaunchTest CameraTest UpdateTest DailyTest VoiceTest DepartureTest SlopeTest NightfallTest FlowTest; do
+for name in FlightTest RouteTest PilotTest Pack IslandTest ComboTest Clearance CoinTest CloudTest TimingTest Benchmark LaunchTest CameraTest UpdateTest DailyTest VoiceTest DepartureTest SlopeTest NightfallTest FlowTest BalanceTest; do
     java -cp "$T" studio.cloudhopper.game."$name"
 done
 java -cp "$T" studio.cloudhopper.game.Landfall > "$T/landfall.csv"

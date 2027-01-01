@@ -11,7 +11,7 @@ final class Daylight {
         double speed=Flight.bound((vx-310)/730,0,1);
         double relief=speed*speed*(3-2*speed);
         double pressure=min(1.14,.165*passed);
-        return 1+pressure-(1.10-min(.19,.032*passed))*relief;
+        return max(.045,1+pressure-(1.10-min(.19,.032*passed))*relief);
     }
     static double bonus(int passed){return Flight.BONUS/(1+.16*passed);}
     static double left(Flight f){

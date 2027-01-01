@@ -18,7 +18,7 @@ import static java.lang.Math.*;
 import static studio.cloudhopper.game.Art.*;
 
 final class Game extends View implements Flight.Listener,Choreographer.FrameCallback {
-    static final int HOME=0,READY=1,RUN=2,PAUSE=3,STATS=4,OPTIONS=5,ANIMALS=6,BOOK=7,MISSIONS=8,MIX=9,SLEEP=10;
+    static final int HOME=0,READY=1,RUN=2,PAUSE=3,STATS=4,OPTIONS=5,ANIMALS=6,BOOK=7,MISSIONS=8,MIX=9,SLEEP=10,BOARD=11;
     static final int[] CAPS={0,30,60,90,120,144};
     final Activity app;
     final SharedPreferences prefs;
@@ -46,6 +46,11 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         waking=f.classic()?WAKE:0;
     }
     void notifyGoal(int id){
+        if(noticeIn==notices.length){
+            if(noticeOut==0)return;
+            System.arraycopy(notices,noticeOut,notices,0,noticeIn-noticeOut);
+            noticeIn-=noticeOut;noticeOut=0;
+        }
         if(noticeIn==noticeOut)noticeStart=f.time;
         notices[noticeIn++]=id;
     }
@@ -55,7 +60,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             progressModified=true;
             for(int i=0;i<3;i++)if((journal.completed&(1<<i))!=0)notifyGoal(-1-3*journal.changeRank-i);
             for(int i=0;i<Special.COUNT;i++)if(((special.mask^seals)&(1<<i))!=0)notifyGoal(4+i);
-            if(journal.completed!=0||seals!=special.mask)persistJournal();
+            if(journal.completed!=0||seals!=special.mask){persistJournal();refreshSnapshot=true;}
         }
     }
     final Records records=new Records();
@@ -63,16 +68,24 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     final Daily challenge=new Daily();
     int mapDay,mask=CallTiming.ALL;
     boolean recordsPage;
+    final Leaderboard board=new Leaderboard();
+    int boardPage,boardParent,lastRank;
     int journalParent;
-    boolean progressModified;
+    boolean restoring;
+    boolean progressModified,refreshSnapshot,personalBest;
     double pointsTime=-10;
     int lastValue,awardKind;
     String awardText="";
     boolean awardHot;
+    int extraIcon,awardSum;
     void reward(int type,int raw){
-        if(type!=Flight.SMOOTH&&type!=Flight.CLOUD&&f.time-pointsTime<.45)return;
-        lastValue=f.score()-f.scaled(f.meters()+f.points+f.extra-raw);
-        awardKind=type;pointsTime=f.time;awardHot=f.doubled();awardText="+"+lastValue;
+        int delta=f.score()-f.scaled(f.meters()+f.points+f.extra-raw);
+        boolean boosted=f.doubled()&&!(type==Flight.SMOOTH&&f.chain==3);
+        boolean join=f.time-pointsTime<.45 && boosted==awardHot;
+        extraIcon=join?(type==awardKind?extraIcon:awardKind):0;
+        awardSum=delta+(join?awardSum:0);
+        lastValue=delta;awardKind=type;pointsTime=f.time;
+        awardHot=boosted;awardText="+"+awardSum;
     }
     int[] played=new int[5];
     final Random rnd=new Random();
@@ -82,7 +95,16 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     final Lens lens=new Lens();
     final SceneFrame scene=new SceneFrame();
     final Pilot[] rivals={new Pilot(0),new Pilot(1)};
-    boolean music,musicReady,raceChoice;
+    boolean music,musicReady,raceChoice,marathon;
+    String nightKey(){return marathon?"night9600":"night4800";}
+    void raceLength(boolean longer){
+        marathon=longer;
+        daily=Safe.number(prefs,nightKey()+"Day",0);
+        recordMs=Safe.number(prefs,nightKey()+"Ms",0);
+    }
+    void setDistance(int distance){
+        f.finish=distance;for(Pilot p:rivals)p.runner.finish=distance;
+    }
     int daily,recordMs,prevMs,savedStars,savedLetters,earnedStars,earnedLetters,recordChain,medals;
     int sections,won;
     float doubleFlash;
@@ -148,13 +170,13 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     Game(Activity context) {
         super(context);app=context;
         prefs=context.getSharedPreferences("cloud.hopper.preferences",Context.MODE_PRIVATE);
-        records.load(prefs);
+        records.load(prefs);board.load(prefs);
         for(int i=0;i<Special.COUNT;i++)special.restore(i,Safe.number(prefs,"seal"+i,0));
         journal.load(Safe.number(prefs,"roost",0),Safe.number(prefs,"card0",0),Safe.number(prefs,"card1",0),Safe.number(prefs,"card2",0));
         animal=option("pet",4);quality=option("quality",3); limit=option("fps",CAPS.length);
         language=option("locale",4);sound=Safe.flag(prefs,"effect",true);vibe=Safe.flag(prefs,"haptic",true);
         tips=Safe.flag(prefs,"hints",true);best=Safe.number(prefs,"best",0);freeBest=Safe.number(prefs,"freebest",0);maxScore=Safe.number(prefs,"score",0);
-        daily=Safe.number(prefs,"night4800Day",0);recordMs=Safe.number(prefs,"night4800Ms",0);
+        raceLength(false);
         savedStars=Safe.number(prefs,"stars",0);savedLetters=Safe.number(prefs,"mail",0);
         recordChain=Safe.number(prefs,"chain",0);sections=Safe.number(prefs,"areas",0);won=Safe.number(prefs,"won",0);
         music=Safe.flag(prefs,"music",true);
@@ -183,7 +205,20 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             int selected=Calls.index(animal,0);
             for(int i=0;i<Calls.PER_PET;i++)loadClip(context,selected+i);
             for(int i=0;i<effects.length;i++)
-                if(i<selected||i>=selected+Calls.PER_PET)loadClip(context,i);
+                if(i<Calls.START||i>=Calls.alternate(animal,0)&&i<Calls.alternate(animal,0)+7)loadClip(context,i);
+            // Load other companions after the first traversal, in small groups.
+            postOnAnimation(new Runnable(){
+                int next=Calls.START;
+                @Override public void run(){
+                    if(disposed||pool==null)return;
+                    int count=0;
+                    while(next<effects.length&&count<4){
+                        if(effects[next]==0){loadClip(context,next);count++;}
+                        next++;
+                    }
+                    if(next<effects.length)postOnAnimation(this);
+                }
+            });
         }catch(Exception ignored){if(pool!=null)pool.release();pool=null;}
         a=new Art(context,lowRam);skyBank=new Clouds(context,lowRam);
         f.listener=this;prepareHome();
@@ -236,8 +271,9 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             int variant=Calls.choose(f,animal,kind,played[kind]);
             if(loaded[variant])clip=variant;
         }
-        if(pool==null||!voice||!active||effects[clip]==0)return false;
-        if(!preview&&!cadence.allow(f,kind,mask))return false;
+        if(pool==null||!voice||!active)return false;
+        if(effects[clip]==0){if(preview){stopVoice();pendingPreview=clip;}return false;}
+        if(!preview&&(!cadence.allow(f,kind,mask)||!cadence.character(f,animal,kind)))return false;
         if(!loaded[clip]){
             if(preview){stopVoice();pendingPreview=clip;}
             else if(!waitingCall&&kind<=Calls.CLOUD){
@@ -252,7 +288,9 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             float accent=sn(f.jumps*2.38+played[kind]*1.57);
             voicePitch=max(.90f,min(1.12f,voicePitch+.017f*accent));
             gain*=.91f+.055f*accent;
-            if(animal==2)gain*=.85f;
+            if(animal==2)gain*=kind==Calls.IMPACT?.57f:kind==Calls.STREAK?.74f:.78f;
+            if(animal==1&&kind==Calls.HIGH)gain*=.86f;
+            if(animal==3&&kind==Calls.LIFT)gain*=.90f;
         }
         fadeStart=-1;voiceGain=gain;
         voiceStream=pool.play(effects[clip],gain,gain,3,0,voicePitch);
@@ -325,6 +363,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     void saveRun(){
         if(runSaved)return;
         if(f.over)runSaved=true;
+        if(f.over&&f.classic())lastRank=board.submit(f,animal,mapDay,prefs);
         records.save(f,prefs);
         collectGoals();
         persistJournal();
@@ -335,13 +374,13 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
                 if(place()==1)won++;
             }
         }else if(f.free)freeBest=max(f.meters(),freeBest);
-        else{best=max(f.meters(),best);maxScore=max(maxScore,f.score());}
+        else{personalBest|=f.score()>maxScore;best=max(f.meters(),best);maxScore=max(maxScore,f.score());}
         savedStars+=f.stars-earnedStars;savedLetters+=f.letters-earnedLetters;
         earnedStars=f.stars;earnedLetters=f.letters;
         recordChain=max(f.maxChain,recordChain);
         sections=max(f.gates,sections);
         prefs.edit().putInt("freebest",freeBest).putInt("best",best).putInt("score",maxScore)
-            .putInt("night4800Ms",recordMs).putInt("night4800Day",daily).putInt("chain",recordChain).putInt("won",won)
+            .putInt(nightKey()+"Ms",recordMs).putInt(nightKey()+"Day",daily).putInt("chain",recordChain).putInt("won",won)
             .putInt("areas",sections).putInt("stars",savedStars).putInt("mail",savedLetters).apply();
     }
     void dispose(){
@@ -354,12 +393,12 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         if(disposed)return;
         if(!value){
             controlPointer=-1;down=false;buttonsOnDown=-1;stopVoice();
-            if(state==RUN)pause();
-            else if(state==PAUSE||(state==OPTIONS&&under==PAUSE)||(state==MISSIONS&&journalParent==PAUSE))ResumeRun.save(this);
+            if(active&&state==RUN)pause();
+            else if(active&&(state==PAUSE||(state==OPTIONS&&under==PAUSE)||(state==MISSIONS&&journalParent==PAUSE)))ResumeRun.save(this);
             scheduler.removeFrameCallback(this);active=false;
             if(pool!=null)pool.autoPause();
         }else if(!active){
-            active=true;deadline=lastDraw=0;lastSim=SystemClock.uptimeMillis();scheduler.postFrameCallback(this);
+            active=true;deadline=lastDraw=0;lastSim=SystemClock.uptimeMillis();refreshLoop();
         }
         syncMusic();
     }
@@ -372,32 +411,40 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         side=max(24,max(cutL,cutR)/unit+10);top=max(16,cutT/unit+6);bottom=max(18,cutB/unit+4);
     }
     float refresh=60;
-    int skip,priorDiv;
+    int priorDiv;
     static int divisor(float hz,int cap){
         if(cap==0||hz<=0)return 1;
         return max(1,(int)ceil((hz-.6f)/cap));
     }
+    private void refreshLoop(){
+        scheduler.removeFrameCallback(this);
+        if(active&&(state==HOME||state==RUN||state==READY||state==SLEEP||state==ANIMALS))
+            scheduler.postFrameCallback(this);
+    }
     @Override public void doFrame(long stamp){
         if(!active)return;
-        if(state==PAUSE||state==STATS||state==OPTIONS||state==BOOK||state==MISSIONS||state==MIX){
-            scheduler.postFrameCallback(this);return;
+        if(state==PAUSE||state==STATS||state==OPTIONS||state==BOOK||state==BOARD||state==MISSIONS||state==MIX){
+            return;
         }
         Display display=getDisplay();
         if(display!=null)refresh=display.getRefreshRate();
         int fps=state==RUN?CAPS[limit]:state==SLEEP?(rest.ready()?15:limit==1?30:60):30;
         if(state==RUN&&fps==0&&lowRam)fps=60;
         int div=divisor(refresh,fps);
-        if(div!=priorDiv||frameStamp==0||stamp-frameStamp>1.45e9*div/max(1f,refresh)){
-            skip=0;priorDiv=div;
-        }
-        if(skip--<=0){
-            skip=div-1;frameStamp=stamp;invalidate();
+        priorDiv=div;
+        long period=(fps<=0||refresh<=fps+.6f)?0:round(1e9/fps);
+        // A 90/144 Hz panel may reject the preferred display mode. Keep
+        // the fractional phase instead of falling back to 45/48 fps.
+        if(period==0||deadline==0||stamp+500000>=deadline){
+            if(period==0)deadline=0;
+            else deadline=(deadline==0||stamp-deadline>period?stamp:deadline)+period;
+            frameStamp=stamp;invalidate();
         }
         scheduler.postFrameCallback(this);
     }
     void requestRate(){
         Display display=getDisplay();if(display==null)return;
-        int fps=CAPS[limit];
+        int fps=CAPS[limit];if(fps==0&&lowRam)fps=60;
         float wanted=0,peak=0;
         Display.Mode at=display.getMode();
         if(at==null)return;
@@ -405,7 +452,8 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             if(m.getPhysicalWidth()!=at.getPhysicalWidth()||m.getPhysicalHeight()!=at.getPhysicalHeight())continue;
             peak=max(peak,m.getRefreshRate());
             float rate=m.getRefreshRate();
-            if(fps>0&&rate/divisor(rate,fps)>wanted/divisor(wanted,fps)+.1f)wanted=rate;
+            if(fps>0&&((rate/divisor(rate,fps)>wanted/divisor(wanted,fps)+.1f)||
+                    (abs(rate-fps)<.6f&&abs(wanted-fps)>=.6f)))wanted=rate;
         }
         WindowManager.LayoutParams lp=app.getWindow().getAttributes();
         float target=state==RUN?(fps==0||wanted==0?peak:wanted):0;
@@ -416,8 +464,9 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     }
     void change(int next){
         if(next!=RUN||state!=RUN)stopVoice();
-        if(next==READY||next==SLEEP||next==STATS||next==HOME)ResumeRun.clear(prefs);
+        if(!restoring&&(next==READY||next==SLEEP||next==STATS||next==HOME))ResumeRun.clear(prefs);
         state=next;lastDraw=0;deadline=frameStamp=0;buttonsOnDown=-1;down=false;
+        refreshLoop();
         setKeepScreenOn(state==RUN || state==READY || (state==SLEEP&&!rest.ready()));
         lastSim=SystemClock.uptimeMillis();
         requestRate();syncMusic();invalidate();
@@ -437,18 +486,19 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             p.runner.terrain.copyCourse(f.terrain);
             p.reset(daily);
         }
+        if(race)setDistance(marathon?Flight.LONG_FINISH:Flight.FINISH);
         if(f.classic()){
             a.dayOffset=DayRoute.first(mapDay);
             beginChallenge(mapDay);
         }
-        records.begin(f);cadence.reset();
+        lastRank=0;records.begin(f);cadence.reset();
         fromHome=false;waking=0;noticeOut=noticeIn=0;special.begin();journal.begin(f);lens.reset(fixedLens);scene.reset(f,lens);zoom=(float)lens.scale;cam=(float)lens.origin-270;
-        pointsTime=-10;java.util.Arrays.fill(played,0);lastCloud=lastVoice=-10;lastPickup=-9;wingPose=8;doubleFlash=0;squash=boost=angle=0;
+        personalBest=refreshSnapshot=false;extraIcon=awardSum=0;pointsTime=-10;java.util.Arrays.fill(played,0);lastCloud=lastVoice=-10;lastPickup=-9;wingPose=8;doubleFlash=0;squash=boost=angle=0;
         trailTick=trailCount=trailHead=pHead=0;java.util.Arrays.fill(life,0);
         remaining=0;slow=false;dtSlow=0;
         change(READY);
     }
-    boolean atRest(){return state==SLEEP||(state==MISSIONS&&journalParent==SLEEP);}
+    boolean atRest(){return state==SLEEP||(state==BOARD&&boardParent==SLEEP)||(state==MISSIONS&&journalParent==SLEEP);}
     void pause(){if(state==RUN){
         scene.sample(f,lens,1);zoom=(float)scene.scale;cam=(float)scene.origin-270;
         saveRun();change(PAUSE);ResumeRun.save(this);
@@ -486,6 +536,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         switch(state){
             case RUN:pause();break;
             case PAUSE:change(RUN);break;
+            case BOARD:change(boardParent);break;
             case MISSIONS:change(journalParent);break;
             case MIX:change(ANIMALS);break;
             case BOOK:if(recordsPage){recordsPage=false;invalidate();break;}prefs.edit().putInt("read",medalCount()).apply();home();break;
@@ -534,6 +585,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             if(state==HOME&&near(x,y,leftPet(),my-24,90,74)){start(false,false);fromHome=true;}
             buttonsOnDown=state==SLEEP&&!rest.ready()?-1:state;
             if(state==READY||state==RUN){
+                if(state==READY&&f.race&&near(x,y,mx,my-179,152,29))return true;
                 if(state==READY&&f.classic()&&near(x,y,mx,my-172,126,24))return true;
                 if(near(x,y,w-side-28,top+28,40,40)){
                     if(state==RUN){simulate(e.getEventTime());if(state!=RUN)return true;pause();}else home();sound(0,.5f);return true;
@@ -558,6 +610,9 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     void beginChallenge(int date){
         challenge.begin(date,Safe.number(prefs,"dailyStamp",0)==date);
     }
+    void openBoard(){
+        boardParent=state;boardPage=state==SLEEP&&lastRank>0?(lastRank-1)/5:0;change(BOARD);
+    }
     void openJournal(){
         if(state==HOME)beginChallenge(day());
         bookTab=sealPage=0;previewRank=journal.rank;journalParent=state;change(MISSIONS);
@@ -565,7 +620,10 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
     void tap(float x,float y){
         switch(state){
             case READY:
-                if(f.classic()&&near(x,y,mx,my-172,126,24))openJournal();else return;
+                if(f.race&&near(x,y,mx,my-179,152,29)){
+                    boolean longer=x>=mx;
+                    if(marathon!=longer){raceLength(longer);start(false,true);}
+                }else if(f.classic()&&near(x,y,mx,my-172,126,24))openJournal();else return;
                 break;
             case MISSIONS:
                 if(near(x,y,mx+278,my-174,35,35)||!near(x,y,mx,my,319,211))change(journalParent);
@@ -588,6 +646,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
                 else if(near(x,y,side+28,top+28,39,38)){under=HOME;change(ANIMALS);}
                 else if(near(x,y,side+96,top+28,33,38)){recordsPage=false;change(BOOK);}
                 else if(near(x,y,side+186,top+28,54,33))openJournal();
+                else if(near(x,y,side+279,top+28,34,36))openBoard();
                 else if(near(x,y,w-side-111,top+31,41,37)){openJournal();bookTab=2;}
                 else if(near(x,y,mx-220,actionY(),107,42))start(false,false);
                 else if(near(x,y,mx,actionY(),107,42))start(true,false);
@@ -600,8 +659,16 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
                 else if(near(x,y,mx,my+168,recordsPage?119:92,28)){recordsPage=!recordsPage;invalidate();}
                 else return;
                 break;
+            case BOARD:
+                if(near(x,y,mx+278,my-174,35,35)||!near(x,y,mx,my,319,212))change(boardParent);
+                else if(board.pages()>1&&near(abs(x-mx),y,100,my+166,45,26)){
+                    boardPage=(boardPage+(x<mx?-1:1)+board.pages())%board.pages();invalidate();
+                }
+                else return;
+                break;
             case SLEEP:
                 float k=resultScale();
+                if(rest.ready()&&near(x,y,mx+Nightfall.X*k,my-103*k,173*k,43*k)){openBoard();break;}
                 int hit=rest.hit((x-mx)/k,(y-my)/k);
                 if(hit==1)openJournal();
                 else if(hit==2)start(false,false);
@@ -692,13 +759,13 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             lastCloud=-10;waitingCall=false;burst(10,true);return;
         }
         if(type==Flight.ARRIVE){
-            if(f.time>cadence.until+.35)sound(4,.12f);burst(10,true);return;
+            if(f.time>cadence.until+.35)sound(4,.10f);burst(10,true);return;
         }
         if(type==Flight.WIND)return;
         if(type==Flight.GUST){reward(type,f.doubled()?40:20);burst(6,false);return;}
-        if(type==Flight.CONTACT){squash=.12f;burst(5,false);return;}
+        if(type==Flight.CONTACT){squash=(float)(.045+.047*Flight.bound(f.impactLoss/400,0,1));burst(5,false);return;}
         if(type==Flight.LIFT){burst(6,false);return;}
-        if(f.onGround)squash=type==Flight.BUMP?.24f:.12f;
+        if(f.onGround)squash=type==Flight.BUMP?.135f+.060f*(float)Flight.bound(f.impactLoss/850,0,1):.075f;
         if(type==Flight.SMOOTH){
             burst(16,true);boost=.74f;
             if(!f.crossing)reward(type,f.landingValue);
@@ -728,7 +795,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         double elapsed=(now-lastSim)*.001;
         // A background-length stall resumes under user control. Short stalls keep
         // every input and tick, suppressing time-expired sounds during catch-up.
-        if(elapsed>1.0){lastSim=now;pause();return;}
+        if(elapsed>.250){lastSim=now;pause();return;}
         lastSim=now;
         if(waking>0){
             double dt=min(elapsed,waking);
@@ -749,7 +816,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             if(f.classic()&&journal.advanced&&(f.onGround||f.chain>0)&&journal.rank<Journal.COUNT)collectGoals();
             if(f.classic()&&!challenge.won&&!challenge.failed){
                 challenge.step(f);
-                if(challenge.won){prefs.edit().putInt("dailyStamp",challenge.day).apply();notifyGoal(3);}
+                if(challenge.won){prefs.edit().putInt("dailyStamp",challenge.day).apply();notifyGoal(3);refreshSnapshot=true;}
             }
             if(waitingCall){
                 if(f.time>waitUntil||f.held||f.onGround||(f.crossing&&waitingKind!=Calls.CLOUD)||f.vy>=0)waitingCall=false;
@@ -771,7 +838,13 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             double atTop=1-min(1,abs(f.vy)/225);
             double sweep=f.onGround?7:tuck?2:f.crossing?54+9*sin(f.time*5):
                 36+26*atTop+31*exp(-lift*4)*sin(lift*24)+5*sin(9*lift);
-            wingPose+=((float)sweep-wingPose)*(tuck?.19f:.104f);
+            if(!f.onGround&&!tuck){
+                if(animal==0)sweep+=10*sin(lift*26)*exp(-lift*1.8);
+                if(animal==1)sweep=23+17*sin(lift*15)+12*atTop;
+                if(animal==2)sweep=12+18*atTop+8*sin(lift*5);
+                if(animal==3)sweep=58+24*atTop+4*sin(lift*7);
+            }
+            wingPose+=((float)sweep-wingPose)*(tuck?.19f:animal==2?.075f:.104f);
             float s=(float)Flight.STEP;
             doubleFlash=max(0,doubleFlash-s);squash*=.941f;boost=max(0,boost-s);
             for(int i=0;i<life.length;i++)if(life[i]>0){
@@ -783,6 +856,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         collectGoals();
         if(noticeOut<noticeIn&&f.time-noticeStart>=1.50){noticeOut++;noticeStart=f.time;}
         if(f.over)finish();
+        else if(refreshSnapshot){refreshSnapshot=false;ResumeRun.save(this);}
     }
     @Override protected void onDraw(Canvas c){
         if(w==0||h==0)return;
@@ -790,7 +864,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         float dt=lastDraw==0?0:min((now-lastDraw)*.001f,.16f);
         lastDraw=now;
         if(state==RUN){
-            float threshold=max(.026f,1.5f*max(1,priorDiv)/max(30f,refresh));
+            float threshold=max(.014f,1.55f*max(1,priorDiv)/max(30f,refresh));
             dtSlow=(float)Flight.bound(dtSlow+(dt>threshold?dt:-dt*.48f),0,2);
             if(dtSlow>1.1f)slow=true;else if(dtSlow<.18f)slow=false;
             // Choreographer and MotionEvent share Android's uptime base.
@@ -811,12 +885,14 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         c.save();c.scale(unit,unit);
         boolean menu=state==HOME||state==BOOK||state==ANIMALS||state==MIX||(state==OPTIONS&&under==HOME);
         if(state==MISSIONS)menu=journalParent==HOME;
+        if(state==BOARD)menu=boardParent==HOME;
         if(menu){drawWorld(true);drawHome();}
         else if(atRest()){
             drawWorld(false);
             Bedtime.draw(this);
         }else drawWorld(false);
         if((state==RUN||state==SLEEP)&&noticeOut<noticeIn)drawNotice();
+        if(state==BOARD)board.draw(this);
         if(state==MISSIONS)drawJournal();
         if(state==PAUSE||state==STATS)drawStats();
         if(state==OPTIONS)drawOptions();
@@ -833,6 +909,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         a.circleButton(bx,by,26);a.pill(bx,by,27,29,5,TEAL);a.line(bx-8,by-12,bx-8,by+12,2,PAPER);a.star(bx+2,by,9,GOLD);
         if(medalCount()>Safe.number(prefs,"read",0))a.dot(bx+19,by-18,6,RED);
         missionPill(side+186,top+28,false);
+        a.circleButton(side+279,top+28,26);Leaderboard.trophy(a,side+279,top+28);
         Roost.draw(a,w-side-111,top+31,79,journal.rank,anim);
         if(special.total()==Special.COUNT)a.star(w-side-80,top+12,8,GOLD);
     }
@@ -888,8 +965,8 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
                 placeMill(r,(float)next-76,1.25f);
                 a.gate((float)next,(float)r.height(next),(int)((next-Flight.START)/10));
             }
-            if(f.race&&right>Flight.FINISH*10+Flight.START){
-                float goal=Flight.FINISH*10+(float)Flight.START;a.finishFlag(goal,(float)r.height(goal));
+            if(f.race&&right>f.finish*10+Flight.START){
+                float goal=f.finish*10+(float)Flight.START;a.finishFlag(goal,(float)r.height(goal));
             }
         }else{
             for(int i=max(0,f.gates-1);i<=f.gates+1;i++){
@@ -980,8 +1057,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         if(tips&&f.free&&!f.onGround&&f.air>.115){
             float hit=(float)f.forecast(down),hy=(float)r.height(hit);
             if(hit-x>53&&hit<right){
-                boolean good=r.d>.2;
-                int tint=good?0xff006b65:0xffc34529;
+                int tint=f.guide==2?0xff006b65:f.guide==1?0xffc2760e:0xffc34529;
                 a.c.save();a.c.translate(hit,hy);a.c.rotate((float)toDegrees(atan(r.d)));
                 a.line(-27,0,27,0,12,PAPER);a.line(-27,0,27,0,7,tint);
                 a.c.restore();
@@ -996,21 +1072,22 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         }
         boolean wind=f.wind>0||f.doubled()||f.rush>0;
         if(trailCount>1 && (!f.onGround||wind||boost>0||f.speed>455)){
-            int n=min(trailCount,wind?65:boost>0?46:f.onGround?10:22);
-            int stride=a.rich?1:2;
+            float heat=f.doubled()?Daylight.ease(f.currentDouble/14):0;
+            int n=min(trailCount,f.doubled()?42+(int)(29*heat):wind?46:boost>0?38:f.onGround?10:22);
+            int stride=a.rich&&!slow?1:2;
             for(int i=n-1;i>=stride;i-=stride){
                 int k=(trailHead-1-i+tx.length)%tx.length,j=(k+stride)%tx.length;
                 float z=1f-i/(float)n;
                 int hue=f.rush>0?0xff81ffff:f.doubled()?0xffffb52d:wind?(i%7==0?GOLD:0xff70f9e7):boost>0?GOLD:PAPER;
                 if(f.doubled()){
-                    a.line(tx[k],ty[k],tx[j],ty[j],23*z,alpha(RED,.41f*z));
+                    a.line(tx[k],ty[k],tx[j],ty[j],(17+8*heat)*z,alpha(RED,(.28f+.16f*heat)*z));
                     if(a.rich){
-                        float sweep=sn(anim*8+i*.35)*9*z;
+                        float sweep=sn(anim*8+i*.35)*(5+7*heat)*z;
                         a.line(tx[k],ty[k]+sweep,tx[j],ty[j]+sweep,5*z,alpha(0xfffe797a,.86f*z));
                     }
-                    if(i%6==0)a.star(tx[k],ty[k]-sn(i*3+anim*7)*22,3+z*6,alpha(PAPER,z));
+                    if(i%(heat>.64f?5:9)==0)a.star(tx[k],ty[k]-sn(i*3+anim*7)*22,3+z*6,alpha(PAPER,z));
                 }
-                if(wind&&i%4==0)a.star(tx[k],ty[k]+sn(i+anim*6)*18,4*z+3,alpha(GOLD,z));
+                if(wind&&i%6==0)a.star(tx[k],ty[k]+sn(i+anim*6)*18,4*z+3,alpha(GOLD,z));
                 a.line(tx[k],ty[k],tx[j],ty[j],(wind?14:boost>0?9:5)*z,alpha(hue,.71f*z));
                 if(boost>0&&i%5==0)a.star(tx[k],ty[k]+sn(i*3)*11,4*z+2,alpha(PAPER,z));
             }
@@ -1036,7 +1113,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             }
         }
         if(!diving && !f.onGround && age<.38f && f.celebrate)wing+=14*sn(PI*age/.38f);
-        if(f.doubled()&&!sleeping&&!menu)a.flare(x+ox,y-oy*sz,sz,doubleFlash);
+        if(f.doubled()&&!sleeping&&!menu)a.flare(x+ox,y-oy*sz,sz,doubleFlash,(float)f.currentDouble);
         if(nestled){
             Departure d=departure;
             float cx=x+ox,cy=y-oy*sz;
@@ -1081,7 +1158,14 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.chip(mx,cy,lang==3?192:148,42,0);
             float bx=mx-(lang==3?73:49);
             a.ring(bx,cy,9+2*sn(anim*4),1.6f,TEAL);a.dot(bx,cy,4,RED);
-            if(f.race)a.label(t("夜航  4.8 km","夜航  4.8 km","Night  4.8 km"),mx,cy-42,19,PAPER);
+            if(f.race){
+                a.pill(mx,my-179,292,50,25,0xdf25335c);
+                float selected=mx+(marathon?71:-71);
+                a.pill(selected,my-179,140,42,21,0xffffd87c);
+                a.label("4.8 km",mx-71,my-179,21,marathon?PAPER:INK);
+                a.label("9.6 km",mx+71,my-179,21,marathon?INK:PAPER);
+                if(prevMs>0)a.label(t("今日最快  ","今日最快  ","Best  ")+seconds(prevMs),mx,my-224,16,PAPER);
+            }
             a.label(f.classic()?t("轻点唤醒","輕點喚醒","Tap to wake"):t("按住出发","按住出發","Hold to launch"),mx+14,cy,20,TEAL);
         }else if(state==RUN && f.crossing)seaLabel();
     }
@@ -1118,16 +1202,16 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
                 a.label(""+(int)ceil(left),side+8,h-bottom-13,14,PAPER);
             }
         }
-        a.pen(0xbd174356,5);a.c.drawText(score,sx,y-(a.p.ascent()+a.p.descent())*.5f+1,a.p);
+        a.p.setTypeface(a.bold);a.p.setTextSize(34);a.pen(0xbd174356,5);a.c.drawText(score,sx,y-(a.p.ascent()+a.p.descent())*.5f+1,a.p);
         a.label(score,sx,y,34,f.doubled()?0xffffd455:PAPER);
         float x0=sx+len/2+20;
         if(f.doubled()){
-            float bloom=1+max(0,doubleFlash-.64f)*.22f;
+            float bloom=1+.22f*sn(PI*min(1,(1.17-doubleFlash)/.38));
             a.c.save();a.c.translate(x0+14,y);a.c.scale(bloom,bloom);a.c.translate(-x0-14,-y);
             a.pill(x0+14,y+2,56,32,16,0x7a81452b);
             a.pill(x0+14,y,54,31,16,0xffffcb4e);
             a.label("×2",x0+14,y,21,0xff8e4017);a.c.restore();
-            String live=tenths(f.currentDouble);
+            String live=streakText(f.currentDouble);
             float lx=max(sx,side+(f.classic()?98:35));
             a.pill(lx,y-31,76,20,10,0x99154552);
             a.label(live,lx,y-31,16,0xffffe897);
@@ -1144,19 +1228,19 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             for(int i=1;i<4;i++)a.dot(mx-96+48*i,y,2.6f,0xbafff8df);
             for(int i=0;i<2;i++){
                 Flight peer=rivals[i].runner;
-                float pos=mx-96+min(1,peer.meters()/(float)Flight.FINISH)*192;
+                float pos=mx-96+min(1,peer.meters()/(float)f.finish)*192;
                 a.dot(pos,y+(i==0?-5:5),5,i==0?0xff73e1e8:0xfff1aaca);
             }
-            a.star(mx-96+min(1,f.meters()/(float)Flight.FINISH)*192,y,12,GOLD);
+            a.star(mx-96+min(1,f.meters()/(float)f.finish)*192,y,12,GOLD);
             a.label("#"+place(),mx+132,y,20,PAPER);
-            a.label(max(0,Flight.FINISH-f.meters())+" m",mx-147,y,17,PAPER);
+            a.label(max(0,f.finish-f.meters())+" m",mx-147,y,17,PAPER);
         }
         double age=f.time-pointsTime;
         if(age>=0&&age<.83&&state==RUN){
             float v=Daylight.ease(age/.085)*(1-Daylight.ease((age-.46)/.37));
             float yy=h-bottom-21-10*Daylight.ease(age/.83);
             float pop=.82f+.18f*Daylight.ease(age/.14)+.12f*sn(min(1,age/.26)*PI);
-            a.award(mx,yy,awardKind,awardText,v,pop,awardHot);
+            a.award(mx,yy,awardKind,extraIcon,awardText,v,pop,awardHot);
         }
         if(f.stars>0){
             a.stamp(w-side-125,y,.93f,false);
@@ -1168,6 +1252,13 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
         else{
             a.line(x-5,y-8,x-5,y+8,5,INK);a.line(x+5,y-8,x+5,y+8,5,INK);
         }
+    }
+    int lastTenth=-1;
+    String cachedTime="";
+    String streakText(double value){
+        int tick=(int)floor(value*10+1e-7);
+        if(lastTenth!=tick){cachedTime=tenths(value);lastTenth=tick;}
+        return cachedTime;
     }
     String tenths(double value){
         int tenth=(int)(value*10+1e-7);
@@ -1317,8 +1408,8 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.line(mx-192,y+15,mx+220,y+15,5,0x2218656a);
             if(best>0)a.line(mx-192,y+15,mx-192+412f*best/target,y+15,5,hit?RED:TEAL);
         }
-        String dailyGoal=challenge.type==0?t("不触发双倍到第 2 岛","不觸發雙倍到第 2 島","Island 2 without ×2"):
-            challenge.type==1?t("单岛顺坡","單島順坡","Slides on one island"):t("单岛星币","單島星幣","Coins on one island");
+        String dailyGoal=challenge.type==0?t("顺坡且无双倍到第 2 岛","順坡且無雙倍到第 2 島","Slide to island 2, no ×2"):
+            challenge.type==1?t("单岛顺坡","單島順坡","Slides on one island"):t("单岛星币＋顺坡","單島星幣＋順坡","Island coins + slide");
         String status=challenge.won?t("已达成","已達成","Done"):challenge.failed?t("下局再试","下局再試","Retry"):
             challenge.progress+" / "+challenge.goal;
         a.pill(mx,my+108,528,31,14,challenge.won?0xffffe5a7:0xffdceadc);
@@ -1346,9 +1437,9 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.line(x-71,y+14,x+105,y+14,5,0x3018656a);
             if(n>0)a.line(x-71,y+14,x-71+176*min(1,n/(float)goals[i]),y+14,5,done?RED:TEAL);
         }
-        a.label(t("连续顺坡三次，之后的得分翻倍，失误时结束","連續順坡三次，之後的得分翻倍，失誤時結束","Three smooth landings start ×2. A missed landing ends it."),mx,my+103,17,TEAL);
+        a.label(t("顺坡落地，谷底松开。连续起飞三次后得分翻倍","順坡落地，谷底鬆開。連續起飛三次後得分翻倍","Link three clean takeoffs for ×2. A miss breaks it."),mx,my+103,17,TEAL);
         a.label(t("过海时轻点可提前落地，顺坡接上可以保留双倍","過海時輕點可提前落地，順坡接上可以保留雙倍","Tap at sea to land sooner. A smooth arrival keeps ×2."),mx,my+131,16,TEAL);
-        a.label(t("今日夜航  ","今日夜航  ","Night best  ")+(daily==day()&&recordMs!=0?seconds(recordMs):"—"),mx-171,my+171,16,TEAL);
+        a.label((marathon?"9.6 km  ":"4.8 km  ")+(daily==day()&&recordMs!=0?seconds(recordMs):"—"),mx-171,my+171,16,TEAL);
         a.label(t("最高分  ","最高分  ","Best  ")+maxScore,mx+177,my+171,16,TEAL);
         a.chip(mx,my+171,174,39,2);
         a.label(t("经典纪录   ›","經典紀錄   ›","Classic records  ›"),mx,my+171,19,TEAL);
@@ -1413,7 +1504,7 @@ final class Game extends View implements Flight.Listener,Choreographer.FrameCall
             a.label(key,mx-125,y,20,INK);a.pill(mx+104,y,213,33,17,0x18136264);
             a.label(value,mx+91,y,19,TEAL);a.arrow(mx+187,y,0,.75f,TEAL);
         }
-        a.label("Cloud Hopper   ·   v0.6.37",mx,my+199,16,0xff5a7976);
+        a.label("Cloud Hopper   ·   v0.6.38",mx,my+199,16,0xff5a7976);
     }
     void drawPets(){
         panel(642,331);a.close(mx+278,my-125);a.label(t("选择旅伴","選擇旅伴","Choose a friend"),mx,my-112,29,INK);

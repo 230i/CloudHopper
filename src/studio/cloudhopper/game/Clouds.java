@@ -65,7 +65,7 @@ final class Clouds {
             c.drawRect(0,0,width,390,brush);brush.setShader(null);
         }
         double travel=scene.x+f.time*13;
-        if(!small){
+        if(!small&&a.rich){
             brush.setColorFilter(shade(a));
             band(c,width,pivot,travel,zoom,base-50*zoom,393,680,.19f,strength*.31f,0);
         }
@@ -80,7 +80,7 @@ final class Clouds {
         // Let skim flights pass under a fine transparent fringe. Fade the
         // foreground against physical depth, never against camera motion.
         float depth=Daylight.cloud(scene.y)*ramp((scene.y-Flight.CLOUD_LINE+226)/115.0);
-        float veil=.065f+depth*.43f;
+        float veil=.055f+depth*.36f;
         band(a.c,width,pivot,scene.x+f.time*22,zoom,base+18*zoom,293,530,.78f,
                 strength*veil,2);
         brush.setColorFilter(null);

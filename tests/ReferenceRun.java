@@ -6,7 +6,7 @@ import static studio.cloudhopper.game.FlightTest.check;
 public final class ReferenceRun {
     public static void main(String[] args) {
         System.out.println("run,tick,jump,ground,vx,vy,scroll_per_s,centre,diameter,scale,y,x,bank,call,answer");
-        int[] end={2123,1644,2134},begin={187,1120,1577},seeds={1,735,165};
+        int[] end={2123,1645,2134},begin={187,1120,1577},seeds={1,735,165};
         for(int j=0;j<3;j++){
             int seed=seeds[j];Pilot p=new Pilot(seed%2);p.reset(seed);
             Flight f=p.runner;f.reset(seed,false);

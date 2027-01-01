@@ -12,7 +12,7 @@ public class LinkedFlight {
         lock.reset(true);soft.reset(false);
         System.out.println("tick,jump,x,y,vx,vy,speed,ground,press,cloud,call,fixed,natural,y130,natural130,center,chain");
         int banks=0,voices=0,replies=0,lands=0;
-        for(int i=1;i<=1644;i++){
+        for(int i=1;i<=1645;i++){
             int lead=f.chirps,echo=f.answers;boolean wasGround=f.onGround;
             if(k<ComboTest.events.length && ComboTest.events[k]==i-1){k++;down=!down;}
             f.step(down);lock.step(f);soft.step(f);
