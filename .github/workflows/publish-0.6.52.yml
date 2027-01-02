@@ -1,0 +1,62 @@
+name: Publish Cloud Hopper v0.6.52
+on:
+  push:
+    branches: ['release/v0.6.52']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == '230i/CloudHopper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish the matching source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: 230i/CloudHopper
+          SOURCE: 9800e00fc75679b3f56146ff909b823472cd8e62
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$SOURCE"
+          gh api "repos/$GH_REPO/tarball/$SOURCE" | tar -xz --strip-components=1
+          gh api "repos/$GH_REPO/git/blobs/ff3eb9bcdcd4fd5e03758bde2aff233907920fb3" -H 'Accept: application/vnd.github.raw+json' > CloudHopper-0.6.52-compiled.zip
+          echo '9074cf8ff86b655eacaa517bd5ee5ffa944892c90c4cee91b9363ee91267b517  CloudHopper-0.6.52-compiled.zip' | sha256sum --check -
+          # Reuse the 170 uncompressed release assets from this exact source tree.
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from hashlib import sha256
+          import json
+          with ZipFile('CloudHopper-0.6.52-compiled.zip') as z, open('CloudHopper-0.6.52.apk','wb') as apk:
+              headers = z.read('zip-headers-and-apk-signature.bin')
+              pos = 0
+              for entry in json.loads(z.read('apk-layout.json')):
+                  path = entry['name']
+                  if entry['source'] == 'source':
+                      if Path(path).parent != Path('assets'):
+                          raise ValueError(path)
+                      data = Path(path).read_bytes()
+                  else:
+                      data = z.read(path)
+                  if sha256(data).hexdigest() != entry['sha256']:
+                      raise ValueError(path)
+                  apk.write(headers[pos:entry['headers']])
+                  apk.write(data)
+                  pos = entry['headers']
+              apk.write(headers[pos:])
+          PY
+          echo '34e8c16f6a1b780add4036214860a0b8670197dfa0c23641d8544ad493845324  CloudHopper-0.6.52.apk' | sha256sum --check -
+          python3 qa/playtest/audit.py CloudHopper-0.6.52.apk -public
+          cp RELEASE.md notes.md
+          sed -i '1,2d;s|(qa/|(https://github.com/230i/CloudHopper/blob/v0.6.52/qa/|g' notes.md
+          printf '\n[游戏截图](https://github.com/230i/CloudHopper/tree/v0.6.52/docs/screenshots) · [对应源码](https://github.com/230i/CloudHopper/tree/v0.6.52)\n' >> notes.md
+          gh release create v0.6.52 CloudHopper-0.6.52.apk --target "$SOURCE" --title '云跃 Cloud Hopper v0.6.52' --notes-file notes.md --latest
+          for i in 1 2 3 4 5; do
+            if [ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.6.52 ]; then break; fi
+            sleep 3
+          done
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.6.52
+          test "$(gh api "repos/$GH_REPO/commits/v0.6.52" --jq .sha)" = "$SOURCE"
+          gh release download v0.6.52 --pattern 'CloudHopper-0.6.52.apk' --dir verify
+          cmp CloudHopper-0.6.52.apk verify/CloudHopper-0.6.52.apk
+          echo "Verified v0.6.52 Latest, source tag and identical APK download"
