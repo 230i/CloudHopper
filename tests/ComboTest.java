@@ -3,11 +3,11 @@ import static studio.cloudhopper.game.FlightTest.check;
 
 /** A real press/release sequence on a generated route. No state injection. */
 public final class ComboTest {
-    static final int[] events={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5226,5242};
+    static final int[] events={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5176,5404};
     static final int[] bonusKeys={0,121,362,539,866,1097,1347,1533,1984};
     static final int[] sample={3160,5160,5900,6130,6546};
     public static void main(String[] args){
-        Flight f=new Flight();f.reset(735,false);
+        Flight f=new Flight();f.terrain.courseVersion(true);f.reset(735,false);
         int base=0,distance=0,bonus=0,stars=0,letters=0,lands=0,cursor=0,index=0;
         boolean button=false;
         for(int i=0;i<240*48;i++){

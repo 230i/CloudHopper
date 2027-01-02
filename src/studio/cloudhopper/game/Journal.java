@@ -13,17 +13,17 @@ final class Journal {
         {ISLAND,5,CHAIN,8,SECONDS,15},
         {CLOUD,3,SLIDES,35,STREAKS,4},
         {METRES,12000,SECONDS,18,MAIL,16},
-        {ISLAND,7,CLOUD,5,SECONDS,21},
+        {ISLAND,7,CLOUD,4,SECONDS,21},
         {SLIDES,36,MAIL,17,STARS,140},
-        {CLOUD,6,CHAIN,9,METRES,12500},
+        {CLOUD,5,CHAIN,9,METRES,12500},
         {STREAKS,5,STARS,155,SECONDS,22},
         {SLIDES,40,METRES,13200,MAIL,18},
-        {CHAIN,10,CLOUD,7,SECONDS,23},
+        {CHAIN,10,CLOUD,6,SECONDS,23},
         {STARS,170,SLIDES,43,METRES,13800},
-        {MAIL,19,STREAKS,6,CLOUD,8},
+        {MAIL,19,STREAKS,6,CLOUD,6},
         {SECONDS,25,CHAIN,11,STARS,185},
         {ISLAND,7,SLIDES,46,MAIL,20},
-        {METRES,15000,CLOUD,9,SECONDS,28}
+        {METRES,15000,CLOUD,7,SECONDS,28}
     };
     static final int COUNT=ROUTES.length;
     int rank;
@@ -33,7 +33,7 @@ final class Journal {
     int baselineStars,baselineClean,baselineClouds,baselineEntries,baselineMail,baselineMeters;
     int changeRank,completed;
     void anchor(Flight f){
-        baselineStars=f.stars;baselineClean=f.activeSlides;baselineClouds=f.clouds;
+        baselineStars=f.coinCredit();baselineClean=f.activeSlides;baselineClouds=f.clouds;
         baselineEntries=f.entries;baselineMail=f.letters;baselineMeters=f.meters();
     }
     void load(int saved,int a,int b,int c){
@@ -45,8 +45,8 @@ final class Journal {
     int goal(int i){return ROUTES[Math.min(COUNT-1,rank)][2*i+1];}
     int value(Flight f,int i){
         switch(type(i)){
-            case METRES:return f.meters()-baselineMeters;
-            case STARS:return f.stars-baselineStars;
+            case METRES:return f.qualified()?f.meters()-baselineMeters:0;
+            case STARS:return Math.max(0,f.coinCredit()-baselineStars);
             case SLIDES:return Math.max(0,f.activeSlides-baselineClean);
             case MAIL:return f.letters-baselineMail;
             case CHAIN:return advanced?f.chain:f.maxChain;

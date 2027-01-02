@@ -10,7 +10,7 @@ public final class IslandTest {
   int seas=0,hot=0,entries=0,broken=0,records=0,good=0,miss=0,skipped=0;
   double minRange=1e9,maxRange=0;
   int shortest=9999,longest=0;
-  for(int test=0;test<65;test++){
+  for(int test=0;test<224;test++){
    Pilot pilot=new Pilot(test%2);pilot.reset(test);
    Flight a=pilot.runner,b=new Flight();a.reset(test,false);b.reset(test,false);
    int span=0,prev=0;
@@ -24,7 +24,7 @@ public final class IslandTest {
     b.step(key);
     check(a.x==b.x&&a.y==b.y&&a.vx==b.vx&&a.vy==b.vy&&a.clock==b.clock&&a.score()==b.score(),"determinism");
     check(a.score()>=old&&a.score()==a.meters()+a.points+a.extra,"score decreased");
-    check(a.score()-old==(a.doubled()?2:1)*((a.points-base)+(a.meters()-m))-(before<3&&a.doubled()?90:0),"double ledger");
+    check(a.score()-old==a.multiplier()*((a.points-base)+(a.meters()-m))-(before<3&&a.doubled()?90:0),"double ledger");
     check(a.y<=a.terrain.height(a.x)+.02 && a.x>x,"shore collision");
     check(a.x-x<Flight.LIMIT*Flight.STEP+.001,"speed limit");
     if(a.chain<3&&before>=3)broken++;

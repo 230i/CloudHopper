@@ -5,9 +5,10 @@ import static studio.cloudhopper.game.FlightTest.check;
 
 /** Continuous replay. One seed per series, including all ground steps. */
 public final class Series {
+    // Frozen input recordings use the pre-0.6.42 course. New routes are tested separately.
     public static void main(String[] args) throws Exception {
         Map<String,List<int[]>> groups=new LinkedHashMap<>();
-        try(BufferedReader br=new BufferedReader(new FileReader("qa/v0640/pairs.csv"))){
+        try(BufferedReader br=new BufferedReader(new FileReader("qa/v0641/pairs.csv"))){
             br.readLine();
             for(String line;(line=br.readLine())!=null;){
                 String[] row=line.split(",");
@@ -19,7 +20,7 @@ public final class Series {
         for(String reel:groups.keySet()){
             List<int[]> list=groups.get(reel);
             int seed=list.get(0)[0],begin=list.get(0)[1],end=list.get(list.size()-1)[2];
-            Pilot p=new Pilot(seed%2);p.reset(seed);Flight f=p.runner;f.reset(seed,false);
+            Pilot p=new Pilot(seed%2);p.reset(seed);Flight f=p.runner;f.terrain.courseVersion(true);f.terrain.oldRunway(true);f.terrain.exitVersion(true);f.terrain.hillsVersion(true);f.reset(seed,false);
             Lens l=new Lens();l.reset();
             double ref=1;
             int n=0;

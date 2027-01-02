@@ -15,7 +15,7 @@ final class ResumeRun {
         int date=c.value(g.mapDay);
         boolean free=c.value(g.freeChoice),race=c.value(g.raceChoice);
         if(c.in!=null){
-            if(date<19000101||date>99991231||free&&race)throw new IOException();
+            if(date<19000101||date>99991231||free||race||g.restoreNight)throw new IOException();
             DayRoute.first(date);
             if(race)g.raceLength(false);
             g.start(free,race,date);
@@ -94,6 +94,11 @@ final class ResumeRun {
             g.oldText="+"+g.oldSum;
         }
     }
+    static void trick(Game g,Checkpoint c)throws IOException{
+        g.spinTicks=c.value(g.spinTicks);g.spinLength=c.value(g.spinLength);g.spinSign=c.value(g.spinSign);
+        if(g.spinLength<0||g.spinLength>202||g.spinTicks<0||g.spinTicks>g.spinLength||
+            (g.spinLength>0&&(!g.f.crossing||Math.abs(g.spinSign)!=1)))throw new IOException();
+    }
     static void current(Game g,Checkpoint c)throws IOException{
         g.f.motionState(c);
         if(g.f.race)for(Pilot p:g.rivals)p.runner.motionState(c);
@@ -104,21 +109,41 @@ final class ResumeRun {
             g.f.diveAge<0||g.f.diveAge>.21||g.remaining< -1e-8||g.remaining>Flight.STEP+.000001)throw new IOException();
     }
     static final class Buffer extends ByteArrayOutputStream{
+        final CRC32 crc=new CRC32();
+        final byte[] scratch=new byte[2048];
+        final DataOutputStream stream=new DataOutputStream(this);
         Buffer(){super(40960);}
-        long sum(){CRC32 crc=new CRC32();crc.update(buf,0,count);return crc.getValue();}
+        long sum(){crc.reset();crc.update(buf,0,count);return crc.getValue();}
         String encode(){return Base64.encodeToString(buf,0,count,Base64.NO_WRAP);}
     }
-    static void save(Game g){
+    // Capture mutable state only on the game thread. The worker gets an
+    // immutable copy. Publishing is ordered against pause, exit and restart.
+    private static final java.util.concurrent.ExecutorService WRITER=
+        java.util.concurrent.Executors.newSingleThreadExecutor(r->{
+            Thread t=new Thread(r,"CloudHopper-checkpoint");t.setDaemon(true);return t;
+        });
+    static void publish(Game g,String data){g.prefs.edit().putString(KEY,data).apply();}
+    static void save(Game g){capture(g,false);}
+    static void autosave(Game g){capture(g,true);}
+    private static void capture(Game g,boolean background){
+        final long generation=++g.snapshotGeneration;
         try{
-            Buffer bytes=new Buffer();
-            DataOutputStream out=new DataOutputStream(bytes);
-            out.writeInt(-640);out.writeBoolean(g.f.terrain.legacy);out.writeBoolean(g.f.terrain.oldWidths);
-            Checkpoint c=new Checkpoint(null,out);transfer(g,c,true);details(g,c);extra(g,c);current(g,c);
+            Buffer bytes=g.storage;bytes.reset();
+            DataOutputStream out=bytes.stream;
+            out.writeInt(g.f.terrain.v46?-646:g.f.terrain.v47?-647:g.f.terrain.v48?-648:g.f.terrain.v49?-649:g.f.priorFlight?-650:g.f.previousSea?-651:-652);out.writeBoolean(g.f.terrain.priorHills);out.writeLong(g.routeSeed);out.writeBoolean(g.f.terrain.wideExit);out.writeBoolean(g.f.terrain.shallow);out.writeBoolean(g.f.terrain.earlier);out.writeBoolean(g.f.night);out.writeBoolean(g.f.terrain.legacy);out.writeBoolean(g.f.terrain.oldWidths);out.writeBoolean(g.f.terrain.priorRamp);
+            Checkpoint c=new Checkpoint(null,out);c.scratch=bytes.scratch;transfer(g,c,true);details(g,c);extra(g,c);current(g,c);trick(g,c);out.writeDouble(g.f.auroraTime);g.expedition.checkpoint(c,g.f);
             out.writeLong(bytes.sum());
-            g.prefs.edit().putString(KEY,bytes.encode()).apply();
+            if(!background){publish(g,bytes.encode());return;}
+            byte[] snapshot=bytes.toByteArray();
+            WRITER.execute(()->{
+                String encoded=Base64.encodeToString(snapshot,Base64.NO_WRAP);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                    ()->g.publishSnapshot(generation,encoded));
+            });
         }catch(IOException invalid){clear(g.prefs);}
     }
     static void restore(Game g){
+        g.snapshotGeneration++;
         try{
             String data=g.prefs.getString(KEY,null);
             if(data==null)return;
@@ -129,15 +154,34 @@ final class ResumeRun {
             DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes));
             if(crc.getValue()!=new DataInputStream(new ByteArrayInputStream(bytes,bytes.length-8,8)).readLong())throw new IOException();
             Checkpoint c=new Checkpoint(in,null);
-            in.mark(8);int version=in.readInt();boolean modern=version==-640,current=modern||version==-639;
+            in.mark(8);int version=in.readInt();boolean varied=version==-646||version==-647||version==-648||version==-649||version==-650||version==-651||version==-652,steep=varied||version==-645,winds=steep||version==-644,fresh=winds||version==-643,latest=fresh||version==-642,modern=latest||version==-641||version==-640,current=modern||version==-639;
             if(!current)in.reset();
-            g.restoringLegacy=!current||in.readBoolean();g.priorWidths=!modern||in.readBoolean();
+            g.v46=version==-646;g.v47=version==-647;g.v48=version==-648;g.v49=version==-649;
+            g.priorHills=!varied||in.readBoolean();
+            if(varied)g.routeSeed=in.readLong();
+            g.wideExit=!steep||in.readBoolean();
+            g.oldRunway=!fresh||in.readBoolean();g.priorCourse=!latest||in.readBoolean();g.restoreNight=latest&&in.readBoolean();
+            g.restoringLegacy=!current||in.readBoolean();g.priorWidths=!modern||in.readBoolean();g.priorRamp=!latest&&version!=-641||in.readBoolean();
             g.restoring=true;
             try{
                 transfer(g,c,modern);
                 if(in.available()>8)details(g,c);
                 else if(g.f.race)g.setDistance(Flight.FINISH);
-                if(modern){extra(g,c);current(g,c);}
+                if(modern){extra(g,c);current(g,c);if(fresh)trick(g,c);
+                    if(varied){
+                        g.f.auroraTime=c.value(0.0);
+                        if(g.f.auroraTime<0||g.f.auroraTime>g.f.doubleTime+1e-6)throw new IOException();
+                        g.f.priorFlight=version!=-651&&version!=-652;g.f.previousSea=version!=-652;
+                        if(version==-652||version==-651||in.available()>8)g.expedition.checkpoint(c,g.f);
+                        else {g.expedition.startSlides=g.f.activeSlides;g.expedition.restore(g.f);}
+                    }else if(winds){
+                        // v44/v45 carried a 60-byte crossing trailer. Retain the
+                        // posted score, drop the retired pickup and its popup.
+                        if(in.skipBytes(60)!=60)throw new EOFException();
+                        if((g.awardMask&(1<<16))!=0)g.pointsTime=-10;
+                        if((g.oldMask&(1<<16))!=0)g.oldTime=-10;
+                    }
+                }
                 else{
                     // Preserve already earned progress without promoting an idle run.
                     g.f.activeSlides=g.f.clean;
@@ -154,8 +198,9 @@ final class ResumeRun {
                 }
                     g.oldCardHint=!current&&g.f.classic()&&(g.f.gates>0||g.f.crossing);
                 }
+                g.glow=g.f.aurora()?Daylight.ease((g.f.currentDouble-Flight.AURORA_TIME)/.34):0;
                 g.lastBackup=g.f.time;
-            }finally{g.restoring=g.restoringLegacy=g.priorWidths=false;}
+            }finally{g.v49=g.v48=g.v47=g.v46=g.priorHills=g.wideExit=g.oldRunway=g.restoring=g.restoreNight=g.priorCourse=g.restoringLegacy=g.priorWidths=g.priorRamp=false;}
             permanent(g);
             if(in.available()!=8)throw new IOException();
             g.lens.setFixed(g.fixedLens,g.f);g.scene.reset(g.f,g.lens);
@@ -165,7 +210,7 @@ final class ResumeRun {
             g.journal.load(Safe.number(g.prefs,"roost",0),Safe.number(g.prefs,"card0",0),
                     Safe.number(g.prefs,"card1",0),Safe.number(g.prefs,"card2",0));
             for(int i=0;i<Special.COUNT;i++)g.special.restore(i,Safe.number(g.prefs,"seal"+i,0));
-            g.progressModified=false;clear(g.prefs);g.home();
+            g.expedition.begin();g.progressModified=false;clear(g.prefs);g.home();
         }
     }
 }

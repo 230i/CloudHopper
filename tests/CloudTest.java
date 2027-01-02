@@ -9,10 +9,10 @@ public final class CloudTest {
         Meter(Flight f){this.f=f;f.listener=this;}
         public void event(int e){
             if(e!=Flight.CLOUD)return;
-            check(!f.onGround&&f.vy<0&&f.y<=Flight.CLOUD_LINE,"false crossing");
+            check(!f.onGround&&f.vy<0&&f.y<=f.cloudLine(),"false crossing");
             check(jump!=f.jumps,"two scores on a jump");jump=f.jumps;
-            check(f.cloudAward==(f.doubled()?2:1)*Flight.CLOUD_POINTS,"bad cloud value");
-            check(f.y>=Flight.CLOUD_LINE-6,"late edge");
+            check(f.cloudAward==f.multiplier()*Flight.CLOUD_POINTS,"bad cloud value");
+            check(f.y>=f.cloudLine()-6,"late edge");
             hits++;paid+=f.cloudAward;if(f.doubled())doubled++;
             if(f.celebrate){
                 check(f.vy < -85 && !f.held,"dive or weak entry");
@@ -21,7 +21,7 @@ public final class CloudTest {
         }
     }
     public static void main(String[] args){
-        Flight f=new Flight();f.reset(735,false);Meter m=new Meter(f);
+        Flight f=new Flight();f.terrain.courseVersion(true);f.reset(735,false);Meter m=new Meter(f);
         boolean key=false;int cursor=0,firstWake=0,last=0;
         Lens l=new Lens();l.reset();
         for(int i=0;i<6546;i++){
@@ -35,7 +35,7 @@ public final class CloudTest {
             if(i==499)check(m.wakes==0&&m.hits==0,"low first flight");
             if(i==1417)check(m.wakes==0&&m.hits==0,"too easy");
         }
-        check(m.hits==2&&m.wakes==1&&m.doubled==1&&firstWake==1420,"bank sequence");
+        check(m.hits==3&&m.wakes==2&&m.doubled==2&&firstWake==1420,"bank sequence");
         check(f.island()==2&&f.doubled(),"sea lost double");
         f.reset(735,false);
         check(f.clouds==0&&f.cloudRuns==0&&!f.celebrate&&f.cloudAward==0,"reset");
@@ -63,7 +63,9 @@ public final class CloudTest {
 
                 if(sailing&&!f.crossing){ready=true;continue;}
                 if(f.jumps!=prevJump){prevJump=f.jumps;touched=false;}
-                if(!touched&&!f.onGround && y>Flight.CLOUD_LINE && f.y<=Flight.CLOUD_LINE){
+                // At the apex a press can reverse velocity within one tick
+                // (seed 45). Only an ascending contact counts, as in Meter.
+                if(!touched&&!f.onGround && y>f.cloudLine() && f.y<=f.cloudLine() && f.vy<0){
                     if(ready&&!f.held&&f.vy< -85)expected++;
                     events++;touched=true;ready=false;
                 }

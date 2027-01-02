@@ -5,11 +5,11 @@ T=build/tests
 mkdir -p "$T"
 G=src/studio/cloudhopper/game
 if [[ -n "${ECJ:-}" ]]; then
-    java -jar "$ECJ" -17 -proc:none -nowarn -encoding UTF-8 -d "$T" "$G"/{Checkpoint,Flight,Departure,Pilot,Lens,SceneFrame,Calls,Journal,Daylight,CallTiming,DayRoute,Daily,Special,Nightfall}.java tests/*.java
+    java -jar "$ECJ" -17 -proc:none -nowarn -encoding UTF-8 -d "$T" "$G"/{Checkpoint,Flight,Departure,Pilot,Lens,SceneFrame,Calls,Journal,Daylight,CallTiming,DayRoute,Daily,Special,Expedition,Nightfall}.java tests/*.java
 else
-    javac -encoding UTF-8 -d "$T" "$G"/{Checkpoint,Flight,Departure,Pilot,Lens,SceneFrame,Calls,Journal,Daylight,CallTiming,DayRoute,Daily,Special,Nightfall}.java tests/*.java
+    javac -encoding UTF-8 -d "$T" "$G"/{Checkpoint,Flight,Departure,Pilot,Lens,SceneFrame,Calls,Journal,Daylight,CallTiming,DayRoute,Daily,Special,Expedition,Nightfall}.java tests/*.java
 fi
-for name in CoastlineTest FlightTest RouteTest PilotTest Pack IslandTest ComboTest Clearance CoinTest CloudTest TimingTest Benchmark LaunchTest CameraTest UpdateTest DailyTest VoiceTest DepartureTest SlopeTest NightfallTest FlowTest BalanceTest; do
+for name in CoastlineTest FlightTest RouteTest PilotTest Pack IslandTest ComboTest Clearance CoinTest CloudTest TimingTest Benchmark LaunchTest CameraTest UpdateTest DailyTest VoiceTest DepartureTest SlopeTest NightfallTest FlowTest AuroraTest ExpeditionTest ExitTest BalanceTest; do
     java -cp "$T" studio.cloudhopper.game."$name"
 done
 java -cp "$T" studio.cloudhopper.game.Landfall > "$T/landfall.csv"

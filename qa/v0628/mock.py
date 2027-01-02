@@ -16,10 +16,15 @@ import java.util.*;
 import static java.lang.Math.*;
 class TestGame implements Flight.Listener {
     static int GOLD,PAPER;
+    // Only the game input dispatcher is under test in this mock. The full
+    // Android suite exercises purchases and the live dressing screen.
+    static class DressingRoom {static void touch(TestGame g,float x,float y){}}
+    static class Closet {int pet=-1,confirm; boolean back(){return false;} void open(TestGame g,int i){}}
+    final Closet closet=new Closet();
     long drawStart;int drawFrames;
     static float sn(double n){return (float)Math.sin(n);}
-    static class ResumeRun{static void save(TestGame g){}static void clear(SharedPreferences p){}}
-    static final class Art{boolean rich=true;int dayOffset;}
+    static class ResumeRun{static class Buffer{}static void save(TestGame g){}static void autosave(TestGame g){}static void clear(SharedPreferences p){}}
+    static final class Art{boolean rich=true;int dayOffset;void landscape(long seed){}void star(float x,float y,float w,int c){}void dot(float x,float y,float w,int c){}}
     static final class SystemClock {static long uptimeMillis(){return 0;}}
     static class SoundPool{
         int played=0; int last=-1;boolean fail;
@@ -39,11 +44,22 @@ class TestGame implements Flight.Listener {
     void requestRate(){}
     void refreshLoop(){}
     void syncMusic(){}
+    long snapshotGeneration;
+    String recap;
+    float glow;
+    Shop shop;
+    final Object app=null;
+    static final int AURORA_SOUND=Calls.FILES.length;
+    void prepareVoice(int pet){}
+    void shine(int clip,float volume,float rate){if(active&&state==RUN&&!catchingUp&&sound&&pool!=null&&loaded[clip])pool.play(effects[clip],volume,volume,1,0,rate);}
+    void loadClip(Object a,int id){}
+    static int alpha(int color,float strength){return 0;}
+    static double noticeDuration(int id){return id<=-100?3.2:2.5;}
 """+extract('    static final int HOME','    final Activity app;')+'''
     final SharedPreferences prefs;
     final Art a=new Art();
     TestGame(SharedPreferences db){
-       prefs=db;f.listener=this;w=1080;h=540;mx=540;my=270;side=24;top=16;lang=1;active=true;voice=true;sound=true;
+       prefs=db;shop=new Shop(db);f.listener=this;w=1080;h=540;mx=540;my=270;side=24;top=16;lang=1;active=true;voice=true;sound=true;
        pool=new SoundPool();
        for(int i=0;i<effects.length;i++){effects[i]=i+1;loaded[i]=true;}
        records.load(db);
@@ -72,7 +88,7 @@ class MockTest {
     void run(){
         Store db=new Store(); g=new TestGame(db.prefs);
         g.animal=2;g.journal.load(0,0,0,0);
-        g.state=TestGame.HOME;
+        g.home();g.owned=(1<<Calls.PETS)-1;
 '''+q('            snapshot(0,"home")','            // SoundPool')+q('            for(int n=0;n<4;n++){','            runOnMainSync(()->{g.stopVoice();g.journal.load')+'''
     g.start(false,false);
     g.f.launchUp=670;g.f.cleanRelease=true;
@@ -109,4 +125,4 @@ class MockTest {
     }
 }
 '''
-(out/'MockTest.java').write_text(test.replace('48 distinct clips loaded, 4 previews','4 preview routes with mock streams').replace('Game.', 'TestGame.').replace('TestTestGame.','TestGame.'))
+(out/'MockTest.java').write_text(test.replace("g.my+124","g.my+165").replace('52 distinct clips loaded, 4 previews','4 preview routes with mock streams').replace('Game.', 'TestGame.').replace('TestTestGame.','TestGame.'))

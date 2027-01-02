@@ -4,8 +4,8 @@ package studio.cloudhopper.game;
  * The camera is independent of the physical trajectory. */
 final class Departure {
     static final double SECONDS=.52;
-    static final float LEFT=67, UP=26, WIDTH=164;
-    static final float SCALE=WIDTH/200, SIZE=1.54f*SCALE;
+    static final float LEFT=67, UP=27, WIDTH=133;
+    static final float SCALE=WIDTH/200, SIZE=1f;
     float x,y,angle,wing,size,sleep,recoil,shadow,exit;
     boolean inside;
     void sample(double time,double t,double vx,double vy){
@@ -17,14 +17,15 @@ final class Departure {
         float q=Daylight.ease(u);
         float ramp=(float)((SECONDS-.045)*u*u*(u-1));
         x=(-LEFT+SCALE)*(1-q)+(float)vx*ramp;
-        y=(-UP+14*SCALE-24*SIZE)*(1-q)+(float)vy*ramp;
+        // Stay level with the rim for the first third of the glide.
+        y=(-UP+11*SCALE-24*SIZE)*(1-q)+(float)vy*ramp-8*q*(1-q)*4;
         float settle=Daylight.ease((u-.43)/.57);
-        angle=-6+36*Daylight.ease(u/.58)+((float)Math.toDegrees(Math.atan2(vy,vx))*.86f-30)*settle;
+        angle=-6+25*Daylight.ease(u/.67)+((float)Math.toDegrees(Math.atan2(vy,vx))*.86f-19)*settle;
         wing=(3+2*(float)Math.sin(t*2.42))*(1-q)+7*q+11*q*(1-settle);
         sleep=1-eyes;
-        size=SIZE+(1-SIZE)*q;
+        size=SIZE;
         recoil=1.2f*q*(1-settle);
-        exit=Daylight.ease((u-.15)/.32);
+        exit=Daylight.ease((u-.13)/.28);
         inside=exit<1;
         shadow=Daylight.ease((u-.42)/.58);
     }

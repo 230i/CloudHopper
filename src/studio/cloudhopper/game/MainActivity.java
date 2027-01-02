@@ -30,7 +30,7 @@ public final class MainActivity extends Activity {
         Uri uri=data.getData();
         if(!"content".equals(uri.getScheme())){feedback(false);return;}
         final byte[] payload;
-        try{payload=request==SAVE?game.board.exportData():null;}
+        try{payload=request==SAVE?Leaderboard.exportAll(game.rankings):null;}
         catch(IOException bad){feedback(false);return;}
         new Thread(()->{
             try{
@@ -38,12 +38,12 @@ public final class MainActivity extends Activity {
                     try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){out.write(payload);}
                     runOnUiThread(()->feedback(true));
                 }else{
-                    Leaderboard scores;
-                    try(InputStream in=getContentResolver().openInputStream(uri)){scores=Leaderboard.read(in);}
+                    Leaderboard[] scores;
+                    try(InputStream in=getContentResolver().openInputStream(uri)){scores=Leaderboard.readAll(in);}
                     runOnUiThread(()->{
                         if(isDestroyed()||isFinishing())return;
                         new AlertDialog.Builder(this).setTitle(game.t("导入排行榜","匯入排行榜","Import scores"))
-                            .setMessage(game.t("与本机纪录合并，只保留最高的 20 局。","與本機紀錄合併，只保留最高的 20 局。","Merge and keep only the highest 20 scores."))
+                            .setMessage(game.t("与本机纪录合并，每项保留前 20 名。","與本機紀錄合併，每項保留前 20 名。","Merge and keep the top 20 in each category."))
                             .setNegativeButton(android.R.string.cancel,null)
                             .setPositiveButton(android.R.string.ok,(dialog,which)->{
                                 scoresIntoGame(scores);
@@ -53,9 +53,11 @@ public final class MainActivity extends Activity {
             }catch(IOException|RuntimeException bad){runOnUiThread(()->feedback(false));}
         },"ScoreFile").start();
     }
-    private void scoresIntoGame(Leaderboard scores){
-        for(Leaderboard table:game.rankings)table.merge(scores,game.prefs);
-        game.maxScore=game.board.size==0?0:game.board.rows[0].score;
+    private void scoresIntoGame(Leaderboard[] scores){
+        android.content.SharedPreferences.Editor edit=game.prefs.edit();
+        for(Leaderboard table:game.rankings)table.mergeAll(scores,edit);
+        game.recoverBests(scores,edit);
+        edit.apply();
         game.boardPage=0;game.boardDetail=-1;game.invalidate();
     }
     @Override protected void onCreate(Bundle b){

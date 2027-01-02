@@ -5,11 +5,12 @@ public final class FlowTest {
  public static void main(String[] args){
     int sea=0,cloud=0,next=0,legs=0;
     HashSet<String> files=new HashSet<>();
-    for(int i=0;i<4;i++){
+    for(int i=0;i<Calls.PETS;i++){
         for(int k=0;k<5;k++)files.add(Calls.FILES[Calls.index(i,k)]);
         for(int k=0;k<7;k++)files.add(Calls.FILES[Calls.alternate(i,k)]);
+        files.add(Calls.FILES[Calls.soar(i)]);check(Calls.duration(Calls.soar(i))>.67,"soar length");
     }
-    check(files.size()==48,"phrase count");
+    check(files.size()==Calls.PETS*13,"phrase count");
     for(int i=0;i<96;i++){
         Pilot p=new Pilot(i%2);p.reset(i);
         Flight f=p.runner;f.reset(i,false);Journal journal=new Journal();journal.begin(f);
@@ -33,6 +34,6 @@ public final class FlowTest {
         for(int k=0;k<f.terrain.count;k++)check(f.terrain.taken[k]==-1,"reused pickup");
     }
     check(sea>0&&next>0,"coverage");
-    System.out.printf("PASS 96 complete runs: %d clouds, %d at sea, %d eligible flights, %d next cards, 48 phrases%n",cloud,sea,legs,next);
+    System.out.printf("PASS 96 complete runs: %d clouds, %d at sea, %d eligible flights, %d next cards, 156 phrases%n",cloud,sea,legs,next);
  }
 }

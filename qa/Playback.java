@@ -19,7 +19,7 @@ public class Playback extends Instrumentation {
     Activity host;
     Game g;
     long origin;
-    int[] ticks={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5226,5242};
+    int[] ticks={0,137,375,533,882,1063,1500,1742,1968,2158,2476,2658,2896,3047,3342,3563,3861,4014,4364,4598,4858,5039,5176,5404};
     int idx,now;
     public void onCreate(Bundle b){super.onCreate(b);start();}
     private void report(String msg){
@@ -74,18 +74,17 @@ public class Playback extends Instrumentation {
             runOnMainSync(()->g.tap(g.side+186,g.top+28));
             if(g.state!=Game.MISSIONS)throw new AssertionError("journal shortcut");
             snapshot(0,"journal");
-            runOnMainSync(()->g.tap(g.mx-9,g.my-167));
+            runOnMainSync(()->g.tap(g.mx-87,g.my-167));
             if(g.bookTab!=1)throw new AssertionError("special tab");
             snapshot(0,"special");
-            runOnMainSync(()->{g.tap(g.mx+161,g.my-167);g.tap(g.mx+215,g.my+84);});
+            runOnMainSync(()->{g.tap(g.mx+43,g.my-167);g.tap(g.mx+215,g.my+84);});
             if(g.bookTab!=2||g.previewRank!=10||g.journal.rank!=0)throw new AssertionError("preview");
             snapshot(0,"growth");
             runOnMainSync(()->{g.back();g.tap(g.w-g.side-111,g.top+31);});
             if(g.state!=Game.MISSIONS||g.bookTab!=2||g.previewRank!=0)throw new AssertionError("home nest");
-            runOnMainSync(()->{g.tap(g.mx,g.my+155);
-                double rim=g.f.terrain.rim(0);g.start(false,false);
+            runOnMainSync(()->{double rim=g.f.terrain.rim(0);g.tap(g.mx,g.my+155);
                 if(rim!=g.f.terrain.rim(0))throw new AssertionError("unstable map");
-                g.f.reset(735,false);g.journal.begin(g.f);g.scene.reset(g.f,g.lens);});
+                g.f.terrain.courseVersion(true);g.f.reset(735,false);g.journal.begin(g.f);g.scene.reset(g.f,g.lens);});
             if(g.state!=Game.READY)throw new AssertionError("start");
             snapshot(0,"ready");
             // SoundPool decodes asynchronously. A slow software emulator
@@ -113,7 +112,7 @@ public class Playback extends Instrumentation {
                 report("selected "+n+" sample "+Calls.FILES[g.playingClip]+" stream "+g.voiceStream);
                 runOnMainSync(()->{g.stopVoice();});
             }
-            report("PASS 48 distinct clips loaded, 4 previews");
+            report("PASS 52 distinct clips loaded, 4 previews");
             runOnMainSync(()->{g.state=Game.ANIMALS;g.tap(g.petSlot(2),g.my+12);});
             if(g.prefs.getInt("pet",-1)!=2||(g.playingClip!=Calls.index(2,0)&&g.playingClip!=Calls.alternate(2,0)))throw new AssertionError("cat saved and heard");
             runOnMainSync(()->{g.tap(g.side+28,g.top+28);});
@@ -163,12 +162,12 @@ public class Playback extends Instrumentation {
             if(!g.f.crossing||g.f.clouds!=2)throw new AssertionError("sea");
             snapshot(6546,"island");
             if(!g.journal.advanced||g.journal.rank<1||g.f.factor!=100||g.prefs.getInt("roost",-1)!=g.journal.rank)throw new AssertionError("no roost");
-            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6178)throw new AssertionError("arrival");
+            if(g.f.gates!=1||!g.f.doubled()||g.f.score()!=6700)throw new AssertionError("arrival");
             runOnMainSync(()->{g.pause();});
             snapshot(6546,"stats");
             runOnMainSync(()->g.tap(g.mx,g.my+29));
             if(g.state!=Game.MISSIONS||g.journalParent!=Game.PAUSE)throw new AssertionError("pause goals");
-            runOnMainSync(()->g.tap(g.mx-9,g.my-167));
+            runOnMainSync(()->g.tap(g.mx-87,g.my-167));
             if(g.prefs.getInt("seal2",0)!=1||g.prefs.getInt("seal5",0)!=1)throw new AssertionError("seals lost");
             snapshot(6546,"updated");
             runOnMainSync(()->{g.back();g.finish();g.home();g.tap(g.side+96,g.top+28);g.tap(g.mx,g.my+168);});
@@ -177,14 +176,14 @@ public class Playback extends Instrumentation {
             runOnMainSync(()->{g.back();g.back();g.start(false,false);});
             if(g.f.factor!=Journal.factor(g.journal.rank)||g.f.score()!=0)throw new AssertionError("next multiplier");
             report("PASS roost saved, pause, next factor");
-            runOnMainSync(()->{g.start(false,false);g.f.reset(735,false);g.journal.begin(g.f);idx=0;now=0;g.state=Game.RUN;
+            runOnMainSync(()->{g.start(false,false);g.f.terrain.courseVersion(true);g.f.reset(735,false);g.journal.begin(g.f);idx=0;now=0;g.state=Game.RUN;
                 g.lastSim=origin=SystemClock.uptimeMillis()+6120000;g.voice=false;g.quality=1;g.f.clock=27;});
             snapshot(1472,"dusk");
             if(g.f.clouds!=1||g.f.answers!=1||g.lastVoice>0||g.voiceStream!=0)throw new AssertionError("mute");
             runOnMainSync(()->g.f.clock=3.8);
             snapshot(1540,"sunset");
             report("PASS muted cloud");
-            runOnMainSync(()->{g.start(false,true);g.f.reset(735,false,true);idx=0;now=0;g.state=Game.RUN;
+            runOnMainSync(()->{g.start(false,true);g.f.reset(735,false,true);for(Pilot rival:g.rivals)rival.reset(735);idx=0;now=0;g.state=Game.RUN;
                 g.lastSim=origin=SystemClock.uptimeMillis()+6120000;g.quality=2;g.voice=true;});
             snapshot(787,"night");
             if(g.f.factor!=100||Flight.FINISH!=4800||g.journal.rank!=1)throw new AssertionError("night");

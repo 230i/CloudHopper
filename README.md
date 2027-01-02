@@ -2,46 +2,45 @@
 
 Android 横屏飞行小游戏。按住俯冲，沿下坡滑向谷底，在上坡松手起飞。赶在太阳落下前，看看自己能飞过几座岛。
 
-[下载 v0.6.40 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.40/CloudHopper-0.6.40.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.40) · [源码 ZIP](https://github.com/230i/CloudHopper/archive/refs/tags/v0.6.40.zip) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
+[下载 v0.6.52 APK](https://github.com/230i/CloudHopper/releases/download/v0.6.52/CloudHopper-0.6.52.apk) · [GitHub Release](https://github.com/230i/CloudHopper/releases/tag/v0.6.52) · [源码 ZIP](https://github.com/230i/CloudHopper/archive/refs/tags/v0.6.52.zip) · [版本说明](RELEASE.md) · [素材说明](NOTICE.md)
 
 Android 10+　·　原生 Java / Canvas　·　离线运行　·　简体中文 / 繁體中文 / English
 
-> [!WARNING]
-> **首次启动 v0.6.40 会清空 v0.6.39 及更早版本的本地数据**，包括成绩、云巢、任务、星章、暂停存档和设置。需要留存旧得分榜的玩家，请先在旧版导出前 20 名。导出文件不含其他进度。自本版起，后续更新请直接覆盖安装，卸载会删除本地进度。
+> **更新提示**　v0.6.40 及以后的玩家直接覆盖安装即可。请勿卸载，进度只保存在本机。若还在使用 v0.6.39 或更早的版本，首次跨过 v0.6.40 时会清空旧数据，请先导出前 20 名成绩。
 
-[![花猫在云巢里熟睡](docs/screenshots/home.jpg)](docs/screenshots/README.md)
+[![云巢里的花猫](docs/screenshots/home.jpg)](docs/screenshots/README.md)
 
-## 游戏截图
+## 选一只旅伴
 
-| **连续顺坡，开启双倍计分** | **高空触云** |
-| :---: | :---: |
-| [![连续顺坡，开启双倍计分](docs/screenshots/combo.jpg)](docs/screenshots/combo.jpg) | [![高空触云](docs/screenshots/clouds.jpg)](docs/screenshots/clouds.jpg) |
-| **岛尾长下坡与起飞坡** | **沿海岸进入下一座岛** |
-| [![岛尾长下坡与起飞坡](docs/screenshots/ramp.jpg)](docs/screenshots/ramp.jpg) | [![沿海岸进入下一座岛](docs/screenshots/inlet.jpg)](docs/screenshots/inlet.jpg) |
-| **自由飞行** | **夜航竞速起步** |
-| [![自由飞行](docs/screenshots/free.jpg)](docs/screenshots/free.jpg) | [![夜航竞速起步](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) |
-| **日落前的最后一段飞行** | **入睡后显示本局名次** |
-| [![日落前的最后一段飞行](docs/screenshots/sunset.jpg)](docs/screenshots/sunset.jpg) | [![入睡后显示本局名次](docs/screenshots/sleep.jpg)](docs/screenshots/sleep.jpg) |
-| **云巢任务进度** | **特殊星章** |
-| [![云巢任务进度](docs/screenshots/goals.jpg)](docs/screenshots/goals.jpg) | [![特殊星章](docs/screenshots/special.jpg)](docs/screenshots/special.jpg) |
-| **折叠屏尺寸下的结算** | **第 20 级云巢「日冕天宫」** |
-| [![折叠屏尺寸下的结算](docs/screenshots/fold.jpg)](docs/screenshots/fold.jpg) | [![第 20 级云巢「日冕天宫」](docs/screenshots/palace.jpg)](docs/screenshots/palace.jpg) |
+点击主页的爪印，在已解锁旅伴下方选择「装扮」。12 只动物可以分别搭配。先试穿，再确认购买或佩戴。头饰随耳朵和头部转动，围巾保留原画的明暗，背饰随起落摆动，尾迹沿飞行路线展开。
 
-[查看全部 28 张截图](docs/screenshots/README.md) · v0.6.40 · Android 14 自动回放与界面测试，含折叠屏和窄窗口布局。
+| 试穿头饰 | 选择旅伴 |
+| --- | --- |
+| ![花猫试穿草帽](docs/screenshots/closet.jpg) | ![选择旅伴](docs/screenshots/friends.jpg) |
 
-## 怎么玩
+48 款装扮包括 12 件头饰、12 件颈饰、8 件背饰、10 种尾迹、6 套主题。部分可直接佩戴，其余用星币、云巢等级或极光成就解锁。装扮不改变飞行参数或分数。新档有两只旅伴，星币从零开始。
 
-- **出发**　直接点主页的旅伴，或选经典模式后点一下画面。按住可接着俯冲，等候和唤醒期间不消耗日照。点左上角爪印更换旅伴。
-- **经典**　保持水平速度来延长白天。过海会补回一部分日照，空中点按可以改变落点。连续三次顺坡起飞后进入双倍计分。弯箭头表示顺坡起飞，云朵表示触云，风轮和信封表示相应道具。离开前按住长下坡，在谷底附近松手。
-- **经典排行榜**　日落时直接显示本局得分和相邻名次。点分数或主页奖杯查看本机榜。得分、距离、最长双倍、触云和连击分别保留前 20 名。只有得分榜支持文件导入与导出。
-- **练习**　自由模式起跳后，暂停可重练刚才的一跳。练习点只保留在本次运行中。
-- **自由飞行和夜航**　自由飞行不限时，落点标记的青绿、橙、红分别表示适合顺坡、需要调整、容易重落。夜航出发前可选 4.8 或 9.6 公里，分开记录当日最快时间。
-- **云巢**　20 组共 60 项成长目标。完成一组后，下一组立即开始计数，新的基础倍率从下一局生效。满级为 ×3.0。收集谷底风轮和空中的信，挑战 18 枚特殊星章。任务完成时，画面上方会短暂显示提示。
-- **旅伴**　四种动物各有五种动作叫声，可在爪印 → 当前旅伴叫声里试听和单独开关。每种动作有两种剪辑，另有唤醒和入眠的轻声。进入俯冲时，欢叫会淡出。
+## 一次飞得更远
 
-## 兼容性测试
+按住下坡，在上坡松开，连续三次顺滑起飞进入 ×2。过海时短按和长按可以改变落点和动作。接近岸边时注意看坡面，过早扎向上坡仍可能断倍。
 
-[专项回放结果](qa/v0640/README.md) · [测试范围与复现说明](qa/compat/README.md)
+| 顺坡起飞 | 跨岛 |
+| --- | --- |
+| ![顺坡加倍](docs/screenshots/combo.jpg) | ![飞越海湾](docs/screenshots/inlet.jpg) |
+
+## 极光远征
+
+连续加倍 30 秒后得分升至 ×3，之后每 30 秒改变一次天空。暂停冻结计时，断连后重新累计。四档计分相同，最高一档持续至断连或本局结束。
+
+| 30 秒 · 极光初现 | 60 秒 · 星河穿行 |
+| --- | --- |
+| ![青绿光幕](docs/screenshots/tier1.jpg) | ![蓝紫星河](docs/screenshots/tier2.jpg) |
+| **90 秒 · 极夜绽放** | **120 秒 · 极光之巅** |
+| ![玫红光带与流星](docs/screenshots/tier3.jpg) | ![金色星冠](docs/screenshots/tier4.jpg) |
+
+任务页可查七项极光成就。成就奖励与光幕分档分别计算。本机排行榜保留得分最高的 20 局。
+
+[更多游戏截图](docs/screenshots/README.md) · [专项回放结果](qa/v0652/README.md) · [兼容性测试](qa/compat/README.md)
 
 ## 桌面图标
 
@@ -73,7 +72,7 @@ bash build.sh
 unset KEYPASS
 ```
 
-产物位于 `build/CloudHopper-0.6.40.apk`。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
+默认公开包位于 `build/CloudHopper-<版本>.apk`，新档从 0 星币开始。个人实测使用 [单独构建流程](qa/playtest/README.md)，只供测试。自签名构建适合在独立的测试设备或模拟器上运行。请勿将密码、密钥库或个人配置文件提交到 Git。
 
 ## 项目结构
 

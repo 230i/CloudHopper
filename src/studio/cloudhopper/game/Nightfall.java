@@ -45,8 +45,9 @@ final class Nightfall {
         if(!ready())return 0;
         if(abs(x-X)<127&&abs(y-92)<23)return 1;
         if(abs(y-151)<32){
-            if(abs(x-X+93)<88)return 2;
-            if(abs(x-X-93)<88)return 3;
+            if(abs(x-X+164)<79)return 2;
+            if(abs(x-X-164)<79)return 3;
+            if(abs(x-X)<79)return 4;
         }
         return 0;
     }

@@ -87,12 +87,41 @@ final class Lens {
         double up=f.onGround?0:max(0,-f.vy);
         double t=min(.68,up/Flight.G);
         // Start settling on descent, before a steep dive reaches the valley.
-        double peak=-f.cy+up*t-.5*Flight.G*t*t-.115*max(0,f.vy);
+        double peak=-f.cy+up*t-.5*Flight.G*t*t-(.115+.19*smooth((f.vy-180)/610))*max(0,f.vy);
         double goal=positive(66+peak*scale-rest());
-        double k=5.1+1.15*Flight.bound(f.vy/1100,0,1);
-        double cap=fixed?325:244;
+        // Keep the crest, windmill and shoulder framed even on a slow
+        // climb. Ease the horizon over whole hills, never a single jump.
+        double ahead=f.classic()&&!f.crossing&&f.terrain.rollingTail()&&!f.terrain.ordinaryCoast()
+            ? f.terrain.repeat(f.gates,f.terrain.highBank)-f.x : Double.POSITIVE_INFINITY;
+        if(ahead<6340&&ahead>-1090){
+            double lift=smooth((6340-ahead)/4630)*smooth((ahead+1090)/960);
+            goal=max(goal,positive(153+548*scale-SCREEN)*lift);
+        }
+        double k=5.1+4.9*Flight.bound(f.vy/1100,0,1);
+        // A late dive from the clouds can clear the entire upper face.
+        // Free a little extra room to settle before landing. Bound the
+        // velocity request first so a release cannot instantaneously brake it.
+        double cap=fixed?325:244,fall=cap;
+        if(ahead<680&&f.vy>180&&pan>0){
+            double lead=smooth((pan-30)/120)*smooth((f.vy-180)/540)*smooth((680-ahead)/730);
+            goal*=1-.42*lead;
+            k+=1.8*lead;
+            fall+=(fixed?22:21)*lead;
+        }
+        if(fixed&&f.held&&ahead<1200&&pan>0){
+            // A committed high dive needs extra time to pan from the
+            // cloud ceiling to the bottom of an unusually long valley.
+            double dive=smooth((pan-240)/85)*smooth((f.vy-77)/193)*smooth((1200-ahead)/1100);
+            goal*=1-.67*dive;
+            double recovery=smooth((f.vy-655)/650)*smooth(pan/80);
+            goal-=100*recovery;
+            k+=3*recovery;
+            k+=2*dive;
+            fall=max(fall,325+29*max(dive,smooth((f.vy-700)/750)));
+        }
         double acceleration=(goal-pan)*k*k-2*k*panRate;
-        panRate=Flight.bound(panRate+Flight.bound(acceleration,-2860,2860)*dt,-cap,cap);
+        double rate=Flight.bound(panRate+acceleration*dt,-fall,cap);
+        panRate+=Flight.bound(rate-panRate,-2860*dt,2860*dt);
         pan+=panRate*dt;
         if(abs(pan)<.01&&goal==0&&abs(panRate)<.1)pan=panRate=0;
         origin=rest()+pan;

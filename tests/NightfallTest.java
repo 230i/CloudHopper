@@ -23,7 +23,7 @@ public final class NightfallTest {
                 check(n.foldedWing()>=1.7 && n.foldedWing()<=6.3 && n.volume()>.10 && n.volume()<.33);
                 prev=here;sky=n.sky();buttons=n.actions();
             }
-            check(n.ready()&&n.hit(-53,151)==2&&n.hit(133,151)==3&&n.hit(40,79)==1&&n.hit(-211,71)==0);
+            check(n.ready()&&n.hit(-164,151)==2&&n.hit(0,151)==4&&n.hit(133,151)==3&&n.hit(40,79)==1&&n.hit(-211,71)==0);
           }
         }
         float peak=0;

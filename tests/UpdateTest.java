@@ -13,6 +13,8 @@ public class UpdateTest {
         f.reset(13,false,true);j.begin(f);f.time=1;f.stars=f.clean=100;f.travel=120000;
         check(!j.update(f)&&j.rank==0&&f.factor==100,"night isolation");
         f.reset(13,false);j.begin(f);f.time=1;f.stars=15;
+        check(!j.update(f)&&j.best[0]==0,"unbanked stars");
+        f.steered=true;f.activeSlides=f.clean=1;
         check(j.update(f)&&!j.update(f)&&j.best[0]==15,"dedup");
         Journal saved=new Journal();saved.load(j.rank,j.best[0],j.best[1],j.best[2]);
         f.reset(22,false);saved.begin(f);f.time=3;f.steered=true;f.activeSlides=f.clean=3;f.travel=11000;
@@ -38,8 +40,8 @@ public class UpdateTest {
         Journal jo=new Journal();
         for(int trial=0;trial<=96;trial++){
             // Additional control replay for the final unbroken-streak objective.
-            int seed=trial<96?trial:132;
-            Pilot p=new Pilot(trial==96?1:seed%2);p.reset(seed);Flight r=p.runner;r.reset(seed,false);jo.begin(r);
+            int seed=trial<96?trial:97;
+            Pilot p=new Pilot(trial==96?1:seed%2);p.reset(seed);p.precise=trial==96;Flight r=p.runner;r.reset(seed,false);jo.begin(r);
             r.listener=(e)->{
                 if(e==Flight.CHIRP)actions[Calls.launch(r)]++;
                 if(e==Flight.ANSWER)actions[2]++;

@@ -4,12 +4,13 @@ import static studio.cloudhopper.game.FlightTest.check;
 
 /** A continuous four-arc example and two high flights. Real controls only. */
 public final class ReferenceRun {
+    // Frozen input recordings use the pre-0.6.42 course. New routes are tested separately.
     public static void main(String[] args) {
         System.out.println("run,tick,jump,ground,vx,vy,scroll_per_s,centre,diameter,scale,y,x,bank,call,answer");
         int[] end={2123,1650,2145},begin={187,1122,1579},seeds={1,735,165};
         for(int j=0;j<3;j++){
             int seed=seeds[j];Pilot p=new Pilot(seed%2);p.reset(seed);
-            Flight f=p.runner;f.reset(seed,false);
+            Flight f=p.runner;f.terrain.courseVersion(true);f.terrain.oldRunway(true);f.terrain.exitVersion(true);f.terrain.hillsVersion(true);f.reset(seed,false);
             Lens l=new Lens();l.reset();
             int[] keys=j==1?ComboTest.events:ComboTest.bonusKeys;
             int index=0;boolean pressed=false;

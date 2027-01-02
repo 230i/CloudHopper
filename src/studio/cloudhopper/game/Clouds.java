@@ -18,7 +18,7 @@ final class Clouds {
     ColorFilter shade(Art a){return moon[Math.round(128*a.cloudTone)];}
     
     final boolean small;
-    float strength;
+    float strength,fade=1;
     Clouds(Context ctx,boolean lowMemory){
         small=lowMemory;
         for(int i=1;i<=128;i++)moon[i]=new LightingColorFilter(Art.mix(0xffffffff,0xff819bca,i/128f)&0xffffff,Art.mix(0xff000000,0xff080d1b,i/128f)&0xffffff);
@@ -54,8 +54,8 @@ final class Clouds {
         }
     }
     void behind(Art a,Flight f,SceneFrame scene,float width,float pivot,float zero,float zoom){
-        float base=zero+Flight.CLOUD_LINE*zoom;
-        strength=Daylight.mist(scene.y)*ramp((base+54)/96.0);
+        float base=zero+f.cloudLine()*zoom;
+        strength=fade*Daylight.mist(scene.y)*ramp((base+54)/96.0);
         if(strength<.007f)return;
         Canvas c=a.c;
         for(int i=0;i<2;i++){
@@ -75,20 +75,28 @@ final class Clouds {
     }
     void near(Art a,Flight f,SceneFrame scene,float width,float pivot,float zero,float zoom){
         if(strength<.007f)return;
-        float base=zero+Flight.CLOUD_LINE*zoom;
+        float base=zero+f.cloudLine()*zoom;
         brush.setColorFilter(shade(a));
         // Let skim flights pass under a fine transparent fringe. Fade the
         // foreground against physical depth, never against camera motion.
-        float depth=Daylight.cloud(scene.y)*ramp((scene.y-Flight.CLOUD_LINE+226)/115.0);
+        float depth=Daylight.cloud(scene.y+Flight.CLOUD_LINE-f.cloudLine())*ramp((scene.y-f.cloudLine()+226)/115.0);
         float veil=.055f+depth*.36f;
         band(a.c,width,pivot,scene.x+f.time*22,zoom,base+18*zoom,293,530,.78f,
                 strength*veil,2);
         brush.setColorFilter(null);
+        if(a.polar>0&&depth>.02f){
+            float v=a.polar*strength*depth;
+            for(int i=0;i<13;i++){
+                float x=width*(i+.4f)/13,y=base+zoom*Art.sn(i*2+f.time)*11;
+                a.oval(x,y,width*.061f,6*zoom,Art.alpha(a.reflection,v*.23f));
+                if(i%3==0)a.star(x,y,4,Art.alpha(Art.PAPER,.69f*v));
+            }
+        }
     }
     void wake(Art a,float x,float y,float age,float scale,float depth){
         if(age<0||age>1.02f)return;
         float t=min(1,age/(.71f+.31f*depth));
-        float opacity=(1-ramp((t-.19)/.81))*ramp(t*8)*(.33f+.37f*depth);
+        float opacity=fade*(1-ramp((t-.19)/.81))*ramp(t*8)*(.33f+.37f*depth);
         if(opacity<.002f)return;
         int n=a.rich?10:5;
         for(int j=0;j<n;j++){

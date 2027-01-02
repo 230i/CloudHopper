@@ -5,9 +5,10 @@ import static studio.cloudhopper.game.FlightTest.check;
 /** Uncut local example. Seed 735, first three jumps and all
  * contacts and controls, ending on the first cloud return. */
 public class LinkedFlight {
+    // Frozen input recordings use the pre-0.6.42 course. New routes are tested separately.
     public static void main(String[] args) {
         int k=0;boolean down=false;
-        Flight f=new Flight();f.reset(735,false);
+        Flight f=new Flight();f.terrain.courseVersion(true);f.reset(735,false);
         Lens lock=new Lens(),soft=new Lens();
         lock.reset(true);soft.reset(false);
         System.out.println("tick,jump,x,y,vx,vy,speed,ground,press,cloud,call,fixed,natural,y130,natural130,center,chain");

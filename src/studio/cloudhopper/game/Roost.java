@@ -46,17 +46,25 @@ final class Roost {
             a.move(-42,-6);a.q(-33,-11,-26,-5);a.q(-19,-16,-9,-13);a.q(-25,-5,-22,0);a.wash(0xffeff294);
         }
         if(rank>=9&&pet==-1)gem(a,rank>=10,breeze);
-        if(pose!=null&&pose.inside){
-            a.sleeping=pose.sleep>.45f;
-            float z=Departure.SCALE;
-            a.critter((pose.x+Departure.LEFT)/z,(pose.y+Departure.UP-pose.recoil)/z,
-                    pose.size/z,pet,pose.angle,pose.wing,0,false);
-            a.sleeping=false;
-            if(pose.sleep>0)for(int j=0;j<2;j++){
-                float v=(t*.62f+j*.5f)%1;
-                a.text("z",41+v*18,-50-32*v,17+6*v,alpha(INK,sn(v*Math.PI)*.82f*pose.sleep),a.hand);
+        // Keep one opaque pet. Fade only the short overlap with the foreground rim.
+        if(pose!=null&&pose.exit==0)occupant(a,pet,pose,t);
+        front(a,rank,fine,breeze);
+        if(pose!=null&&pose.exit>0){
+            occupant(a,pet,pose,t);
+            if(pose.exit<1){
+                a.c.saveLayerAlpha(-62,-32,84,56,(int)(255*(1-pose.exit)));
+                front(a,rank,fine,breeze);
+                a.c.restore();
             }
         }
+        if(rank>=9 && pet==-1){
+            a.star(-26,-32,6+breeze,0xffe99125);
+            a.star(26,-27,6-breeze,0xffe99125);
+        }
+        a.c.restore();
+    }
+
+    private static void front(Art a,int rank,boolean fine,float breeze){
         basket(a,fine);
         if(rank>=11)for(int side=-1;side<=1;side+=2){
             a.c.save();a.c.scale(side,1);
@@ -79,13 +87,20 @@ final class Roost {
             bloom(a,55,-4,.96f,0xffffedba,fine);
             bloom(a,69,-15,.70f,0xfff48d51,fine);
         }
-        if(rank>=9 && pet==-1){
-            a.star(-26,-32,6+breeze,0xffe99125);
-            a.star(26,-27,6-breeze,0xffe99125);
-        }
-        a.c.restore();
     }
-
+    private static void occupant(Art a,int pet,Departure pose,float t){
+        if(pose!=null){
+            a.sleeping=pose.sleep>.45f;
+            float z=Departure.SCALE;
+            a.critter((pose.x+Departure.LEFT)/z,(pose.y+Departure.UP-pose.recoil)/z,
+                    pose.size/z,pet,pose.angle,pose.wing,0,false);
+            a.sleeping=false;
+            if(pose.sleep>0)for(int j=0;j<2;j++){
+                float v=(t*.62f+j*.5f)%1;
+                a.text("z",41+v*18,-50-32*v,17+6*v,alpha(INK,sn(v*Math.PI)*.82f*pose.sleep),a.hand);
+            }
+        }
+    }
     private static void plume(Art a,float x,float y,float size,int dye,int light){
         a.c.save();a.c.translate(x,y);a.c.scale(size,size);
         a.move(-14,1);a.q(5,-5,24,-21);a.q(23,10,-14,9);

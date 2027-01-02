@@ -18,7 +18,22 @@ final class Checkpoint {
         if(in==null)out.writeDouble(v);else v=in.readDouble();
         if(!Double.isFinite(v))throw new IOException();return v;
     }
-    void array(int[] a)throws IOException{for(int i=0;i<a.length;i++)a[i]=value(a[i]);}
+    byte[] scratch;
+    void array(int[] a)throws IOException{
+        if(in!=null||scratch==null||a.length<128){
+            for(int i=0;i<a.length;i++)a[i]=value(a[i]);
+            return;
+        }
+        // Preserve the existing big-endian byte stream with a handful of
+        // writes instead of a synchronized call per pickup on the UI thread.
+        int n=0;
+        for(int v:a){
+            scratch[n++]=(byte)(v>>>24);scratch[n++]=(byte)(v>>>16);
+            scratch[n++]=(byte)(v>>>8);scratch[n++]=(byte)v;
+            if(n==scratch.length){out.write(scratch);n=0;}
+        }
+        if(n>0)out.write(scratch,0,n);
+    }
     void array(double[] a)throws IOException{for(int i=0;i<a.length;i++)a[i]=value(a[i]);}
     void array(float[] a)throws IOException{for(int i=0;i<a.length;i++)a[i]=value(a[i]);}
 }

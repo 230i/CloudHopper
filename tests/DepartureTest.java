@@ -12,6 +12,7 @@ public final class DepartureTest {
             for(int i=0;i<=ceil(Departure.SECONDS*hz);i++){
                 double t=i/(double)hz;
                 d.sample(t,2.2+t,f.vx,f.vy);
+                check(d.size==1f,"constant drawing scale");
                 if(i==0)check(d.sleep==1&&d.inside,"must start asleep");
                 else check(hypot(x-d.x,y-d.y)*hz<650,"pose jump");
                 x=d.x;y=d.y;

@@ -45,11 +45,12 @@ public final class RecordsTest {
         check(db.writes==0);
         f.time=54;f.longest=10.29999;f.doubleTime=40;f.gates=2;f.clean=19;f.maxChain=6;
         f.stars=52;f.clouds=3;f.cloudArcs=2;f.travel=9250;
+        r.save(f,db.prefs);check(db.writes==0);f.steered=true;f.activeSlides=1;
         r.save(f,db.prefs);r.save(f,db.prefs);
         check(db.writes==1&&labels[0].equals("17500")&&labels[1].equals("1250 m"));
         check(labels[2].equals("10.3 s")&&labels[3].equals("3")&&labels[4].equals("19"));
         check(labels[5].equals("6")&&labels[6].equals("3")&&labels[7].equals("52"));
-        f.over=true;f.travel=19100;f.points=20000;f.stars+=1;f.longest=34-1e-10;
+        f.steered=true;f.activeSlides=1;f.over=true;f.travel=19100;f.points=20000;f.stars+=1;f.longest=34-1e-10;
         r.save(f,db.prefs);r.save(f,db.prefs);
         check(db.writes==2&&db.values.get("classic.coins")==53&&db.values.get("classic.streakTicks")==8160);
         r=new Records();r.load(db.prefs);
@@ -61,7 +62,7 @@ public final class RecordsTest {
         Store fresh=new Store();r.load(fresh.prefs);
         for(String s:labels)check(s.equals("—"));
         f.reset(700,false);r.begin(f);f.time=.01;r.save(f,fresh.prefs);
-        check(labels[2].equals("0.0 s")&&labels[3].equals("1")&&labels[6].equals("0"));
+        for(String s:labels)check(s.equals("—"));
         System.out.println("PASS classic bests, legacy migration, mode isolation, repeated saves, touch versus completed jump, streak time and reload");
     }
 }

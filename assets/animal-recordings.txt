@@ -35,3 +35,29 @@ Heather Mayberry and Paul A. Faure.
 Flying Squirrel, Slowed Down, Take 2. Originally slowed by a factor of ten.
 https://zenodo.org/records/5017674
 https://dailysounds.org/sounds/40479
+
+0.6.42 · Additional companion sounds. Excerpts filtered, re-timed, combined and faded.
+Rabbit Squeaking 1 and Rabbit Squeaking and Sneezing by kessir.
+https://freesound.org/people/kessir/sounds/385850/
+https://freesound.org/people/kessir/sounds/385849/
+Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+
+DailySounds sources (license above). Dog and owl are general species recordings.
+corgi
+https://dailysounds.org/sounds/1506
+https://dailysounds.org/sounds/1705
+fox
+https://dailysounds.org/sounds/17526
+https://dailysounds.org/sounds/17527
+https://dailysounds.org/sounds/17528
+otter
+https://dailysounds.org/sounds/701
+panda
+https://dailysounds.org/sounds/60613
+owl
+https://dailysounds.org/sounds/43429
+https://dailysounds.org/sounds/56723
+
+0.6.43 · Jade dragon and unicorn. Original generated non-musical sound effects, edited
+into thirteen expressive cues per companion. All voice banks have been lightly filtered,
+edge-faded and mixed with a short early reflection. Previous recording credits apply.
